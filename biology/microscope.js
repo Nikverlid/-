@@ -42,7 +42,7 @@
   };
   const stages=['Освещение','Препарат','Объектив','Поиск объекта','Резкость'];
   const samples={
-    onion:{name:'Кожица луковицы',type:'plant',tag:'Растительная клетка',topic:10,about:'Ряды вытянутых клеток похожи на кирпичики. Их границы образованы клеточными стенками. В этой кожице обычно нет зелёных хлоропластов.',features:[['wall','Клеточная стенка','Прочная наружная оболочка помогает клетке сохранять форму.'],['nucleus','Ядро','Содержит основную часть наследственной информации. На схеме оно выделено фиолетовым; в реальном препарате его видимость зависит от подготовки.'],['vacuole','Вакуоль','В зрелой растительной клетке крупная вакуоль содержит клеточный сок.']]},
+    onion:{name:'Кожица луковицы',type:'plant',tag:'Растительная клетка',topic:10,about:'Ряды вытянутых клеток похожи на кирпичики. Их границы образованы клеточными стенками. В этой кожице обычно нет зелёных хлоропластов.',features:[['wall','Клеточная стенка','Прочная наружная оболочка помогает клетке сохранять форму.'],['nucleus','Ядро','Содержит основную часть наследственной информации. На микрофотографии оно может выглядеть как более тёмное пятно; в препарате его видимость зависит от подготовки.'],['vacuole','Вакуоль','В зрелой растительной клетке крупная вакуоль содержит клеточный сок.']]},
     leaf:{name:'Клетки зелёного листа',type:'leaf',tag:'Продуцент',topic:10,about:'В зелёных клетках видны хлоропласты. Зелёное растение использует энергию света для образования органических веществ. Поэтому оно является продуцентом.',features:[['wall','Клеточная стенка','Отделяет соседние клетки и поддерживает их форму.'],['chloroplast','Хлоропласты','Зелёные структуры, в которых происходит фотосинтез.'],['vacuole','Вакуоль','Содержит клеточный сок и занимает большую часть объёма многих зрелых растительных клеток.']]},
     animal:{name:'Типичная животная клетка',type:'animal',tag:'Клетка с ядром',topic:10,about:'У животной клетки есть мембрана, цитоплазма и обычно ядро. Клеточной стенки и хлоропластов нет. Цвета условные: они помогают различать части клетки.',features:[['membrane','Мембрана','Отделяет клетку от среды и регулирует обмен веществ.'],['nucleus','Ядро','Хранит основную часть наследственной информации.'],['cytoplasm','Цитоплазма','Внутреннее содержимое клетки, кроме ядра; здесь находятся её структуры.']]},
     bacteria:{name:'Бактерии: формы клеток',type:'bacteria',tag:'Прокариоты',topic:14,about:'Можно сравнить шаровидные и палочковидные клетки. У бактерий нет оформленного ядра, но есть ДНК. По одной форме клетки нельзя определить, полезна бактерия или опасна.',features:[['round','Шаровидные клетки','Такие формы бактерий называют кокками. Круг — это форма целой клетки, а не её ядро.'],['rod','Палочковидные клетки','Эти бактериальные клетки вытянуты. Бактерии могут иметь и другие формы.'],['group','Группа клеток','Несколько клеток могут располагаться рядом. Каждая из показанных клеток — отдельный одноклеточный организм.']]},
@@ -52,15 +52,116 @@
     competition:{name:'Две водоросли в одном водоёме',type:'competition',tag:'Общий ограниченный ресурс',topic:21,about:'Оба вида используют свет и минеральные вещества. Если этих ресурсов мало, возможна конкуренция. Одного наблюдения через микроскоп недостаточно, чтобы доказать её: нужны данные об условиях.',features:[['a','Вид А','Один вид водоросли использует свет и растворённые минеральные вещества.'],['b','Вид Б','Другой вид использует те же ресурсы. Отличительный оттенок в модели условный.']]}
   };
   const sampleIds={9:['onion'],10:['onion','leaf','animal'],14:['bacteria'],21:['competition'],22:['algae','consumer','fungi']};
-  function instrument(step){return `<svg viewBox="0 0 360 300" role="img" aria-label="Микроскоп: выполнено ${step} из 5 этапов"><path d="M235 61 Q310 78 278 195 L253 244" fill="none" stroke="#6c56c9" stroke-width="36"/><path d="M92 257 H279 Q297 260 301 276 H61 Q68 258 92 257" fill="#26366c"/><rect x="151" y="47" width="43" height="88" rx="9" transform="rotate(-24 172 90)" fill="#425b9f"/><rect x="132" y="32" width="55" height="25" rx="7" transform="rotate(-24 160 44)" fill="#202d54"/><path d="M182 127 L202 162" stroke="${step>=3?'#f2b638':'#617099'}" stroke-width="24"/><rect x="104" y="179" width="160" height="14" rx="6" fill="#26366c"/><rect x="140" y="169" width="85" height="8" rx="3" fill="${step>=2?'#59d4ce':'#b5bdd3'}"/><ellipse cx="194" cy="231" rx="32" ry="14" fill="${step>=1?'#ffe888':'#92a0c1'}"/>${step>=1?'<path d="M179 215 L188 195 M209 215 L200 195" stroke="#f0bb38" stroke-width="5"/>':''}<circle cx="258" cy="132" r="24" fill="${step>=5?'#25af99':'#364983'}"/><circle cx="258" cy="132" r="10" fill="#cad4ee"/><text x="180" y="294" text-anchor="middle" fill="#354773" font-size="14">${step===5?'Прибор готов к наблюдению':`Настройка: ${step} / 5`}</text></svg>`;}
+  const onionPhotos = [
+    { label: 'Общий вид', file: 'onion-overview.webp', alt: 'Круглое поле зрения с рядами клеток кожицы лука', author: 'Juan Carlos Fonseca Mata', source: 'Onion_epidermis_(microscopic_image)_007533276M.jpg', license: 'CC BY-SA 4.0', licensePath: 'by-sa/4.0' },
+    { label: 'Крупный план', file: 'onion-closeup.webp', alt: 'Крупный план клеток кожицы лука с отчётливыми стенками', author: 'loganrickert', source: 'Onion_Epidermis_Cells_W.M._40x_-_076.jpg', license: 'CC BY 2.0', licensePath: 'by/2.0' }
+  ];
+
+  function credit(source, author, license, licensePath) {
+    return `<a href="https://commons.wikimedia.org/wiki/File:${source}" target="_blank" rel="noopener noreferrer">${author}</a> · <a href="https://creativecommons.org/licenses/${licensePath}/" target="_blank" rel="noopener noreferrer">${license}</a>`;
+  }
+
+  function instrument(step) {
+    return `<figure class="lab-instrument"><img src="images/compound-microscope.webp" alt="Бинокулярный световой микроскоп с окулярами, объективами и предметным столиком" width="638" height="1000"><figcaption><strong>Настройка микроскопа · ${step} из 5</strong><small>${credit('Compound_Microscope.png', 'Sarah Greenwood', 'CC BY 4.0', 'by/4.0')} · кадрирование</small></figcaption></figure>`;
+  }
+
+  function mountPhotoViewer(panel) {
+    const field = panel.querySelector('.lab-photo-view');
+    const picture = field.querySelector('img');
+    const slider = panel.querySelector('[data-photo-zoom]');
+    const indicator = panel.querySelector('[data-photo-scale]');
+    const less = panel.querySelector('[data-photo-less]');
+    const more = panel.querySelector('[data-photo-more]');
+    const reset = panel.querySelector('[data-photo-reset]');
+    const credits = panel.querySelector('[data-photo-credits]');
+    const tabs = [...panel.querySelectorAll('[data-photo]')];
+    const maxZoom = Number(slider.max);
+    let scale = 1, x = 0, y = 0, drag = null;
+
+    function paint() {
+      const roomX = field.clientWidth * (scale - 1) / 2;
+      const roomY = field.clientHeight * (scale - 1) / 2;
+      x = Math.max(-roomX, Math.min(roomX, x));
+      y = Math.max(-roomY, Math.min(roomY, y));
+      picture.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      slider.value = Math.round(scale * 100);
+      indicator.value = Number(slider.value) + '%';
+      less.disabled = scale === 1;
+      more.disabled = Number(slider.value) === maxZoom;
+    }
+
+    function zoom(percent) {
+      const next = Math.max(100, Math.min(maxZoom, percent)) / 100;
+      x *= next / scale;
+      y *= next / scale;
+      scale = next;
+      paint();
+    }
+
+    function center() { x = 0; y = 0; zoom(100); }
+
+    function select(index) {
+      const photo = onionPhotos[index];
+      picture.src = 'images/' + photo.file;
+      picture.alt = photo.alt;
+      credits.innerHTML = credit(photo.source, photo.author, photo.license, photo.licensePath)
+        + (index === 0 ? ' · кадрирование и изменение размера' : ' · изменение размера');
+      tabs.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      center();
+    }
+
+    tabs.forEach((tab, index) => tab.addEventListener('click', () => select(index)));
+    slider.addEventListener('input', () => zoom(Number(slider.value)));
+    less.addEventListener('click', () => zoom(Number(slider.value) - 25));
+    more.addEventListener('click', () => zoom(Number(slider.value) + 25));
+    reset.addEventListener('click', center);
+    picture.addEventListener('error', () => {
+      panel.querySelector('[data-photo-error]').textContent = 'Снимок не загрузился. Переключи план или открой оригинал по ссылке под снимком.';
+    });
+    picture.addEventListener('load', () => { panel.querySelector('[data-photo-error]').textContent = ''; });
+
+    field.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !event.isPrimary || scale === 1) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      field.setPointerCapture(event.pointerId);
+    });
+    field.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      x += event.clientX - drag.x;
+      y += event.clientY - drag.y;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      paint();
+    });
+    field.addEventListener('lostpointercapture', () => { drag = null; });
+    field.addEventListener('keydown', event => {
+      const arrows = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] };
+      if (!arrows[event.key] || scale === 1) return;
+      event.preventDefault();
+      x += arrows[event.key][0];
+      y += arrows[event.key][1];
+      paint();
+    });
+    select(0);
+  }
+
+  function photoPanel() {
+    return `<div class="lab-photo-tabs" aria-label="Выбор микрофотографии">${onionPhotos.map(photo => `<button type="button" class="account-button" data-photo>${photo.label}</button>`).join('')}</div>
+      <div class="lab-eyepiece lab-photo-view" tabindex="0" role="group" aria-label="Поле зрения микроскопа" aria-describedby="lab-photo-help"><div class="lab-optics"><img draggable="false" alt=""></div></div>
+      <p class="lab-photo-detail">Кожица лука · световая микроскопия</p>
+      <p class="lab-photo-help" id="lab-photo-help">Приблизь снимок и передвинь его пальцем, мышью или клавишами со стрелками.</p>
+      <div class="lab-controls"><label>Цифровое увеличение снимка<input type="range" min="100" max="400" value="100" step="5" data-photo-zoom><output data-photo-scale>100%</output></label></div>
+      <div class="lab-photo-controls"><button class="account-button" type="button" data-photo-less aria-label="Уменьшить">−</button><button class="account-button" type="button" data-photo-more aria-label="Увеличить">+</button><button class="account-button" type="button" data-photo-reset>Сбросить</button></div>
+      <p class="lab-model-note lab-photo-credits" data-photo-credits></p><p data-photo-error role="status"></p>`;
+  }
+
   function specimenSvg(id){
     const type=samples[id].type;let shapes='';
-    if(type==='plant'||type==='leaf'){
+    if(type==='leaf'){
       for(let row=0;row<4;row++)for(let col=0;col<3;col++){
         const x=col*164-10+(row%2)*40,y=row*123-10;
         shapes+=`<rect data-part="wall" x="${x}" y="${y}" width="159" height="118" rx="15" fill="#faf2d9" stroke="#a37ab4" stroke-width="5"/><rect data-part="vacuole" x="${x+27}" y="${y+17}" width="109" height="83" rx="22" fill="#d7eff5" stroke="#96d2df" stroke-width="2"/>`;
-        if(type==='plant')shapes+=`<ellipse data-part="nucleus" cx="${x+17}" cy="${y+66}" rx="9" ry="14" fill="#a869c5"/>`;
-        else for(let n=0;n<10;n++)shapes+=`<ellipse data-part="chloroplast" cx="${x+14+(n%5)*31}" cy="${y+(n<5?12:106)}" rx="9" ry="5" fill="#42a64c" transform="rotate(${n*17} ${x+14+(n%5)*31} ${y+(n<5?12:106)})"/>`;
+        for(let n=0;n<10;n++)shapes+=`<ellipse data-part="chloroplast" cx="${x+14+(n%5)*31}" cy="${y+(n<5?12:106)}" rx="9" ry="5" fill="#42a64c" transform="rotate(${n*17} ${x+14+(n%5)*31} ${y+(n<5?12:106)})"/>`;
       }
     }else if(type==='animal'){
       for(const [x,y,r] of [[130,150,95],[330,145,100],[210,365,115],[465,360,80]])shapes+=`<ellipse data-part="cytoplasm" cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="#f5d7e9"/><ellipse data-part="membrane" cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="none" stroke="#a962b5" stroke-width="5"/><ellipse data-part="nucleus" cx="${x+12}" cy="${y-6}" rx="${r*.28}" ry="${r*.23}" fill="#8b63c0"/>`;
@@ -84,7 +185,7 @@
     const deck=questions[topic].map(([text,options,why])=>({text,why,options:shuffle(options.map((text,i)=>({text,correct:i===0})))}));
     let index=0,correct=0,missed=false,locked=false,passed=false,saved=false,chosen=sampleIds[topic][0];
     function progress(){return `<ol class="lab-steps">${stages.map((s,i)=>`<li class="${i<index?'done':i===index?'current':''}"><span>${i<index?'✓':i+1}</span>${s}</li>`).join('')}</ol>`;}
-    function setup(){root.innerHTML=`<section class="microscope-lab"><p class="eyebrow">Лаборатория · § ${topic}</p><h2>Открой микромир</h2><p>Ответь на пять вопросов по теме — каждый верный ответ завершает этап настройки. Ошибку можно исправить. После настройки откроется образец: меняй резкость и масштаб, изучай его детали.</p><div class="lab-intro">${instrument(0)}<div><h3>Что будем рассматривать</h3><ul>${sampleIds[topic].map(id=>`<li>${esc(samples[id].name)}</li>`).join('')}</ul><p>В игре используются учебные схемы с условными цветами.</p><button class="account-primary" data-lab-start type="button">Настроить микроскоп →</button></div></div></section>`;root.querySelector('[data-lab-start]').onclick=draw;}
+    function setup(){root.innerHTML=`<section class="microscope-lab"><p class="eyebrow">Лаборатория · § ${topic}</p><h2>Открой микромир</h2><p>Ответь на пять вопросов по теме — каждый верный ответ завершает этап настройки. Ошибку можно исправить. После настройки откроется образец: увеличивай его и рассматривай детали.</p><div class="lab-intro">${instrument(0)}<div><h3>Что будем рассматривать</h3><ul>${sampleIds[topic].map(id=>`<li>${esc(samples[id].name)}</li>`).join('')}</ul><p>${sampleIds[topic].includes('onion') ? 'Кожица лука показана на настоящих микрофотографиях.' : 'Образцы показаны на учебных схемах.'}</p><button class="account-primary" data-lab-start type="button">Настроить микроскоп →</button></div></div></section>`;root.querySelector('[data-lab-start]').onclick=draw;}
     function draw(){
       if(index===5){observe();return;}
       const q=deck[index];
@@ -99,20 +200,26 @@
       });
     }
     function observe(){
-      const sample=samples[chosen],statusNode=root.querySelector('.game-save-status');
-      root.innerHTML=`<section class="microscope-lab lab-observation">${progress()}<div class="lab-unlocked"><div><p class="eyebrow">Все 5 этапов завершены</p><h2>Микромир открыт!</h2></div><span>${correct} / 5<br><small>с первой попытки</small></span></div><div class="lab-sample-tabs" aria-label="Выбор образца">${sampleIds[topic].map(id=>`<button type="button" data-lab-sample="${id}" aria-pressed="${id===chosen}">${esc(samples[id].name)}</button>`).join('')}</div><div class="lab-observation-grid"><section class="lab-view-panel"><div class="lab-eyepiece"><div class="lab-optics">${specimenSvg(chosen)}</div></div><p class="lab-model-note">Учебная модель · цвета и размеры условные</p><div class="lab-controls"><label>Резкость<input type="range" min="0" max="100" value="35" data-lab-focus><output data-focus-status>Настрой резкость</output></label><label>Освещение<input type="range" min="20" max="100" value="70" data-lab-light></label><label>Масштаб схемы<input type="range" min="100" max="180" value="100" data-lab-zoom><output data-zoom-status>100%</output></label></div></section><section class="lab-notebook"><span class="lab-tag">${esc(sample.tag)}</span><h3>${esc(sample.name)}</h3><p>${esc(sample.about)}</p><h4>Что здесь можно изучить</h4><div class="lab-feature-buttons">${sample.features.map(([id,label],i)=>`<button type="button" data-lab-feature="${id}">${i+1}. ${esc(label)}</button>`).join('')}</div><div class="lab-detail" aria-live="polite">Нажми на название детали — она подсветится на схеме.</div>${chosen==='bacteria'?'<p class="form-hint">ДНК и отсутствие ядерной оболочки нельзя различить на такой схеме форм бактерий. Об устройстве прокариот рассказывает текст темы.</p>':''}<a class="lab-topic-link" target="_blank" rel="noopener noreferrer" href="#lesson-${sample.topic}/terms">Словарик темы § ${sample.topic} ↗</a></section></div><div class="lab-bottom"><p class="game-save-status" role="status"></p><button class="account-button" type="button" data-lab-restart>Настроить заново</button></div></section>`;
-      if(statusNode)root.querySelector('.game-save-status').replaceWith(statusNode);
+      const sample=samples[chosen], bottom=root.querySelector('.lab-bottom');
+      const isPhoto = chosen === 'onion';
+      root.innerHTML=`<section class="microscope-lab lab-observation">${progress()}<div class="lab-unlocked"><div><p class="eyebrow">Все 5 этапов завершены</p><h2>Микромир открыт!</h2></div><span>${correct} / 5<br><small>с первой попытки</small></span></div><div class="lab-sample-tabs" aria-label="Выбор образца">${sampleIds[topic].map(id=>`<button type="button" data-lab-sample="${id}" aria-pressed="${id===chosen}">${esc(samples[id].name)}</button>`).join('')}</div><div class="lab-observation-grid"><section class="lab-view-panel">${isPhoto ? photoPanel() : `<div class="lab-eyepiece"><div class="lab-optics">${specimenSvg(chosen)}</div></div><p class="lab-model-note">Учебная модель · цвета и размеры условные</p><div class="lab-controls"><label>Резкость<input type="range" min="0" max="100" value="35" data-lab-focus><output data-focus-status>Настрой резкость</output></label><label>Освещение<input type="range" min="20" max="100" value="70" data-lab-light></label><label>Масштаб схемы<input type="range" min="100" max="180" value="100" data-lab-zoom><output data-zoom-status>100%</output></label></div>`}</section><section class="lab-notebook"><span class="lab-tag">${esc(sample.tag)}</span><h3>${esc(sample.name)}</h3><p>${esc(sample.about)}</p><h4>Что здесь можно изучить</h4><div class="lab-feature-buttons">${sample.features.map(([id,label],i)=>`<button type="button" data-lab-feature="${id}">${i+1}. ${esc(label)}</button>`).join('')}</div><div class="lab-detail" aria-live="polite">${isPhoto ? 'Нажми на название детали, чтобы узнать, как её искать.' : 'Нажми на название детали — она подсветится на схеме.'}</div>${chosen==='bacteria'?'<p class="form-hint">ДНК и отсутствие ядерной оболочки нельзя различить на такой схеме форм бактерий. Об устройстве прокариот рассказывает текст темы.</p>':''}<a class="lab-topic-link" target="_blank" rel="noopener noreferrer" href="#lesson-${sample.topic}/terms">Словарик темы § ${sample.topic} ↗</a></section></div><div class="lab-bottom"><p class="game-save-status" role="status"></p><button class="account-button" type="button" data-lab-restart>Настроить заново</button></div></section>`;
+      if (bottom) root.querySelector('.lab-bottom').replaceWith(bottom);
       const svg=root.querySelector('.lab-specimen'),optics=root.querySelector('.lab-optics');
-      function adjust(){const focus=Number(root.querySelector('[data-lab-focus]').value),light=Number(root.querySelector('[data-lab-light]').value),zoom=Number(root.querySelector('[data-lab-zoom]').value);optics.style.filter=`blur(${Math.abs(focus-70)/9}px) brightness(${light/80+.15})`;svg.style.transform=`scale(${zoom/100})`;root.querySelector('[data-focus-status]').textContent=Math.abs(focus-70)<=4?'✓ Изображение чёткое':'Подбери положение, при котором детали чёткие';root.querySelector('[data-zoom-status]').textContent=zoom+'%';}
-      root.querySelectorAll('.lab-controls input').forEach(input=>input.oninput=adjust);adjust();
+      function adjust(){const focus=Number(root.querySelector('[data-lab-focus]').value),light=Number(root.querySelector('[data-lab-light]').value),zoom=Number(root.querySelector('[data-lab-zoom]').value);optics.style.filter=`blur(${Math.abs(focus-70)/9}px) brightness(${light/80+.15})`;svg.style.transform=`scale(${zoom/100})`;root.querySelector('[data-focus-status]').textContent=Math.abs(focus-70)<=4?'✓ Изображение чёткое':'Подбери резкость';root.querySelector('[data-zoom-status]').textContent=zoom+'%';}
+      if (isPhoto) mountPhotoViewer(root.querySelector('.lab-view-panel'));
+      else {
+        root.querySelectorAll('.lab-controls input').forEach(input=>input.oninput=adjust);
+        adjust();
+      }
       root.querySelectorAll('[data-lab-feature]').forEach(button=>button.onclick=()=>{
         const [id,label,description]=sample.features.find(f=>f[0]===button.dataset.labFeature);
         root.querySelectorAll('[data-lab-feature]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-        svg.querySelectorAll('[data-part]').forEach(part=>part.classList.toggle('lab-part-active',part.dataset.part===id));
+        svg?.querySelectorAll('[data-part]').forEach(part=>part.classList.toggle('lab-part-active',part.dataset.part===id));
         root.querySelector('.lab-detail').innerHTML=`<strong>${esc(label)}</strong><p>${esc(description)}</p>`;
       });
       root.querySelectorAll('[data-lab-sample]').forEach(button=>button.onclick=()=>{chosen=button.dataset.labSample;observe();});
-      root.querySelector('[data-lab-restart]').onclick=()=>microscopeGame(topic,root,homework,onFinish);
+      const restart = root.querySelector('[data-lab-restart]');
+      if (restart) restart.onclick=()=>microscopeGame(topic,root,homework,onFinish);
       if(!saved){saved=true;onFinish?.({homeworkId:homework.id,game:'microscope',topicId:topic,score:correct*20,correct,wrong:5-correct});}
 
     }

@@ -1,0 +1,60 @@
+.lab-instrument {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #cadbd1;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 50% 40%, #fff 5%, #e0eee7 95%);
+  text-align: center;
+}
+.lab-instrument img {
+  display: block;
+  width: 100%;
+  height: clamp(210px, 32vw, 350px);
+  object-fit: contain;
+  padding: 14px;
+  mix-blend-mode: multiply;
+}
+.lab-instrument figcaption {
+  display: grid;
+  gap: 3px;
+  border-top: 1px solid #cadbd1;
+  padding: 10px 12px;
+  color: #233e36;
+  background: #f5faf7;
+}
+.lab-instrument figcaption a { font-size: .79rem; }
+.lab-machine { padding: 0; background: transparent; }
+.lab-intro { background: #edf4ef; }
+.lab-observation-grid:has(.lab-photo-view) { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.lab-view-panel:has(.lab-photo-view) { background: #e7f1eb; }
+.lab-photo-view {
+  width: min(100%, 520px);
+  border: 10px solid #19352d;
+  background: #071712;
+  box-shadow: 0 0 0 3px #98b3a5, 0 12px 25px #19352d22;
+  touch-action: none;
+  cursor: grab;
+}
+.lab-photo-view:active { cursor: grabbing; }
+.lab-photo-view:focus-visible { outline: 3px solid #d48730; outline-offset: 6px; }
+.lab-photo-view .lab-optics { display: grid; place-items: center; }
+.lab-photo-view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+.lab-photo-controls, .lab-photo-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
+.lab-photo-tabs { margin-bottom: 16px; }
+.lab-photo-tabs [aria-pressed="true"] { background: #244e40; color: white; border-color: #244e40; }
+.lab-photo-controls { margin-top: 12px; }
+.lab-photo-controls button { min-width: 44px; min-height: 44px; }
+.lab-photo-detail { margin-top: 10px; text-align: center; font-size: .9rem; }
+.lab-photo-credits { font-size: .8rem; }
+.lab-photo-help { margin: 10px 0 16px; text-align: center; font-size: .85rem; }
+@media (max-width: 760px) {
+  .lab-observation-grid:has(.lab-photo-view) { grid-template-columns: minmax(0, 1fr); }
+  .lab-instrument img { height: min(62vw, 270px); }
+}
