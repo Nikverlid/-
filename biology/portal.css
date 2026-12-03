@@ -48,3 +48,55 @@
   .home { text-align: left; }
   .home .lead { margin-inline: 0; }
 }
+
+.illustrated-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.topic-card.illustrated-topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+}
+.illustrated-topic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.8;
+  object-fit: cover;
+  background: #dce8dd;
+}
+.illustrated-topic-title {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  padding: .8rem 1rem 1rem;
+}
+.illustrated-topic-number {
+  color: var(--green);
+  font-size: .87rem;
+  font-weight: 720;
+}
+.illustrated-topic-title strong {
+  font-size: 1.04rem;
+  line-height: 1.3;
+}
+@media (max-width: 700px) {
+  .illustrated-topics { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .topic-card.illustrated-topic {
+    grid-template-columns: clamp(92px, 30vw, 150px) minmax(0, 1fr);
+    grid-template-rows: none;
+    min-height: 4.9rem;
+  }
+  .illustrated-topic img { height: 100%; aspect-ratio: auto; }
+  .illustrated-topic-title { align-content: center; gap: .2rem; padding: .55rem .65rem; }
+  .illustrated-topic-title strong { font-size: 1rem; }
+}
