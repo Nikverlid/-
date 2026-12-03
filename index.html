@@ -248,6 +248,7 @@
     @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
   <link rel="stylesheet" href="school.css?v=9">
+  <link rel="stylesheet" href="subjects.css?v=1">
   <link rel="stylesheet" href="team-game.css?v=8">
   <link rel="stylesheet" href="liza-wheel.css?v=3">
   <link rel="stylesheet" href="oblomov-quiz.css?v=3">
@@ -255,16 +256,18 @@
 <body class="school-loading">
   <div class="shell">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">✦</div><span>Литературная игротека</span></div>
+      <div class="brand"><div class="subject-switcher"><button type="button" class="brand-mark" id="subjectToggle" data-subject="literature" aria-label="Предметы" aria-controls="subjectMenu" aria-expanded="false" disabled>✦</button><nav class="subject-menu" id="subjectMenu" aria-label="Предметы" hidden></nav></div><span id="portalBrand">Литературная игротека</span></div>
       <button class="back" id="backBtn" hidden>← Назад</button>
     </header>
     <main>
       <section class="screen active" id="home">
-        <div class="home-grid">
+        <div class="home-grid" id="literatureHome">
           <div><p class="eyebrow">Выбери класс</p><h1>Учимся<br>через игру</h1><p class="lead">Нажми на номер класса, чтобы открыть список произведений.</p></div>
           <div class="home-classes"><button class="class-button" data-go="works" aria-label="Открыть задания для 9 класса">9</button><button id="grade10Button" class="class-button" data-go="works10" aria-label="Открыть произведения 10 класса" hidden>10</button></div>
         </div>
       </section>
+
+      <section class="screen" id="noSubjects"><h1>Школьный портал</h1><p class="lead">Для твоего класса пока нет опубликованных предметов.</p></section>
 
       <section class="screen" id="works10">
         <p class="eyebrow">10 класс</p><h2>Произведения</h2><p class="lead">Выбери произведение для работы всем классом.</p>
@@ -272,7 +275,7 @@
       </section>
       <section class="screen" id="oblomovBook">
         <p class="eyebrow">И. А. Гончаров · 10 класс</p><h2>«Обломов»</h2><p class="lead">Проверяем знание романа вместе: от главных событий к точным деталям.</p>
-        <div class="mode-grid"><button id="schoolOblomovQuiz" class="mode"><span class="mode-icon">◈</span><span><strong>Опросник</strong><small>40 вопросов · до 15 участников · разбор с цитатами</small></span></button></div>
+        <div class="mode-grid"><button id="schoolOblomovQuiz" class="mode"><span class="mode-icon">◈</span><span><strong>Опросник</strong><small>40 вопросов · до 20 участников · разбор с цитатами</small></span></button></div>
       </section>
       <section class="screen" id="works">
         <p class="eyebrow">9 класс</p><h2>Произведения</h2><p class="lead">Выбери произведение, чтобы открыть игровые задания.</p>
@@ -498,7 +501,8 @@
     function registerWebMCP(){const ctx=document.modelContext;if(!ctx?.registerTool)return;const controller=new AbortController();const register=(tool)=>Promise.resolve(ctx.registerTool(tool,{signal:controller.signal})).catch(()=>{});register({name:'open_literature_game',title:'Открыть литературную игру',description:'Открывает один из трёх режимов для выбранного произведения.',inputSchema:{type:'object',properties:{mode:{type:'string',enum:['truth','board','crossword']}},required:['mode'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute:({mode})=>{if(mode==='truth'){startTruth();show('truth')}else if(mode==='board'){resetBoard();show('boardgame')}else{resetCrossword();show('crossword')}return{opened:mode}}});register({name:'read_available_activities',title:'Показать доступные игры',description:'Возвращает список доступных игровых заданий и их объём.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:false},execute:()=>({grade:9,works:['Слово о полку Игореве','Бедная Лиза','Лафертовская маковница','Горе от ума','Мёртвые души'],activities:[{id:'truth',cards:10,pool:truthFacts.length},{id:'board',cells:31,difficulties:{easy:{questions:questionBanks.easy.length,lossAfter:null},medium:{questions:questionBanks.medium.length,lossAfter:10},expert:{questions:questionBanks.expert.length,lossAfter:5}}},{id:'crossword',words:crosswordWords.length}]})})}
     // Account-controlled activities are launched through school.js.
   </script>
-  <script src="school.js?v=38"></script>
+  <script src="subjects.js?v=1"></script>
+  <script src="school.js?v=39"></script>
 </body>
 </html>
 

@@ -1,0 +1,50 @@
+:root {
+  --ink: #173c30;
+  --green: #245c43;
+  --blue: #2a694c;
+  --pale: #e5eee7;
+  --line: #cbd9ce;
+  --muted: #4b6659;
+  --bg: #f3f6ef;
+  --shadow: 0 16px 42px #233f3112;
+}
+.portal-verifying body > :not(.portal-status) { visibility: hidden; }
+.portal-status { margin: 12vh auto 0; width: min(32rem, 90vw); padding: 1.5rem; border: 1px solid var(--line); background: white; border-radius: 1rem; }
+.portal-status[hidden] { display: none; }
+.topbar { min-height: 76px; height: auto; padding-block: .9rem; justify-content: flex-start; }
+.topbar .account-controls { margin-left: auto; }
+.biology-brand { text-decoration: none; font-weight: 750; font-size: 1.15rem; }
+.biology-brand span { display: block; font-size: .85rem; font-weight: 550; color: var(--muted); }
+.home {
+  display: block;
+  background: #193e31;
+  color: #fff;
+  border-radius: clamp(1.25rem, 3vw, 2rem);
+  min-height: 0;
+  padding: clamp(1.5rem, 6vw, 5rem);
+}
+.home .eyebrow, .home .lead { color: #deebdc; }
+.home h1 { font-family: Georgia, serif; font-weight: 500; }
+.home .lead { margin-bottom: 1.75rem; }
+.home-links { display: flex; flex-wrap: wrap; gap: .75rem; }
+.home-links a { text-decoration: none; }
+.home-links .account-primary { background: #e6f0dd; color: #183c2e; border-color: #e6f0dd; }
+.home-links .account-button { background: transparent; color: white; border-color: #aec8b8; }
+.biology-sections { margin-top: clamp(1.5rem, 5vw, 3.5rem); }
+.biology-sections ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
+.biology-sections a { display: block; height: 100%; padding: 1.2rem; background: white; border: 1px solid var(--line); border-radius: 0.9rem; font-weight: 650; text-decoration: none; }
+.biology-sections a:hover { border-color: var(--green); background: #f8fbf7; }
+.lesson-content h1, .page-head h1, .biology-sections h2 { font-family: Georgia, serif; font-weight: 600; }
+.topic-card, .lesson-content { box-shadow: var(--shadow); }
+.game-start-error { margin: .75rem 0 0; }
+.bio-results { margin-top: 1.5rem; }
+.bio-class-options { display: flex; gap: 1rem; }
+.bio-class-options label { display: flex; align-items: center; gap: .4rem; }
+.bio-class-options input { width: auto; }
+@media (max-width: 720px) {
+  .topbar { gap: .65rem; }
+  .topbar .account-name { display: none; }
+  .biology-brand { font-size: 1rem; }
+  .home { text-align: left; }
+  .home .lead { margin-inline: 0; }
+}

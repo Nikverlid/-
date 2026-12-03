@@ -1,0 +1,67 @@
+(() => {
+  const button = document.getElementById('subjectToggle');
+  const menu = document.getElementById('subjectMenu');
+  const active = button.dataset.subject;
+  const endpoint = 'https://mgoncxhbyqufswuouuja.supabase.co/functions/v1/school-api';
+
+  function savedToken() {
+    try { return localStorage.getItem('schoolToken') || sessionStorage.getItem('schoolToken') || ''; }
+    catch { return ''; }
+  }
+
+  async function request(action, data = {}, token = savedToken(), signal) {
+    const response = await fetch(endpoint, {
+      method: 'POST', signal,
+      headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+      body: JSON.stringify({ action, ...data })
+    });
+    const result = await response.json();
+    if (!response.ok || result.error) throw new Error(result.error || 'Сервис временно недоступен');
+    return result;
+  }
+
+  function available(user) {
+    if (user.role === 'admin') return ['literature', 'biology'];
+    if (user.role === 'teacher') return user.subject === 'biology' ? ['biology'] : ['literature'];
+    if (/^5[АБ]$/.test(user.class)) return ['biology'];
+    if (/^[789][АБ]$/.test(user.class)) return ['literature'];
+    return [];
+  }
+
+  function setOpen(open) {
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  }
+
+  function render(user) {
+    const labels = { literature: 'Литература', biology: 'Биология' };
+    const paths = { literature: active === 'biology' ? '../' : './', biology: active === 'biology' ? './' : './biology/' };
+    const links = available(user).map(subject => {
+      const link = document.createElement('a');
+      link.href = paths[subject];
+      link.textContent = labels[subject];
+      if (subject === active) link.setAttribute('aria-current', 'page');
+      return link;
+    });
+    if (!links.length) {
+      const message = document.createElement('p');
+      message.textContent = 'Для ' + user.class + ' пока нет опубликованных предметов.';
+      links.push(message);
+    }
+    menu.replaceChildren(...links);
+    button.disabled = false;
+  }
+
+  button.addEventListener('click', () => setOpen(menu.hidden));
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.subject-switcher')) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+
+  window.SchoolPortal = { available, render, request, savedToken };
+})();

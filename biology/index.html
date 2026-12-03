@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" class="portal-verifying">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153c31">
+  <title>Биология · Школьный портал</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="../subjects.css?v=1">
+  <link rel="stylesheet" href="portal.css?v=1">
+  <script defer src="../subjects.js?v=1"></script>
+  <script defer src="content.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="games.js"></script>
+  <script defer src="party-games.js"></script>
+  <script defer src="microscope.js"></script>
+  <script defer src="portal.js?v=1"></script>
+</head>
+<body>
+  <p class="portal-status" id="portalStatus" role="status">Открываем биологию…</p>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="topbar">
+    <div class="subject-switcher">
+      <button type="button" class="brand-mark" id="subjectToggle" data-subject="biology" aria-label="Предметы" aria-controls="subjectMenu" aria-expanded="false" disabled>✦</button>
+      <nav class="subject-menu" id="subjectMenu" aria-label="Предметы" hidden></nav>
+    </div>
+    <a class="biology-brand" href="#">Биология <span>5 класс</span></a>
+    <div class="account-controls" id="bioControls"></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer>Школьный портал <span>Биология · 5 класс</span></footer>
+</body>
+</html>

@@ -1,0 +1,21 @@
+.subject-switcher { position: relative; z-index: 20; flex: none; }
+.subject-switcher > button { border: 0; cursor: pointer; font-family: inherit; }
+.subject-switcher > button:focus-visible { outline: 3px solid #d9903f; outline-offset: 3px; }
+.subject-menu {
+  position: absolute;
+  top: calc(100% + .65rem);
+  left: 0;
+  width: min(15rem, 76vw);
+  padding: .4rem;
+  border: 1px solid #b9d1c5;
+  border-radius: .85rem;
+  background: #fff;
+  box-shadow: 0 12px 35px #18342b26;
+  color: #173c30;
+  text-align: left;
+  font: 600 .95rem/1.4 system-ui, sans-serif;
+}
+.subject-menu[hidden] { display: none; }
+.subject-menu a, .subject-menu p { display: block; padding: .7rem .8rem; margin: 0; border-radius: .5rem; }
+.subject-menu a { color: inherit; text-decoration: none; }
+.subject-menu a:hover, .subject-menu a:focus-visible, .subject-menu [aria-current] { background: #e7f2eb; }

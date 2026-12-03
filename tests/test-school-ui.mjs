@@ -11,6 +11,7 @@ async function scenario(role){
  let state={id:'a1',revision:0,game:'truth',position:1,correct:0,wrong:0,index:0,remainingMs:150000,question:{text:'Серверный вопрос'},moves:[],solved:[],finished:false};
  w.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);calls.push(b);let data={};
   if(b.action==='login')data={token:'test-token',user:u};
+  if(b.action==='profile')data={user:u};
   if(b.action==='dashboard')data={user:u,users:[u],homework:['truth','easy','crossword'].map((game,i)=>({id:game,work:role==='student'?'igor':['igor','liza','gore'][i],game,class:role==='student'?'9А':'7А',attempts:2,active:game==='truth'?openTruth:true})),attempts:[]};
   if(b.action==='toggle'){openTruth=!!b.active;data={ok:true}}
   if(b.action==='onboarding_done'){u.onboarding_done=true;data={ok:true}}
@@ -21,7 +22,7 @@ async function scenario(role){
  };
  const external=['data-bednaya-liza.js','data-extra-works.js','data-dead-souls.js'].map(f=>fs.readFileSync(root+f,'utf8')).join('\n');
  const inline=[...html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
- w.eval(external+'\n'+inline+'\n'+fs.readFileSync(root+'school.js','utf8'));await sleep();
+ w.eval(external+'\n'+inline+'\n'+fs.readFileSync(root+'subjects.js','utf8')+'\n'+fs.readFileSync(root+'school.js','utf8'));await sleep();
  assert(w.document.getElementById('schoolGate'));
  if(role!=='student'){w.document.querySelector('[data-auth="staff"]').click();await sleep()}
  const f=w.document.getElementById('schoolLogin');f.querySelector('[name="password"]').value='test';f.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await sleep();await sleep();
