@@ -316,7 +316,8 @@
       window.BIOLOGY_GAMES[methods[game]](topic,gameRoot,homework,finish);
       screen.querySelector('[data-fullscreen]').focus({preventScroll:true});
     }));
-    if(/\/(section-\d+|terms|summary)$/.test(location.hash))hub.showText();else menu();
+    if (topic === 10 || /\/(section-\d+|terms|summary)$/.test(location.hash)) hub.showText();
+    else menu();
   }
 
 })();

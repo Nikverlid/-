@@ -81,25 +81,60 @@
     'Изображение резкое'
   ];
 
+  const scopeModule = () => import('./scope-model.mjs?v=1');
+  const scopeMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function specimenPreview(id) {
+    const photo = specimenPhotos[id]?.[0];
+    return photo ? `<img src="images/${photo.file}" alt="">` : specimenSvg(id);
+  }
+
   function instrument(step, specimen) {
-    const photo = specimenPhotos[specimen]?.[0];
-    const preview = !specimen ? '' : photo ? `<img src="images/${photo.file}" alt="">` : specimenSvg(specimen);
-    return `<figure class="lab-instrument" data-instrument-stage="${step}">
-      <div class="lab-instrument-display">
-        <div class="lab-instrument-body">
-          <img src="images/compound-microscope.webp" alt="Световой микроскоп" width="638" height="1000">
-          <span class="lab-instrument-light" aria-hidden="true"></span>
-          <span class="lab-instrument-slide" aria-hidden="true"></span>
-          <span class="lab-instrument-objective" aria-hidden="true"></span>
-          <span class="lab-instrument-dial" aria-hidden="true"></span>
-        </div>
-        <div class="lab-instrument-preview" aria-hidden="true">
-          <div class="lab-instrument-field">${preview}</div>
-          <span>В окуляре</span>
-        </div>
+    const figure = document.createElement('figure');
+    figure.className = 'lab-instrument';
+    figure.dataset.instrumentStage = step;
+    figure.innerHTML = `<div class="lab-instrument-display">
+      <div class="lab-instrument-body">
+        <img class="lab-instrument-poster" src="images/scope-stage-0.webp" alt="">
+        <canvas aria-label="Объёмная модель светового микроскопа"></canvas>
       </div>
-      <figcaption data-instrument-status role="status">${instrumentStates[step]}</figcaption>
-    </figure>`;
+      <div class="lab-instrument-preview" aria-hidden="true">
+        <div class="lab-instrument-field">${specimenPreview(specimen)}</div>
+        <span>В окуляре</span>
+      </div>
+    </div>
+    <figcaption data-instrument-status role="status">${instrumentStates[step]}</figcaption>`;
+    return figure;
+  }
+
+  function connectInstrument(figure) {
+    let model;
+    const canvas = figure.querySelector('canvas');
+    const status = figure.querySelector('[data-instrument-status]');
+    const removal = new MutationObserver(() => {
+      if (figure.isConnected) return;
+      removal.disconnect();
+      model?.dispose();
+    });
+    removal.observe(document.body, { childList: true, subtree: true });
+
+    scopeModule().then(({ mountScope }) => {
+      if (!figure.isConnected) return;
+      model = mountScope(canvas, Number(figure.dataset.instrumentStage), scopeMotion.matches);
+      figure.classList.add('lab-instrument-live');
+    }).catch(() => {
+      figure.classList.add('lab-instrument-fallback');
+      figure.querySelector('img.lab-instrument-poster').src = 'images/scope-stage-' + figure.dataset.instrumentStage + '.webp';
+    });
+
+    return next => {
+      figure.dataset.instrumentStage = next;
+      status.textContent = instrumentStates[next];
+      model?.go(next);
+      if (figure.classList.contains('lab-instrument-fallback')) {
+        figure.querySelector('img.lab-instrument-poster').src = 'images/scope-stage-' + next + '.webp';
+      }
+    };
   }
 
   function mountPhotoViewer(panel, photos) {
@@ -216,11 +251,25 @@
     function progress() {
       return `<ol class="lab-steps" aria-label="Этапы настройки">${stageLabels.map((label, i) => `<li class="${i < index ? 'done' : i === index ? 'current' : ''}" ${i === index ? 'aria-current="step"' : ''}><span aria-hidden="true">${i < index ? '✓' : i+1}</span>${label}</li>`).join('')}</ol>`;
     }
-    function setup(){root.innerHTML=`<section class="microscope-lab"><p class="eyebrow">Лаборатория · § ${topic}</p><h2>Виртуальный микроскоп</h2><p>Ответь на пять вопросов по теме — каждый верный ответ завершает этап настройки. Ошибку можно исправить. После настройки откроется образец: увеличивай его и рассматривай детали.</p><div class="lab-intro">${instrument(0)}<div><h3>Что будем рассматривать</h3><ul>${sampleIds[topic].map(id=>`<li>${esc(samples[id].name)}</li>`).join('')}</ul><p>${sampleIds[topic].includes('onion') ? 'Образцы показаны на настоящих микрофотографиях.' : 'Образцы показаны на учебных схемах.'}</p><button class="account-primary" data-lab-start type="button">Настроить микроскоп →</button><details class="lab-source"><summary>Источник изображения микроскопа</summary><p>${credit('Compound_Microscope.png', 'Sarah Greenwood', 'CC BY 4.0', 'licenses/by/4.0')} · кадрирование</p></details></div></div></section>`;root.querySelector('[data-lab-start]').onclick=draw;}
+    const scene = instrument(0, chosen);
+    let advanceInstrument;
+    function placeInstrument() {
+      root.querySelector('.lab-machine-slot').replaceWith(scene);
+      advanceInstrument ||= connectInstrument(scene);
+    }
+    function setup() {
+      root.innerHTML = `<section class="microscope-lab"><h2>Виртуальный микроскоп</h2>
+        <div class="lab-machine-slot"></div>
+        <div class="lab-start-panel"><p>Ответь на пять вопросов. После каждого верного ответа микроскоп выполнит один этап настройки.</p>
+        <button class="account-primary" data-lab-start type="button">Настроить микроскоп</button></div></section>`;
+      placeInstrument();
+      root.querySelector('[data-lab-start]').onclick = draw;
+    }
     function draw(){
       if(index===5){observe();return;}
       const q=deck[index];
-      root.innerHTML=`<section class="microscope-lab">${progress()}<div class="lab-setup-grid"><aside class="lab-machine">${instrument(index, sampleIds[topic][0])}</aside><section class="lab-question"><p class="eyebrow">Этап ${index+1}: ${stages[index]}</p><h3>${esc(q.text)}</h3><div class="lab-options">${q.options.map((o,i)=>`<button type="button" data-lab-answer="${i}" ${locked?'disabled':''}>${esc(o.text)}</button>`).join('')}</div><div class="lab-feedback" role="status"></div><p class="form-hint">В результат ДЗ входят первые ответы на 5 вопросов. Исправления помогают завершить настройку.</p></section></div></section>`;
+      root.innerHTML=`<section class="microscope-lab"><h2>Виртуальный микроскоп</h2>${progress()}<div class="lab-setup-grid"><div class="lab-machine-slot"></div><section class="lab-question"><p class="eyebrow">Этап ${index+1}: ${stages[index]}</p><h3>${esc(q.text)}</h3><div class="lab-options">${q.options.map((o,i)=>`<button type="button" data-lab-answer="${i}" ${locked?'disabled':''}>${esc(o.text)}</button>`).join('')}</div><div class="lab-feedback" role="status"></div><p class="form-hint">В результат ДЗ входят первые ответы на 5 вопросов. Исправления помогают завершить настройку.</p></section></div></section>`;
+      placeInstrument();
       root.querySelectorAll('[data-lab-answer]').forEach(b=>b.onclick=()=>{
         if(locked)return;const ok=q.options[Number(b.dataset.labAnswer)].correct;
         if (ok) {
@@ -230,10 +279,7 @@
           root.querySelectorAll('[data-lab-answer]').forEach(answer => { answer.disabled = true; });
           b.classList.add('lab-answer-correct');
 
-          const machine = root.querySelector('.lab-instrument');
-          const stage = index + 1;
-          machine.dataset.instrumentStage = stage;
-          machine.querySelector('[data-instrument-status]').textContent = instrumentStates[stage];
+          advanceInstrument(index + 1);
           const step = root.querySelector('.lab-steps .current');
           step.classList.replace('current', 'done');
           step.removeAttribute('aria-current');
@@ -245,18 +291,35 @@
         }
         const box=root.querySelector('.lab-feedback');box.className='lab-feedback '+(ok?'feedback-correct':'feedback-wrong');
         box.innerHTML=`<strong>${ok?'✓ Этап пройден!':'× Попробуй ещё раз'}</strong><p>${esc(q.why)}</p>${ok?`<button type="button" class="account-primary" data-lab-next>${index===4?'Посмотреть в микроскоп':'Следующий этап'}</button>`:''}`;
-        if (ok && window.matchMedia('(max-width: 700px)').matches) {
-          const machine = root.querySelector('.lab-instrument');
-          machine.after(box);
-          machine.scrollIntoView({ block: 'center' });
+        if (ok && window.matchMedia('(max-width: 760px)').matches) {
+          scene.after(box);
+          scene.scrollIntoView({ block: 'start' });
         }
-        box.querySelector('[data-lab-next]')?.addEventListener('click',()=>{if(!passed)return;passed=false;index++;locked=false;missed=false;draw();});
+        const next = box.querySelector('[data-lab-next]');
+        if (next && !scopeMotion.matches) {
+          next.disabled = true;
+          window.setTimeout(() => { next.disabled = false; }, 1140);
+        }
+        next?.addEventListener('click', () => {
+          if (!passed) return;
+          passed = false;
+          index++;
+          locked = false;
+          missed = false;
+          draw();
+        });
       });
     }
     function observe(){
       const sample=samples[chosen], bottom=root.querySelector('.lab-bottom');
       const photos = specimenPhotos[chosen];
-      root.innerHTML=`<section class="microscope-lab lab-observation">${progress()}<div class="lab-unlocked"><div><p class="eyebrow">Все 5 этапов завершены</p><h2>Микромир открыт!</h2></div><span>${correct} / 5<br><small>с первой попытки</small></span></div><div class="lab-sample-tabs" aria-label="Выбор образца">${sampleIds[topic].map(id=>`<button type="button" data-lab-sample="${id}" aria-pressed="${id===chosen}">${esc(samples[id].name)}</button>`).join('')}</div><div class="lab-observation-grid"><section class="lab-view-panel">${photos ? photoPanel(sample) : `<div class="lab-eyepiece"><div class="lab-optics">${specimenSvg(chosen)}</div></div><p class="lab-model-note">Учебная модель · цвета и размеры условные</p><div class="lab-controls"><label>Резкость<input type="range" min="0" max="100" value="35" data-lab-focus><output data-focus-status>Настрой резкость</output></label><label>Освещение<input type="range" min="20" max="100" value="70" data-lab-light></label><label>Масштаб схемы<input type="range" min="100" max="180" value="100" data-lab-zoom><output data-zoom-status>100%</output></label></div>`}</section><section class="lab-notebook"><h3>${photos ? 'Что видно' : esc(sample.name)}</h3><p>${esc(sample.about)}</p><h4>Детали образца</h4><div class="lab-feature-buttons">${sample.features.map(([id,label],i)=>`<button type="button" data-lab-feature="${id}">${i+1}. ${esc(label)}</button>`).join('')}</div><div class="lab-detail" aria-live="polite">${photos ? 'Нажми на название детали, чтобы узнать, как её искать.' : 'Нажми на название детали — она подсветится на схеме.'}</div>${chosen==='bacteria'?'<p class="form-hint">ДНК и отсутствие ядерной оболочки нельзя различить на такой схеме форм бактерий. Об устройстве прокариот рассказывает текст темы.</p>':''}<a class="lab-topic-link" target="_blank" rel="noopener noreferrer" href="#lesson-${sample.topic}/terms">Словарик темы § ${sample.topic} ↗</a></section></div><div class="lab-bottom"><p class="game-save-status" role="status"></p><button class="account-button" type="button" data-lab-restart>Настроить заново</button></div></section>`;
+      root.innerHTML=`<section class="microscope-lab lab-observation"><h2>Виртуальный микроскоп</h2>${progress()}<div class="lab-machine-slot"></div><div class="lab-unlocked"><div><p class="eyebrow">Все 5 этапов завершены</p><h2>Микромир открыт!</h2></div><span>${correct} / 5<br><small>с первой попытки</small></span></div><div class="lab-sample-tabs" aria-label="Выбор образца">${sampleIds[topic].map(id=>`<button type="button" data-lab-sample="${id}" aria-pressed="${id===chosen}">${esc(samples[id].name)}</button>`).join('')}</div><div class="lab-observation-grid"><section class="lab-view-panel">${photos ? photoPanel(sample) : `<div class="lab-eyepiece"><div class="lab-optics">${specimenSvg(chosen)}</div></div><p class="lab-model-note">Учебная модель · цвета и размеры условные</p><div class="lab-controls"><label>Резкость<input type="range" min="0" max="100" value="35" data-lab-focus><output data-focus-status>Настрой резкость</output></label><label>Освещение<input type="range" min="20" max="100" value="70" data-lab-light></label><label>Масштаб схемы<input type="range" min="100" max="180" value="100" data-lab-zoom><output data-zoom-status>100%</output></label></div>`}</section><section class="lab-notebook"><h3>${photos ? 'Что видно' : esc(sample.name)}</h3><p>${esc(sample.about)}</p><h4>Детали образца</h4><div class="lab-feature-buttons">${sample.features.map(([id,label],i)=>`<button type="button" data-lab-feature="${id}">${i+1}. ${esc(label)}</button>`).join('')}</div><div class="lab-detail" aria-live="polite">${photos ? 'Нажми на название детали, чтобы узнать, как её искать.' : 'Нажми на название детали — она подсветится на схеме.'}</div>${chosen==='bacteria'?'<p class="form-hint">ДНК и отсутствие ядерной оболочки нельзя различить на такой схеме форм бактерий. Об устройстве прокариот рассказывает текст темы.</p>':''}<a class="lab-topic-link" target="_blank" rel="noopener noreferrer" href="#lesson-${sample.topic}/terms">Словарик темы § ${sample.topic} ↗</a></section></div><div class="lab-bottom"><p class="game-save-status" role="status"></p><button class="account-button" type="button" data-lab-restart>Настроить заново</button></div></section>`;
+      placeInstrument();
+      const preview = scene.querySelector('.lab-instrument-field');
+      if (preview.dataset.specimen !== chosen) {
+        preview.innerHTML = specimenPreview(chosen);
+        preview.dataset.specimen = chosen;
+      }
       if (bottom) root.querySelector('.lab-bottom').replaceWith(bottom);
       const svg=root.querySelector('.lab-specimen'),optics=root.querySelector('.lab-optics');
       function adjust(){const focus=Number(root.querySelector('[data-lab-focus]').value),light=Number(root.querySelector('[data-lab-light]').value),zoom=Number(root.querySelector('[data-lab-zoom]').value);optics.style.filter=`blur(${Math.abs(focus-70)/9}px) brightness(${light/80+.15})`;svg.style.transform=`scale(${zoom/100})`;root.querySelector('[data-focus-status]').textContent=Math.abs(focus-70)<=4?'✓ Изображение чёткое':'Подбери резкость';root.querySelector('[data-zoom-status]').textContent=zoom+'%';}
