@@ -39,7 +39,31 @@ function catalog() {
       </div>
     </div>`;
 }
-function diagram(id){if(id===10)return `<figure class="diagram"><svg viewBox="0 0 660 320" role="img" aria-labelledby="cell-title cell-desc"><title id="cell-title">Упрощённая схема растительной клетки</title><desc id="cell-desc">Клеточная стенка снаружи, под ней мембрана. В цитоплазме расположены ядро, хлоропласты и крупная вакуоль.</desc><rect x="35" y="25" width="355" height="260" rx="42" fill="#e8f2df" stroke="#437543" stroke-width="8"/><rect x="46" y="36" width="333" height="238" rx="34" fill="#f0f8eb" stroke="#2165a9" stroke-width="3"/><rect x="133" y="77" width="201" height="155" rx="35" fill="#dceffb" stroke="#8eb4c6" stroke-width="2"/><ellipse cx="86" cy="151" rx="25" ry="35" fill="#e0d8ee" stroke="#776097" stroke-width="2"/><ellipse cx="85" cy="151" rx="9" ry="12" fill="#9079b0"/><g fill="#79a767" stroke="#48733c" stroke-width="2"><ellipse cx="95" cy="65" rx="24" ry="12"/><ellipse cx="261" cy="54" rx="26" ry="10"/><ellipse cx="111" cy="243" rx="24" ry="12"/><ellipse cx="295" cy="252" rx="26" ry="10"/></g><g fill="none" stroke="#567368" stroke-width="1.6"><path d="M365 28H425V40H451"/><path d="M377 67H443V88H451"/><path d="M211 62H411V137H451"/><path d="M281 151H451"/><path d="M99 166L126 202H405V218H451"/><path d="M291 253H424V272H451"/></g><g font-family="Arial,sans-serif" font-size="17" fill="#073b32"><text x="460" y="45">Клеточная стенка</text><text x="460" y="93">Мембрана</text><text x="460" y="133">Цитоплазма</text><text x="460" y="165">Вакуоль</text><text x="460" y="222">Ядро</text><text x="460" y="277">Хлоропласт</text></g></svg><figcaption>Упрощённая схема клетки зелёной части растения. Цвета и размеры условны; показаны только основные изучаемые части.</figcaption></figure>`;
+function plantCellDiagram() {
+  const structures = [
+    { name: 'Клеточная стенка', detail: 'Придаёт клетке форму и защищает её.', x: 20, y: 81 },
+    { name: 'Мембрана', detail: 'Тонкий слой сразу под клеточной стенкой.', x: 50, y: 73 },
+    { name: 'Цитоплазма', detail: 'Светлый слой, в котором находятся структуры клетки.', x: 27, y: 32 },
+    { name: 'Вакуоль', detail: 'Большая полость с клеточным соком.', x: 60, y: 43 },
+    { name: 'Ядро', detail: 'Хранит наследственную информацию.', x: 24, y: 45 },
+    { name: 'Хлоропласт', detail: 'Зелёная структура, где идёт фотосинтез.', x: 68, y: 12 }
+  ];
+  return `<figure class="plant-cutaway">
+    <div class="plant-cutaway-layout">
+      <div class="plant-cutaway-model">
+        <img src="${lessonArtwork(10)}" width="1200" height="800" loading="lazy"
+             alt="Разрез растительной клетки. Строение показано шестью пронумерованными метками.">
+        ${structures.map(({x, y}, i) => `<span class="plant-cutaway-pin" style="--pin-x:${x}%;--pin-y:${y}%" aria-hidden="true">${i + 1}</span>`).join('')}
+      </div>
+      <ol class="plant-cutaway-key">
+        ${structures.map(({name, detail}, i) => `<li><span class="plant-cutaway-number" aria-hidden="true">${i + 1}</span><div><strong>${name}</strong><p>${detail}</p></div></li>`).join('')}
+      </ol>
+    </div>
+    <figcaption>Растительная клетка в разрезе. Цвета и размеры частей условны.</figcaption>
+  </figure>`;
+}
+
+function diagram(id){if(id===10)return plantCellDiagram();
 if(id===22)return `<figure class="diagram"><div class="flow" aria-label="Пищевая цепь: трава служит пищей кузнечику, кузнечик лягушке, лягушка ужу"><b>Трава</b><span>→</span><b>Кузнечик</b><span>→</span><b>Лягушка</b><span>→</span><b>Уж</b></div><figcaption>Стрелка направлена от пищи к потребителю. Это одна возможная цепь внутри гораздо более сложной пищевой сети.</figcaption></figure>`;
 if(id===6)return `<figure class="diagram"><div class="flow"><b>Вопрос</b><span>→</span><b>Гипотеза</b><span>→</span><b>Опыт и контроль</b><span>→</span><b>Результаты</b><span>→</span><b>Вывод</b></div><figcaption>Порядок исследования. Если результат не поддерживает гипотезу, проверяют метод и уточняют объяснение, а не меняют полученные числа.</figcaption></figure>`;return '';}
 function showLesson(id) {

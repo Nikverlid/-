@@ -313,3 +313,69 @@
   .lesson-section h2 { font-size: 1.5rem; }
   .illustrated-topic-title strong { font-size: 1.03rem; }
 }
+
+.plant-cutaway {
+  margin: 1.4rem 0 0;
+  overflow: hidden;
+  border: 1px solid #b7cbb8;
+  border-radius: .9rem;
+  background: #edf4e9;
+}
+.plant-cutaway-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, .62fr);
+  align-items: center;
+}
+.plant-cutaway-model { position: relative; }
+.plant-cutaway-model img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plant-cutaway-pin, .plant-cutaway-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.64rem;
+  height: 1.64rem;
+  border-radius: 50%;
+  background: #153b31;
+  color: #fff;
+  font: 700 .88rem/1 system-ui, sans-serif;
+}
+.plant-cutaway-pin {
+  position: absolute;
+  left: var(--pin-x);
+  top: var(--pin-y);
+  transform: translate(-50%, -50%);
+  border: 2px solid #f8fff1;
+  box-shadow: 0 1px 5px #142b2080;
+}
+.plant-cutaway-key {
+  list-style: none;
+  padding: .8rem 1rem;
+  margin: 0;
+  background: #f7faf4;
+  border-left: 1px solid #c7d7c8;
+}
+.plant-cutaway-key li {
+  display: flex;
+  gap: .55rem;
+  align-items: start;
+  padding: .46rem 0;
+}
+.plant-cutaway-key li + li { border-top: 1px solid #d6e2d6; }
+.plant-cutaway-key strong { display: block; font-size: .99rem; line-height: 1.25; }
+.plant-cutaway-key li p { margin: .2rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.plant-cutaway figcaption {
+  padding: .65rem 1rem;
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.45;
+  border-top: 1px solid #c7d7c8;
+}
+@media (max-width: 760px) {
+  .plant-cutaway-layout { grid-template-columns: minmax(0, 1fr); }
+  .plant-cutaway-key { border-left: 0; border-top: 1px solid #c7d7c8; }
+  .plant-cutaway-pin { width: 1.35rem; height: 1.35rem; font-size: .74rem; }
+}
