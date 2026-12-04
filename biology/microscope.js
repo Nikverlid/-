@@ -81,7 +81,7 @@
     'Изображение резкое'
   ];
 
-  const scopeModule = () => import('./scope-model.mjs?v=1');
+  const scopeModule = () => import('./scope-photo.mjs?v=1');
   const scopeMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function specimenPreview(id) {
@@ -95,8 +95,8 @@
     figure.dataset.instrumentStage = step;
     figure.innerHTML = `<div class="lab-instrument-display">
       <div class="lab-instrument-body">
-        <img class="lab-instrument-poster" src="images/scope-stage-0.webp" alt="">
-        <canvas aria-label="Объёмная модель светового микроскопа"></canvas>
+        <img class="lab-instrument-poster" src="images/microscope-photo.webp" alt="">
+        <canvas aria-label="Световой микроскоп в процессе настройки"></canvas>
       </div>
       <div class="lab-instrument-preview" aria-hidden="true">
         <div class="lab-instrument-field">${specimenPreview(specimen)}</div>
@@ -118,22 +118,23 @@
     });
     removal.observe(document.body, { childList: true, subtree: true });
 
-    scopeModule().then(({ mountScope }) => {
+    scopeModule().then(async ({ mountScope }) => {
       if (!figure.isConnected) return;
-      model = mountScope(canvas, Number(figure.dataset.instrumentStage), scopeMotion.matches);
+      const start = Number(figure.dataset.instrumentStage);
+      model = await mountScope(canvas, start, scopeMotion.matches);
+      if (!model) return;
+      if (!figure.isConnected) { model.dispose(); return; }
       figure.classList.add('lab-instrument-live');
+      const current = Number(figure.dataset.instrumentStage);
+      if (current !== start) model.go(current);
     }).catch(() => {
       figure.classList.add('lab-instrument-fallback');
-      figure.querySelector('img.lab-instrument-poster').src = 'images/scope-stage-' + figure.dataset.instrumentStage + '.webp';
     });
 
     return next => {
       figure.dataset.instrumentStage = next;
       status.textContent = instrumentStates[next];
       model?.go(next);
-      if (figure.classList.contains('lab-instrument-fallback')) {
-        figure.querySelector('img.lab-instrument-poster').src = 'images/scope-stage-' + next + '.webp';
-      }
     };
   }
 
