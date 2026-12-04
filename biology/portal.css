@@ -11,10 +11,35 @@
 .portal-verifying body > :not(.portal-status) { visibility: hidden; }
 .portal-status { margin: 12vh auto 0; width: min(32rem, 90vw); padding: 1.5rem; border: 1px solid var(--line); background: white; border-radius: 1rem; }
 .portal-status[hidden] { display: none; }
-.topbar { min-height: 76px; height: auto; padding-block: .9rem; justify-content: flex-start; }
+.topbar {
+  min-height: 72px;
+  height: auto;
+  max-width: none;
+  padding: .8rem max(1rem, calc((100% - 1200px) / 2));
+  justify-content: flex-start;
+  background: #153b31;
+  color: #f7fbf6;
+  border-bottom-color: #204f42;
+}
+.topbar .brand-mark { background: #2b5948; color: #fff; }
 .topbar .account-controls { margin-left: auto; }
-.biology-brand { text-decoration: none; font-weight: 750; font-size: 1.15rem; }
-.biology-brand span { display: block; font-size: .85rem; font-weight: 550; color: var(--muted); }
+.topbar .account-name { color: #e5eee7; }
+.topbar .account-button {
+  background: transparent;
+  color: #fff;
+  border-color: #9ebbac;
+}
+.topbar .account-button:hover { background: #285447; color: white; }
+.biology-brand {
+  text-decoration: none;
+  font: 700 1.65rem/.95 Georgia, serif;
+}
+.biology-brand span {
+  display: block;
+  margin-top: .33rem;
+  color: #d3e2d6;
+  font: 550 .83rem/1.1 system-ui, sans-serif;
+}
 .home {
   display: block;
   background: #193e31;
@@ -35,7 +60,7 @@
 .biology-sections a { display: block; height: 100%; padding: 1.2rem; background: white; border: 1px solid var(--line); border-radius: 0.9rem; font-weight: 650; text-decoration: none; }
 .biology-sections a:hover { border-color: var(--green); background: #f8fbf7; }
 .lesson-content h1, .page-head h1, .biology-sections h2 { font-family: Georgia, serif; font-weight: 600; }
-.topic-card, .lesson-content { box-shadow: var(--shadow); }
+.topic-card { box-shadow: var(--shadow); }
 .game-start-error { margin: .75rem 0 0; }
 .bio-results { margin-top: 1.5rem; }
 .bio-class-options { display: flex; gap: 1rem; }
@@ -44,7 +69,7 @@
 @media (max-width: 720px) {
   .topbar { gap: .65rem; }
   .topbar .account-name { display: none; }
-  .biology-brand { font-size: 1rem; }
+  .biology-brand { font-size: clamp(1.05rem, 4.5vw, 1.35rem); }
   .home { text-align: left; }
   .home .lead { margin-inline: 0; }
 }
@@ -101,25 +126,190 @@
   .illustrated-topic-title strong { font-size: 1rem; }
 }
 
-.plant-cell-illustration {
-  margin: 0 0 2rem;
-  overflow: hidden;
-  border: 1px solid var(--line);
+.catalog-banner {
+  max-width: 100%;
+  margin: 0 0 1.65rem;
+  padding: clamp(1.1rem, 3vw, 2rem) clamp(1rem, 4vw, 2.4rem);
   border-radius: 1rem;
-  background: #edf3ea;
+  background: linear-gradient(90deg, #102d26f2 0%, #142f27b8 47%, #163b3140), url("images/topics/01.webp") center 48% / cover, #153b31;
+  color: #fff;
 }
-.plant-cell-illustration img {
-  display: block;
-  width: 100%;
-  height: auto;
+.catalog-banner h1 {
+  margin: 0;
+  font-size: clamp(2.05rem, 5vw, 3.65rem);
+  text-shadow: 0 2px 6px #0f271dc0;
 }
-.plant-cell-illustration figcaption {
-  padding: .8rem 1rem;
+.catalog .chapter-nav,
+.lesson-layout .lesson-side {
+  padding: 1rem .75rem;
+  border: 1px solid #bacdbf;
+  border-radius: .95rem;
+  background: #ebf1e7;
+}
+.chapter-nav .nav-title,
+.lesson-side .side-label {
+  margin: 0 .45rem .7rem;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+  font: 700 1.25rem/1.15 Georgia, serif;
+}
+.catalog .chapter-nav a { line-height: 1.35; }
+.catalog .chapter-nav a.active,
+.toc a.active {
+  color: #173c30;
+  background: #d4e4cc;
+  border-left-color: #36734f;
+}
+.chapter-heading h2 {
+  font: 700 clamp(1.4rem, 2.5vw, 2.05rem)/1.13 Georgia, serif;
+}
+.illustrated-topic-title { background: #fcfcf7; }
+.illustrated-topic-title strong { font-family: Georgia, serif; font-size: 1.15rem; }
+.illustrated-topic .topic-cell-cover { object-fit: contain; background: #e9f1e7; }
+
+.lesson-layout .lesson-content {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.lesson-layout .lesson-content h1 {
+  margin: 0 0 .85rem;
+  line-height: 1.1;
+  font-size: clamp(2rem, 4.2vw, 3.15rem);
+  overflow-wrap: anywhere;
+}
+.lesson-meta { margin-bottom: .65rem; }
+.lesson-meta span:first-child { font: 700 1.14rem/1 Georgia, serif; color: #33734f; }
+.lesson-intro { max-width: 66ch; padding: 0; border: 0; margin-bottom: 1.35rem; }
+.lesson-side .toc, .mobile-toc .toc { padding: 0; border: 0; }
+.lesson-side .toc a, .mobile-toc .toc a {
+  padding: .58rem .55rem;
+  border-left: 3px solid transparent;
+  border-radius: .45rem;
+  line-height: 1.3;
+}
+.lesson-side .toc a + a { margin-top: .16rem; }
+.lesson-side .side-meta { margin: .85rem .55rem 0; }
+.lesson-opening, .lesson-reading .lesson-section,
+.lesson-glossary, .lesson-key-points, .lesson-activities {
+  border: 1px solid #bdcfc0;
+  border-radius: 1rem;
+}
+.lesson-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  align-items: start;
+  gap: clamp(.85rem, 2.3vw, 1.6rem);
+  padding: clamp(1rem, 2.8vw, 1.65rem);
+  background: #fafcf6;
+}
+.lesson-reading { display: grid; gap: .9rem; }
+.lesson-reading .lesson-section {
+  background: #fafcf7;
+  padding: clamp(1rem, 2.8vw, 1.65rem);
+}
+.lesson-section { min-width: 0; scroll-margin-top: 1rem; }
+.lesson-section h2, .lesson-glossary h2, .lesson-key-points h2 {
+  margin: 0 0 .75rem;
+  font: 700 clamp(1.45rem, 2.6vw, 1.85rem)/1.17 Georgia, serif;
+}
+.lesson-section p:last-child { margin-bottom: 0; }
+.lesson-artwork {
+  overflow: hidden;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #c5d5c7;
+  border-radius: .85rem;
+  background: #eef4ea;
+}
+.lesson-artwork img { display: block; width: 100%; height: auto; }
+.lesson-artwork figcaption {
+  padding: .75rem .85rem;
   color: var(--muted);
-  font-size: .9rem;
-  border-top: 1px solid var(--line);
+  font-size: .88rem;
+  line-height: 1.55;
 }
-.illustrated-topic .topic-cell-cover {
-  object-fit: contain;
-  background: #e9f1e7;
+.lesson-lab-link { margin: 0 .85rem .85rem; }
+.lesson-lab-link[hidden], .lesson-lab-error:empty { display: none; }
+.lesson-lab-error { margin: 0 .85rem .85rem; color: #8d2924; }
+.lesson-key-points {
+  margin: 1rem 0;
+  padding: 1.05rem clamp(1rem, 2.7vw, 1.65rem);
+  background: #fbf3d9;
+  border-color: #cfb969;
+  color: #3b321c;
+  scroll-margin-top: .8rem;
+}
+.lesson-key-points h2 { color: #6b4c16; }
+.lesson-key-points li::marker { color: #80621f; }
+.lesson-glossary {
+  margin-top: 1rem;
+  padding: clamp(1rem, 2.8vw, 1.65rem);
+  background: #eef4eb;
+  scroll-margin-top: .8rem;
+}
+.lesson-glossary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .7rem;
+}
+.lesson-glossary dl > div {
+  padding: .8rem .9rem;
+  border: 1px solid #c7d7c8;
+  border-radius: .65rem;
+  background: #fafcf7;
+}
+.lesson-glossary dt {
+  margin: 0 0 .25rem;
+  color: var(--ink);
+  font: 700 1.16rem/1.2 Georgia, serif;
+}
+.lesson-glossary dd { color: #345548; }
+.lesson-next { border-color: #c5d6c6; }
+.lesson-next a { background: #fafcf7; }
+.lesson-activities { padding: clamp(.75rem, 2.5vw, 1.25rem); background: #eff5ed; }
+.lesson-activities:has(.activity-back:not([hidden])) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin: 0 0 .85rem;
+}
+.lesson-layout.is-activity .lesson-activities:has(.game-screen[data-game="microscope"]) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.lesson-activities .activity-tile { border-radius: .85rem; }
+@media (min-width: 841px) {
+  .catalog, .lesson-layout:not(.is-activity) {
+    position: static;
+    left: auto;
+    transform: none;
+    width: auto;
+    padding: 0;
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.1rem);
+  }
+  .catalog .chapter-nav, .lesson-layout .lesson-side { top: 1rem; }
+  .lesson-layout .lesson-side { max-height: calc(100dvh - 2rem); }
+}
+@media (max-width: 840px) {
+  .catalog .chapter-nav {
+    display: flex;
+    gap: .5rem;
+    padding: .55rem;
+    margin-bottom: 1.1rem;
+  }
+  .catalog .chapter-nav .nav-title { display: none; }
+  .catalog .chapter-nav a { margin: 0; }
+}
+@media (max-width: 720px) {
+  .topbar .account-button { padding: .48rem .6rem; font-size: .8rem; }
+  .lesson-opening { grid-template-columns: minmax(0, 1fr); }
+  .lesson-artwork { grid-row: 1; }
+  .lesson-section h2 { font-size: 1.5rem; }
+  .illustrated-topic-title strong { font-size: 1.03rem; }
 }

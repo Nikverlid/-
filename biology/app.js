@@ -9,13 +9,16 @@ function home() {
   main.innerHTML = `<section class="home"><p class="eyebrow">Биология · 5 класс</p><h1>Живая природа</h1><p class="lead">От строения клетки до жизни целого леса. Читай параграфы, проверяй себя в играх и исследуй образцы под виртуальным микроскопом.</p><div class="home-links"><a class="account-primary" href="#topics">Все параграфы</a><a class="account-button" href="#lesson-10">Виртуальный микроскоп</a></div></section>
     <section class="biology-sections"><h2>Разделы курса</h2><ul>${CHAPTERS.map((chapter, i) => `<li><a href="#chapter-${i}">${escapeHTML(chapter.name)}</a></li>`).join('')}</ul></section>`;
 }
+function lessonArtwork(id) {
+  return id === 10 ? 'images/plant-cell.webp' : `images/topics/${String(id).padStart(2, '0')}.webp`;
+}
+
 function catalog() {
   document.title = 'Темы · Биология, 5 класс';
   const chapters = CHAPTERS.map((chapter, i) => {
     const topics = LESSONS.filter(lesson => lesson.chapter === i).map(lesson => {
-      const number = String(lesson.id).padStart(2, '0');
       const isCellLesson = lesson.id === 10;
-      const image = isCellLesson ? 'images/plant-cell.webp' : `images/topics/${number}.webp`;
+      const image = lessonArtwork(lesson.id);
       return `<a class="topic-card illustrated-topic" href="#lesson-${lesson.id}">
         <img src="${image}" ${isCellLesson ? 'class="topic-cell-cover" width="1200" height="800"' : 'width="480" height="292"'} alt="" loading="${lesson.id <= 2 ? 'eager' : 'lazy'}" decoding="async">
         <span class="illustrated-topic-title"><span class="illustrated-topic-number">§ ${lesson.id}</span><strong>${escapeHTML(lesson.title)}</strong></span>
@@ -27,9 +30,9 @@ function catalog() {
     </section>`;
   }).join('');
   main.innerHTML = `<a class="page-back" href="#">← На главную</a>
-    <header class="page-head"><h1>Живая природа</h1></header>
+    <header class="page-head catalog-banner"><h1>Живая природа</h1></header>
     <div class="catalog">
-      <nav class="chapter-nav" aria-label="Разделы курса"><p class="nav-title">Содержание</p>${CHAPTERS.map((chapter, i) => `<a href="#chapter-${i}"><small>${escapeHTML(chapter.label)} · ${escapeHTML(chapter.range)}</small>${escapeHTML(chapter.name)}</a>`).join('')}</nav>
+      <nav class="chapter-nav" aria-label="Разделы курса"><h2 class="nav-title">Оглавление</h2>${CHAPTERS.map((chapter, i) => `<a href="#chapter-${i}"><small>${escapeHTML(chapter.label)} · ${escapeHTML(chapter.range)}</small>${escapeHTML(chapter.name)}</a>`).join('')}</nav>
       <div>
         ${chapters}
         <div class="book-note"><strong>Об учебных материалах</strong><p>Порядок тем и указанные страницы соответствуют учебнику «Биология. 5 класс. Базовый уровень», под редакцией В. В. Пасечника, серия «Линия жизни», 2023. На сайте размещены самостоятельные объяснения тем, а не текст учебника. Номера страниц помогают найти соответствующий параграф в книге.</p><p><a href="https://media.prosv.ru/content/item/12845/" target="_blank" rel="noopener noreferrer">Информация об учебнике у издателя</a></p></div>
@@ -39,7 +42,88 @@ function catalog() {
 function diagram(id){if(id===10)return `<figure class="diagram"><svg viewBox="0 0 660 320" role="img" aria-labelledby="cell-title cell-desc"><title id="cell-title">Упрощённая схема растительной клетки</title><desc id="cell-desc">Клеточная стенка снаружи, под ней мембрана. В цитоплазме расположены ядро, хлоропласты и крупная вакуоль.</desc><rect x="35" y="25" width="355" height="260" rx="42" fill="#e8f2df" stroke="#437543" stroke-width="8"/><rect x="46" y="36" width="333" height="238" rx="34" fill="#f0f8eb" stroke="#2165a9" stroke-width="3"/><rect x="133" y="77" width="201" height="155" rx="35" fill="#dceffb" stroke="#8eb4c6" stroke-width="2"/><ellipse cx="86" cy="151" rx="25" ry="35" fill="#e0d8ee" stroke="#776097" stroke-width="2"/><ellipse cx="85" cy="151" rx="9" ry="12" fill="#9079b0"/><g fill="#79a767" stroke="#48733c" stroke-width="2"><ellipse cx="95" cy="65" rx="24" ry="12"/><ellipse cx="261" cy="54" rx="26" ry="10"/><ellipse cx="111" cy="243" rx="24" ry="12"/><ellipse cx="295" cy="252" rx="26" ry="10"/></g><g fill="none" stroke="#567368" stroke-width="1.6"><path d="M365 28H425V40H451"/><path d="M377 67H443V88H451"/><path d="M211 62H411V137H451"/><path d="M281 151H451"/><path d="M99 166L126 202H405V218H451"/><path d="M291 253H424V272H451"/></g><g font-family="Arial,sans-serif" font-size="17" fill="#073b32"><text x="460" y="45">Клеточная стенка</text><text x="460" y="93">Мембрана</text><text x="460" y="133">Цитоплазма</text><text x="460" y="165">Вакуоль</text><text x="460" y="222">Ядро</text><text x="460" y="277">Хлоропласт</text></g></svg><figcaption>Упрощённая схема клетки зелёной части растения. Цвета и размеры условны; показаны только основные изучаемые части.</figcaption></figure>`;
 if(id===22)return `<figure class="diagram"><div class="flow" aria-label="Пищевая цепь: трава служит пищей кузнечику, кузнечик лягушке, лягушка ужу"><b>Трава</b><span>→</span><b>Кузнечик</b><span>→</span><b>Лягушка</b><span>→</span><b>Уж</b></div><figcaption>Стрелка направлена от пищи к потребителю. Это одна возможная цепь внутри гораздо более сложной пищевой сети.</figcaption></figure>`;
 if(id===6)return `<figure class="diagram"><div class="flow"><b>Вопрос</b><span>→</span><b>Гипотеза</b><span>→</span><b>Опыт и контроль</b><span>→</span><b>Результаты</b><span>→</span><b>Вывод</b></div><figcaption>Порядок исследования. Если результат не поддерживает гипотезу, проверяют метод и уточняют объяснение, а не меняют полученные числа.</figcaption></figure>`;return '';}
-function showLesson(id){const l=LESSONS.find(l=>l.id===id);if(!l){catalog();return;}document.title=`§ ${l.id}. ${l.title} · Биология`;const parts=sections(l);const toc=parts.map(p=>`<a href="#lesson-${id}/${p.id}">${escapeHTML(p.title)}</a>`).join('')+`<a href="#lesson-${id}/terms">Словарь темы</a><a href="#lesson-${id}/summary">Главное</a>`;const words=(l.body+' '+l.lead).split(/\s+/).length;const mins=Math.max(4,Math.ceil(words/100));main.innerHTML=`<a class="page-back" href="#chapter-${l.chapter}">← Назад</a><nav class="crumb" aria-label="Навигация"><a href="#">Главная</a><span>/</span><a href="#topics">5 класс</a><span>/</span><a href="#chapter-${l.chapter}">${CHAPTERS[l.chapter].label}</a><span>/</span><span>§ ${id}</span></nav><div class="lesson-layout"><aside class="lesson-side"><a href="#chapter-${l.chapter}">Все темы раздела</a><p class="side-label">В этой теме</p><nav class="toc" aria-label="Оглавление темы">${toc}</nav><p class="side-meta">§ ${id} · стр. ${l.page} в учебнике<br>Около ${mins} минут на изучение</p></aside><article class="lesson-content"><div class="lesson-meta"><span>${CHAPTERS[l.chapter].label}</span><span>§ ${id}</span><span>Стр. ${l.page} в учебнике</span></div><h1>${l.title}</h1><p class="lesson-intro">${l.lead}</p><div class="lesson-text-panel">${id === 10 ? '<figure class="plant-cell-illustration"><img src="images/plant-cell.webp" width="1200" height="800" alt="Модель одной растительной клетки в разрезе"><figcaption>Растительная клетка в разрезе. В центре — крупная вакуоль, сбоку — ядро. Зелёные овалы — хлоропласты.</figcaption></figure>' : ''}<details class="mobile-toc"><summary>Оглавление темы</summary><nav class="toc" aria-label="Оглавление темы на телефоне">${toc}</nav></details><div class="prose">${parts.map((p,i)=>`<section id="${p.id}"><h2>${escapeHTML(p.title)}</h2>${paragraphs(p.lines)}${((id===10&&i===3)||(id===22&&i===2)||(id===6&&i===3))?diagram(id):''}</section>`).join('')}</div><section class="terms" id="terms"><h2>Словарь темы</h2><dl>${l.terms.map(([term,def])=>`<dt>${term}</dt><dd>${def}</dd>`).join('')}</dl></section><section class="summary" id="summary"><h2>Главное</h2><ul>${l.summary.map(s=>`<li>${s}</li>`).join('')}</ul></section><nav class="lesson-next" aria-label="Переход между темами">${id>1?`<a href="#lesson-${id-1}"><small>Предыдущая тема · § ${id-1}</small>${LESSONS[id-2].title}</a>`:`<a href="#topics"><small>Оглавление</small>Все темы 5 класса</a>`}${id<LESSONS.length?`<a href="#lesson-${id+1}"><small>Следующая тема · § ${id+1}</small>${LESSONS[id].title}</a>`:`<a href="#topics"><small>Курс завершён</small>Вернуться к темам</a>`}</nav></div></article></div>`;}
-let currentView='';
-function render(){const hash=decodeURIComponent(location.hash.slice(1));let view='home',anchor='';const lessonMatch=hash.match(/^lesson-(\d+)(?:\/(section-\d+|terms|summary))?$/);if(lessonMatch){view='lesson-'+lessonMatch[1];anchor=lessonMatch[2]||'';}else if(hash==='topics'||/^chapter-[0-5]$/.test(hash)){view='topics';anchor=hash==='topics'?'':hash;}const changed=view!==currentView;if(changed){if(view==='home')home();else if(view==='topics')catalog();else showLesson(Number(lessonMatch[1]));currentView=view;window.scrollTo(0,0);if(document.activeElement!==document.body)main.focus({preventScroll:true});}if(anchor){requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView({behavior:'auto',block:'start'}));}else if(!changed){window.scrollTo({top:0,behavior:'auto'});}if(view==='topics'){document.querySelectorAll('.chapter-nav a').forEach(a=>{const active=a.hash==='#'+anchor;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}}
+function showLesson(id) {
+  const lesson = LESSONS.find(item => item.id === id);
+  if (!lesson) { catalog(); return; }
+  document.title = `§ ${id}. ${lesson.title} · Биология`;
+
+  const parts = sections(lesson);
+  const toc = [...parts, { id: 'summary', title: 'Главное' }, { id: 'terms', title: 'Словарь темы' }]
+    .map(part => `<a href="#lesson-${id}/${part.id}">${escapeHTML(part.title)}</a>`).join('');
+  const chapter = CHAPTERS[lesson.chapter];
+  const minutes = Math.max(4, Math.ceil((lesson.body + ' ' + lesson.lead).split(/\s+/).length / 100));
+  const artwork = id === 10
+    ? `<figure class="lesson-artwork plant-cell-illustration">
+         <img src="${lessonArtwork(id)}" width="1200" height="800" alt="Модель одной растительной клетки в разрезе">
+         <figcaption>Растительная клетка в разрезе. В центре — крупная вакуоль, сбоку — ядро. Зелёные овалы — хлоропласты.</figcaption>
+         <button type="button" class="account-primary lesson-lab-link" hidden>Открыть микроскоп</button>
+         <p class="lesson-lab-error" role="status"></p>
+       </figure>`
+    : `<figure class="lesson-artwork"><img src="${lessonArtwork(id)}" width="480" height="292" alt=""></figure>`;
+  const panels = parts.map((part, i) => {
+    const figure = ((id === 10 && i === 3) || (id === 22 && i === 2) || (id === 6 && i === 3)) ? diagram(id) : '';
+    return `<section class="lesson-section" id="${part.id}">
+      <h2>${escapeHTML(part.title)}</h2>
+      ${paragraphs(part.lines)}${figure}
+    </section>`;
+  });
+
+  main.innerHTML = `<a class="page-back" href="#chapter-${lesson.chapter}">← К оглавлению</a>
+    <div class="lesson-layout">
+      <aside class="lesson-side">
+        <h2 class="side-label">В параграфе</h2>
+        <nav class="toc" aria-label="Оглавление параграфа">${toc}</nav>
+        <p class="side-meta">Стр. ${lesson.page} в учебнике<br>Около ${minutes} мин на чтение</p>
+      </aside>
+      <article class="lesson-content">
+        <div class="lesson-meta"><span>§ ${id}</span><span>${escapeHTML(chapter.label)}</span></div>
+        <h1>${escapeHTML(lesson.title)}</h1>
+        <p class="lesson-intro">${inline(lesson.lead)}</p>
+        <div class="lesson-text-panel">
+          <details class="mobile-toc">
+            <summary>В параграфе</summary>
+            <nav class="toc" aria-label="Оглавление параграфа">${toc}</nav>
+          </details>
+          <div class="lesson-opening prose">${panels[0] || ''}${artwork}</div>
+          <section class="summary lesson-key-points" id="summary">
+            <h2>Главное</h2>
+            <ul>${lesson.summary.map(item => `<li>${inline(item)}</li>`).join('')}</ul>
+          </section>
+          <div class="prose lesson-reading">${panels.slice(1).join('')}</div>
+          <section class="terms lesson-glossary" id="terms">
+            <h2>Словарь темы</h2>
+            <dl>${lesson.terms.map(([term, definition]) => `<div><dt>${inline(term)}</dt><dd>${inline(definition)}</dd></div>`).join('')}</dl>
+          </section>
+          <nav class="lesson-next" aria-label="Переход между темами">
+            ${id > 1 ? `<a href="#lesson-${id-1}"><small>Предыдущая тема · § ${id-1}</small>${escapeHTML(LESSONS[id-2].title)}</a>` : '<a href="#topics">Все темы 5 класса</a>'}
+            ${id < LESSONS.length ? `<a href="#lesson-${id+1}"><small>Следующая тема · § ${id+1}</small>${escapeHTML(LESSONS[id].title)}</a>` : '<a href="#topics">Вернуться к темам</a>'}
+          </nav>
+        </div>
+      </article>
+    </div>`;
+}
+
+let currentView = '';
+function render() {
+  const hash = location.hash.slice(1);
+  const match = hash.match(/^lesson-(\d+)(?:\/(section-\d+|terms|summary))?$/);
+  const isChapter = /^chapter-[0-5]$/.test(hash);
+  const view = match ? 'lesson-' + match[1] : hash === 'topics' || isChapter ? 'topics' : 'home';
+  const anchor = match?.[2] || (isChapter ? hash : '');
+  if (view !== currentView) {
+    if (match) showLesson(Number(match[1]));
+    else if (view === 'topics') catalog();
+    else home();
+    currentView = view;
+    if (document.activeElement !== document.body) main.focus({ preventScroll: true });
+  }
+  for (const link of main.querySelectorAll('.chapter-nav a, .toc a')) {
+    const active = Boolean(anchor && link.hash === '#' + hash);
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+  if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }));
+  else window.scrollTo({ top: 0, behavior: 'instant' });
+}
 window.addEventListener('hashchange',render);render();

@@ -167,3 +167,88 @@
   .lab-instrument-body { width: min(100%, 8rem); }
   .lab-machine { padding: 0; }
 }
+
+.game-screen[data-game="microscope"] {
+  border: 1px solid #b5caba;
+  background: #f2f6ee;
+}
+.game-screen[data-game="microscope"] .game-toolbar {
+  background: #153b31;
+  color: #fff;
+}
+.game-screen[data-game="microscope"] .game-toolbar .account-button {
+  background: #f3f8f2;
+  color: #153b31;
+}
+.microscope-lab {
+  color: #264235;
+}
+.microscope-lab h2, .microscope-lab h3 {
+  color: #173c30;
+  font-family: Georgia, serif;
+  font-weight: 700;
+}
+.lab-intro, .lab-view-panel, .lab-view-panel:has(.lab-photo-view) {
+  border: 1px solid #b7cdbb;
+  background: #eaf2e8;
+  border-radius: 1rem;
+}
+.lab-steps { gap: .3rem; }
+.lab-steps li {
+  background: #ecf1e7;
+  border: 1px solid #c9d8c8;
+  border-radius: .55rem;
+  color: #365447;
+}
+.lab-steps li span { color: #28523f; }
+.lab-steps li.current { background: #376a46; border-color: #376a46; color: #fff; }
+.lab-steps li.done { background: #dcebd4; border-color: #b7ceb1; color: #28523f; }
+.lab-question {
+  padding: clamp(.85rem, 2.8vw, 1.4rem);
+  border: 1px solid #b7cdbb;
+  border-radius: .9rem;
+  background: #fbfcf8;
+}
+.lab-options button {
+  background: #f2f7ef;
+  border-color: #c1d5c3;
+  color: #214335;
+}
+.lab-options button:not(:disabled):hover { background: #deeddb; border-color: #6d9477; }
+.lab-unlocked > span { background: #dcebd4; color: #2c5b40; }
+.lab-sample-tabs button, .lab-feature-buttons button {
+  background: #fbfcf8;
+  border: 1px solid #b7cdbb;
+  color: #214335;
+}
+.lab-sample-tabs button[aria-pressed="true"], .lab-feature-buttons button[aria-pressed="true"] {
+  background: #2e6147;
+  color: #fff;
+  border-color: #2e6147;
+}
+.lab-notebook {
+  border: 1px solid #d6bd73;
+  border-radius: 1rem;
+  background: #fbf3da;
+  color: #3b321c;
+}
+.lab-notebook h3 { margin-top: 0; color: #624619; }
+.lab-detail { border-left-color: #b5913d; }
+.lab-topic-link { color: #3b6149; }
+.lab-photo-heading { margin-top: 0; }
+.lab-photo-tabs { margin: .9rem 0 .7rem; }
+.lab-photo-controls { align-items: center; }
+.lab-photo-controls output {
+  min-width: 77px;
+  padding: .5rem;
+  border: 1px solid #aac2b0;
+  border-radius: .55rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lab-controls input { accent-color: #376a46; }
+.lab-photo-help { color: #3d614f; }
+@media (max-width: 700px) {
+  .lab-steps li { min-width: 0; font-size: clamp(.64rem, 2.45vw, .78rem); overflow-wrap: anywhere; }
+  .lab-photo-tabs .account-button { padding-inline: .5rem; }
+}

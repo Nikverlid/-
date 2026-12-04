@@ -218,6 +218,11 @@
     const canPlay=game=>staff||assigned.some(h=>h.game===game&&playable(h));
     hub.innerHTML=`<div class="lesson-choice"><p class="eyebrow">Выбери занятие</p><div class="activity-grid"><button class="activity-tile activity-text" type="button" data-activity="text"><span class="activity-symbol" aria-hidden="true">Аа</span><strong>Текст темы</strong><small>Объяснение, термины и главное</small><b>Открыть →</b></button>${games.map(([key,name,desc,icon])=>`<button class="activity-tile" type="button" data-activity="${key}" ${canPlay(key)?'':'disabled'}><span class="activity-symbol" aria-hidden="true">${icon}</span><strong>${name}</strong><small>${desc}</small><b>${canPlay(key)?(staff?'Запустить →':'Выполнить ДЗ →'):(assigned.some(h=>h.game===key)?'Попытки завершены':'Закрыто · ждём ДЗ')}</b></button>`).join('')}</div><p class="form-hint">${staff?'Все игры открыты для урока: «Своя игра» — для команд, колесо — с сохранёнными списками участников.':'Текст темы открыт всегда. Игры открывает учитель, назначая домашнее задание.'}</p><p class="account-error game-start-error" role="status"></p></div><button class="account-button activity-back" type="button" hidden>← К выбору занятия</button><div class="activity-play" hidden></div>`;
     content.querySelector('.lesson-intro').after(hub);
+    const microscopeLink = text.querySelector('.lesson-lab-link');
+    if (microscopeLink) {
+      microscopeLink.hidden = !canPlay('microscope');
+      microscopeLink.onclick = () => hub.querySelector('[data-activity="microscope"]:enabled')?.click();
+    }
     const choice=hub.querySelector('.lesson-choice'),play=hub.querySelector('.activity-play'),back=hub.querySelector('.activity-back');
     function menu() {
       if (hub.dataset.refreshOnExit === 'true') {
@@ -235,17 +240,18 @@
     hub.querySelector('[data-activity="text"]').onclick=hub.showText;
     hub.querySelectorAll('[data-activity]:not([data-activity="text"])').forEach(button=>button.addEventListener('click', async () => {
       const game=button.dataset.activity;if(!canPlay(game))return;
-      const error = choice.querySelector('.game-start-error');
-      error.textContent = '';
+      const fromReading = !text.hidden;
+      const error = fromReading ? text.querySelector('.lesson-lab-error') : choice.querySelector('.game-start-error');
+      if (error) error.textContent = '';
       let attempt;
       const assignment = assigned.find(h => h.game === game && playable(h));
       const buttons = [...choice.querySelectorAll('button:not(:disabled)')];
       buttons.forEach(control => { control.disabled = true; });
       try {
         if (!staff) attempt = await api('start', { id: assignment.id });
-        if (!hub.isConnected || choice.hidden) return;
+        if (!hub.isConnected || (fromReading ? text.hidden : choice.hidden)) return;
       } catch (failure) {
-        error.textContent = failure.message;
+        if (error) error.textContent = failure.message;
         return;
       } finally {
         buttons.forEach(control => { control.disabled = false; });
@@ -255,7 +261,7 @@
         ? { id: null, classroom: true, rosterApi: api, classes: dash?.classes || [] }
         : { ...assignment, playerName: user.name };
       back.hidden=true;
-      play.innerHTML=`<div class="game-screen"><header class="game-toolbar"><strong>${esc(games.find(g=>g[0]===game)[1])}</strong><div><button class="account-button" type="button" data-fullscreen aria-pressed="false">На весь экран</button><button class="account-button" type="button" data-game-exit>← К выбору</button></div></header><div class="game-screen-body" tabindex="-1"></div></div>`;
+      play.innerHTML=`<div class="game-screen" data-game="${game}"><header class="game-toolbar"><strong>${esc(games.find(g=>g[0]===game)[1])}</strong><div><button class="account-button" type="button" data-fullscreen aria-pressed="false">На весь экран</button><button class="account-button" type="button" data-game-exit>← К выбору</button></div></header><div class="game-screen-body" tabindex="-1"></div></div>`;
       const screen=play.querySelector('.game-screen'),gameRoot=play.querySelector('.game-screen-body');activeGameScreen=screen;
       screen.querySelector('[data-game-exit]').onclick=()=>{menu();content.querySelector('[data-activity="text"]')?.focus();};
       screen.querySelector('[data-fullscreen]').onclick=async()=>{
