@@ -100,3 +100,26 @@
   .illustrated-topic-title { align-content: center; gap: .2rem; padding: .55rem .65rem; }
   .illustrated-topic-title strong { font-size: 1rem; }
 }
+
+.plant-cell-illustration {
+  margin: 0 0 2rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #edf3ea;
+}
+.plant-cell-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plant-cell-illustration figcaption {
+  padding: .8rem 1rem;
+  color: var(--muted);
+  font-size: .9rem;
+  border-top: 1px solid var(--line);
+}
+.illustrated-topic .topic-cell-cover {
+  object-fit: contain;
+  background: #e9f1e7;
+}
