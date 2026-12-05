@@ -27,8 +27,16 @@ const stageOutline = [
   [472, 644], [468, 632], [426, 625], [427, 619], [362, 610], [305, 591]
 ];
 const clips = [
-  [[366, 503], [394, 500], [409, 505], [408, 524], [449, 537], [497, 548], [497, 557], [474, 560], [443, 551], [382, 539], [369, 532]],
-  [[604, 492], [626, 486], [651, 485], [658, 492], [657, 511], [693, 523], [740, 530], [740, 540], [718, 541], [686, 536], [638, 521], [603, 514]]
+  [[385, 525], [398, 525], [414, 529], [444, 540], [481, 548], [493, 549], [497, 551], [494, 555], [481, 556], [444, 550], [410, 539], [390, 533]],
+  [[638, 506], [651, 508], [668, 513], [690, 521], [718, 528], [734, 531], [739, 534], [735, 537], [719, 536], [692, 530], [669, 523], [642, 516]]
+];
+const turretClearance = [
+  [442, 351], [671, 324], [732, 411], [732, 472], [619, 481],
+  [607, 505], [527, 506], [515, 468], [433, 480], [412, 444]
+];
+const turretRim = [
+  [450, 345], [469, 327], [502, 311], [568, 295], [650, 290], [682, 298],
+  [687, 331], [672, 340], [638, 351], [597, 364], [553, 375], [503, 385], [472, 390], [452, 387]
 ];
 
 const settings = [
@@ -72,18 +80,27 @@ function cutout(ctx, image, outline) {
   ctx.restore();
 }
 
-function paddedOutline(outline, padding) {
-  const centre = outline.reduce(([x, y], [px, py]) => [x + px, y + py], [0, 0])
-    .map(sum => sum / outline.length);
-  return outline.map(([x, y]) => {
-    const dx = x - centre[0], dy = y - centre[1];
-    const distance = Math.hypot(dx, dy) || 1;
-    return [x + padding * dx / distance, y + padding * dy / distance];
-  });
+function blendBackground(image, outline, feather) {
+  const xs = outline.map(([x]) => x);
+  const ys = outline.map(([, y]) => y);
+  const padding = feather * 3;
+  const x = Math.floor(Math.min(...xs) - padding);
+  const y = Math.floor(Math.min(...ys) - padding);
+  const layer = document.createElement('canvas');
+  layer.width = Math.ceil(Math.max(...xs) + padding - x);
+  layer.height = Math.ceil(Math.max(...ys) + padding - y);
+  const mask = layer.getContext('2d');
+  mask.filter = `blur(${feather}px)`;
+  shape(mask, outline.map(([px, py]) => [px - x, py - y]));
+  mask.lineWidth = feather * 4;
+  mask.lineJoin = 'round';
+  mask.stroke();
+  mask.fill();
+  mask.filter = 'none';
+  mask.globalCompositeOperation = 'source-in';
+  mask.drawImage(image, x, y, layer.width, layer.height, 0, 0, layer.width, layer.height);
+  return { layer, x, y };
 }
-
-const barrelClearance = barrels.map(barrel => paddedOutline(barrel.outline, 8));
-const stageClearance = paddedOutline(stageOutline, 13);
 
 function turnKnob(ctx, photo, x, y, rx, ry, angle) {
   if (!angle) return;
@@ -117,55 +134,91 @@ function lampGlow(ctx, amount) {
 
 function drawSlide(ctx, amount, centre) {
   if (!amount) return;
+  const offset = (1 - amount) * 112 + (1 - centre) * 38;
   ctx.save();
-  ctx.translate((1 - amount) * 157 + (1 - centre) * 51, (1 - amount) * 3);
-  ctx.globalAlpha = Math.min(amount * 8, 1);
+  ctx.translate(offset, -offset * .08);
+  ctx.globalAlpha = Math.min(amount * 7, 1);
 
-  shape(ctx, [[425, 543], [562, 526], [643, 545], [501, 566]]);
-  ctx.shadowColor = '#101a16a6';
-  ctx.shadowBlur = 8;
-  ctx.shadowOffsetY = 3;
-  const glass = ctx.createLinearGradient(439, 535, 491, 569);
-  glass.addColorStop(0, '#c2eadcb0');
-  glass.addColorStop(.45, '#a3cfb851');
-  glass.addColorStop(1, '#eaffebe2');
+  shape(ctx, [[479, 540], [600, 528], [643, 544], [521, 558]]);
+  ctx.shadowColor = '#101a1670';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 2;
+  const glass = ctx.createLinearGradient(497, 533, 518, 563);
+  glass.addColorStop(0, '#d3f0e57c');
+  glass.addColorStop(.52, '#a7cfb828');
+  glass.addColorStop(1, '#d8f6e5ad');
   ctx.fillStyle = glass;
   ctx.fill();
   ctx.shadowColor = 'transparent';
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#d1f6e1d9';
+  ctx.lineWidth = 1.65;
+  ctx.strokeStyle = '#d7eee3b0';
   ctx.stroke();
 
-  shape(ctx, [[501, 565], [643, 545], [642, 552], [501, 571], [425, 549], [425, 543]]);
-  ctx.fillStyle = '#78ae9cb0';
+  shape(ctx, [[479, 540], [521, 558], [643, 544], [642, 547], [521, 561], [479, 543]]);
+  ctx.fillStyle = '#83b39c9e';
   ctx.fill();
 
   ctx.save();
-  ctx.translate(566, 545);
+  ctx.translate(562, 542);
   ctx.rotate(-.08);
-  const specimen = ctx.createRadialGradient(0, 0, 2, 0, 0, 23);
-  specimen.addColorStop(0, '#d58aabaf');
-  specimen.addColorStop(1, '#ba749905');
-  ctx.scale(1, .3);
+  ctx.scale(1, .32);
+  const specimen = ctx.createRadialGradient(0, 0, 3, 0, 0, 18);
+  specimen.addColorStop(0, '#ce91aca1');
+  specimen.addColorStop(1, '#ba749900');
   ctx.fillStyle = specimen;
-  ctx.fillRect(-24, -23, 48, 46);
+  ctx.fillRect(-18, -18, 36, 36);
   ctx.restore();
 
-  shape(ctx, [[536, 541], [571, 536], [595, 544], [558, 550]]);
-  ctx.fillStyle = '#edf9e738';
+  shape(ctx, [[539, 540], [570, 536], [586, 542], [555, 547]]);
+  ctx.fillStyle = '#fafff828';
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#ecfff07a';
+  ctx.lineWidth = .9;
+  ctx.strokeStyle = '#effff480';
   ctx.stroke();
   ctx.restore();
 }
 
-function drawTurret(ctx, photo, clean, progress) {
+function photographBarrels(photo, clean) {
+  return barrels.map(barrel => {
+    const xs = barrel.outline.map(([x]) => x);
+    const ys = barrel.outline.map(([, y]) => y);
+    const x = Math.min(...xs), y = Math.min(...ys);
+    const width = Math.max(...xs) - x, height = Math.max(...ys) - y;
+    const sprite = document.createElement('canvas');
+    sprite.width = width;
+    sprite.height = height;
+    const layer = sprite.getContext('2d', { willReadFrequently: true });
+    layer.drawImage(clean, x, y, width, height, 0, 0, width, height);
+    const background = layer.getImageData(0, 0, width, height).data;
+    layer.clearRect(0, 0, width, height);
+
+    shape(layer, barrel.outline.map(([px, py]) => [px - x, py - y]));
+    layer.save();
+    layer.clip();
+    layer.drawImage(photo, x, y, width, height, 0, 0, width, height);
+    layer.restore();
+    const foreground = layer.getImageData(0, 0, width, height);
+    const data = foreground.data;
+    for (let i = 0; i < data.length; i += 4) {
+      if (!data[i + 3]) continue;
+      const difference = Math.max(
+        Math.abs(data[i] - background[i]),
+        Math.abs(data[i + 1] - background[i + 1]),
+        Math.abs(data[i + 2] - background[i + 2])
+      );
+      data[i + 3] *= Math.min(1, Math.max(0, (difference - 19) / 18));
+    }
+    layer.putImageData(foreground, 0, 0);
+    return { ...barrel, sprite, offsetX: x - barrel.x, offsetY: y - barrel.y };
+  });
+}
+
+function drawTurret(ctx, clean, background, lenses, progress) {
   if (!progress) return;
-  for (const outline of barrelClearance) cutout(ctx, clean, outline);
+  ctx.drawImage(background.layer, background.x, background.y);
 
   const phase = progress * Math.PI * 2 / 3;
-  const positions = barrels.map((barrel, i) => {
+  const positions = lenses.map((barrel, i) => {
     const start = ([Math.PI * 2 / 3, 0, -Math.PI * 2 / 3])[i];
     const theta = start + phase;
     const depth = Math.cos(theta);
@@ -181,13 +234,12 @@ function drawTurret(ctx, photo, clean, progress) {
     const scale = 1 - Math.max(0, -.5 - depth) * .58;
     ctx.scale(scale, scale);
     ctx.rotate(tilt);
-    ctx.translate(-barrel.x, -barrel.y);
-    cutout(ctx, photo, barrel.outline);
+    ctx.drawImage(barrel.sprite, barrel.offsetX, barrel.offsetY);
     ctx.restore();
   }
 
-  // The near rim of the photographed nosepiece covers the moving barrel mounts.
-  cutout(ctx, photo, [[453, 345], [466, 327], [504, 310], [572, 297], [652, 294], [679, 301], [685, 329], [665, 342], [620, 351], [573, 361], [523, 371], [473, 384], [455, 383]]);
+  // The clean rim occludes the mounts throughout rotation.
+  cutout(ctx, clean, turretRim);
 }
 
 export async function mountScope(canvas, initialStage, reducedMotion) {
@@ -195,6 +247,9 @@ export async function mountScope(canvas, initialStage, reducedMotion) {
   if (!ctx) throw Error('Canvas 2D недоступен');
   const [photo, clean] = await pictures();
   if (!canvas.isConnected) return null;
+  const lenses = photographBarrels(photo, clean);
+  const objectiveBackground = blendBackground(clean, turretClearance, 5);
+  const stageBackground = blendBackground(clean, stageOutline, 6);
   let frame = 0;
   let values = { ...settings[initialStage] };
 
@@ -203,7 +258,7 @@ export async function mountScope(canvas, initialStage, reducedMotion) {
     ctx.drawImage(photo, 0, 0, WIDTH, HEIGHT);
     const lift = -17 * values.focus;
     if (lift) {
-      cutout(ctx, clean, stageClearance);
+      ctx.drawImage(stageBackground.layer, stageBackground.x, stageBackground.y);
       ctx.save();
       ctx.translate(0, lift);
       cutout(ctx, photo, stageOutline);
@@ -217,7 +272,7 @@ export async function mountScope(canvas, initialStage, reducedMotion) {
       for (const clip of clips) cutout(ctx, photo, clip);
       ctx.restore();
     }
-    drawTurret(ctx, photo, clean, values.turret);
+    drawTurret(ctx, clean, objectiveBackground, lenses, values.turret);
     turnKnob(ctx, photo, 230, 809, 34, 43, values.lamp * 2.3);
     turnKnob(ctx, photo, 184, 604, 48, 62, values.focus * 4.65);
     lampGlow(ctx, values.lamp);
