@@ -411,3 +411,175 @@
 .field-specimen .specimen-wing { fill: #afc8baa6; stroke: #658e78; stroke-width: 1.4; }
 .field-specimen .specimen-legs { fill: none; stroke: #40644d; stroke-width: 2; stroke-linecap: round; }
 .field-globe svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #42684b66; stroke: #2257408c; stroke-width: 1; }
+
+.practice-atelier .practice-heading {
+  background-image: linear-gradient(90deg,#112c23f5 1%,#183328d0 40%,#142c244d 100%),var(--practice-cover);
+  border-radius: 14px;
+}
+.practice-atelier .practice-stage {
+  gap: .75rem; background: linear-gradient(150deg,#f9f8ed,#e5eddf); border-color: #b7c8b7;
+}
+.practice-atelier .practice-console { border-color: #bdcdb9; }
+.practice-atelier .practice-layout { grid-template-columns: minmax(0,1.56fr) minmax(0,1fr); }
+.practice-photo {
+  position: relative; display: block; width: 100%; aspect-ratio: 50/33;
+  overflow: hidden; background: #394a3b; isolation: isolate;
+}
+.practice-photo::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--atelier-sheet) var(--tile-x) var(--tile-y)/300% 300% no-repeat;
+}
+.practice-photo-growth, .practice-photo-salt { aspect-ratio: 1; }
+.practice-photo-growth { --atelier-sheet: url('images/practice/atelier-growth.webp'); }
+.practice-photo-salt { --atelier-sheet: url('images/practice/atelier-salt.webp'); }
+.practice-photo-lab { --atelier-sheet: url('images/practice/atelier-lab.webp'); }
+.practice-photo-bench { --atelier-sheet: url('images/practice/atelier-bench.webp'); }
+.practice-photo-salt::before { background-size: 300% 100%; }
+.practice-photo.photo-inspect::before { transform: scale(1.42); }
+.practice-photo.photo-dusk::before { filter: brightness(.71) saturate(.77) sepia(.14); }
+.practice-photo.photo-shade::after {
+  content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 38px #091a1d52;
+}
+.practice-photo.photo-lit::after {
+  content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 23px #fff3bd39;
+}
+.specimen-pair { align-items: start; gap: .55rem; }
+.specimen-card {
+  min-width: 0; margin: 0; border: 1px solid #aebfae;
+  border-radius: 10px; overflow: hidden; background: #fbfbf2;
+  box-shadow: 0 5px 12px #243a2c15;
+}
+.specimen-card header { padding: .42rem .52rem; color: #233f2f; background: #e4ecde; font-size: .89rem; font-weight: 720; line-height: 1.22; }
+.specimen-card figcaption { padding: .47rem .52rem; color: #254533; font-size:.82rem; line-height:1.28; }
+.specimen-card figcaption small { display:block; margin-top:.24rem; color:#48604e; }
+.practice-meter {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; padding:.46rem .58rem;
+  background:#e9efe2; border:1px solid #bdcdb7; border-radius:8px;
+}
+.practice-meter > strong { flex:0 1 auto; font-size:.83rem; }
+.practice-meter > div { min-width:0; flex:1 1 152px; }
+.practice-file-tabs { display:flex; flex-wrap:wrap; gap:.3rem; }
+.practice-file-tabs button { font-size:.77rem; padding:.36rem .46rem; min-height:36px; }
+.evidence-deck { display:grid; gap:.46rem; }
+.evidence-deck .practice-photo { max-height: min(45vw,326px); }
+.evidence-deck > button { justify-self: start; }
+.evidence-files { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.37rem; }
+.evidence-files > div { display:grid; gap:.25rem; }
+.evidence-files button { text-align:center; font-size:.86rem; padding:.36rem; }
+.evidence-files small { color:#3e5e49; font-size:.74rem; line-height:1.18; text-align:center; }
+.dough-specimen .practice-photo { max-height:330px; }
+.camera-photoframe { position:relative; border:6px solid #2a4739; border-radius:11px; overflow:hidden; }
+.camera-photoframe .practice-photo { min-height:136px; max-height:286px; }
+.camera-photoframe .camera-brackets {
+  inset:10% 12%;
+  border-color:#eff4eabf; border-left-style:dashed; border-right-style:dashed;
+  box-shadow:0 0 15px #1f3a292c;
+}
+.camera-photoframe .camera-label { box-shadow:0 2px 6px #172a21a8; }
+.practice-atelier .practice-log button { font-size:.81rem; }
+.practice-atelier .practice-measure {
+  border:1px solid #b1aa8d; padding:.8rem .35rem .5rem;
+  background:linear-gradient(150deg,#f6f1db,#e7dfbc);
+}
+.measure-leaf.measure-photo-board { height:clamp(54px,16vw,115px); }
+.measure-photo-board img { cursor: grab; touch-action:pan-y; }
+.measure-photo-board img:active { cursor: grabbing; }
+.measure-photo-board img {
+  position:absolute; left:calc((var(--offset) + .5)*100%/13); width:calc(var(--length)*100%/13); height:100%;
+  object-fit:fill; object-position:left center; user-select:none;
+  filter:drop-shadow(0 3px 3px #49503540);
+}
+.measure-photo-board .measure-guide, .measure-photo-board .measure-tip {
+  position:absolute; top:0; bottom:0; width:1px;
+  border:0; border-left:1px dashed #8b5a36; border-radius:0; background:none;
+}
+.measure-photo-board .measure-guide { left:calc(.5*100%/13); }
+.measure-photo-board .measure-tip { left:calc((var(--offset) + var(--length) + .5)*100%/13); border-color:#305941; }
+.measure-aligned .measure-guide { border-left:2px solid #397956; }
+.practice-atelier .practice-ruler {
+  background:repeating-linear-gradient(3deg,#ad8a5d19 0 1px,transparent 1px 5px),linear-gradient(#e9c483,#dcb47a);
+  box-shadow:0 3px 3px #896c4144;
+}
+.practice-atelier .practice-ruler span {
+  background:linear-gradient(#69553c,#69553c) top center/1px 9px no-repeat,linear-gradient(#69553c65,#69553c65) top left/1px 5px no-repeat;
+  padding-top:.61rem;
+}
+.journal-desk {
+  position:relative; isolation:isolate; display:grid; min-height:225px; padding:clamp(.65rem,2.4vw,1.5rem); align-items:center;
+  border-radius:10px; overflow:hidden; background:#755f43;
+}
+.journal-desk .journal-photo { position:absolute; z-index:-1; inset:0; height:100%; aspect-ratio:auto; opacity:.72; }
+.journal-paper { padding:.64rem; background:#fbf4dfef; border:1px solid #bbab81; border-radius:5px; box-shadow:0 5px 15px #33281754; }
+.journal-paper > strong { font-family:Georgia,serif; font-size:1.08rem; }
+.journal-paper p { margin:.5rem 0 0; font-size:.85rem; }
+.journal-values { margin-top:.5rem; border:1px solid #b5b79b; }
+.journal-values > div { display:grid; grid-template-columns:1.35fr repeat(4,1fr); }
+.journal-values span { padding:.2rem .26rem; border-right:1px solid #b5b79b; font-size:.8rem; }
+.journal-values span:first-child { font-weight:730; }
+.journal-values span:last-child { border-right:0; }
+.journal-values > div:first-child { background:#e9ecd8; border-bottom:1px solid #b5b79b; }
+.journal-chart { display:block; width:100%; max-height:236px; margin-top:.4rem; overflow:visible; font:10px system-ui,sans-serif; }
+.journal-chart text { fill:#234635; }
+.journal-chart .chart-grid { stroke:#57775349; }
+.journal-chart .chart-axis { fill:none; stroke:#577753; }
+.journal-chart .chart-series { fill:none; stroke:#28714e; stroke-width:2.4; }
+.journal-chart circle { fill:#28714e; stroke:#f9fff0; stroke-width:1; }
+.practice-atelier .practice-anatomy { align-items:start; }
+.plant-route { position:relative; }
+.plant-route svg { position:absolute; inset:0; width:100%; height:100%; }
+.plant-water-track {
+  fill:none; stroke:#82e8ff; stroke-width:3; stroke-linecap:round;
+  stroke-dasharray:var(--distance) 101;
+  filter:drop-shadow(0 0 2px #284d70);
+}
+.optics-workbench { display:grid; gap:.75rem; }
+.practice-atelier .practice-optics-glass {
+  border:clamp(6px,1vw,12px) solid #213830;
+  background:#516143;
+  box-shadow:0 0 0 2px #8f9b77,0 0 0 4px #425a44,0 8px 14px #2c4c3368;
+}
+.optical-image-window {
+  position:absolute; inset:-25% -43%; transform:translateY(var(--pan)) scale(var(--optics));
+}
+.optical-image-window .practice-photo { height:100%; aspect-ratio:auto; }
+.practice-atelier .practice-optics-glass i { inset:16%; }
+.practice-atelier[data-scene-action="advance"] .practice-photo,
+.practice-atelier[data-scene-action="day"] .practice-photo,
+.practice-atelier[data-scene-action="review"] .practice-photo,
+.practice-atelier[data-scene-action="wait"] .practice-photo,
+.practice-atelier[data-scene-action="sample"] .practice-photo,
+.practice-atelier[data-scene-action="record"] .camera-photoframe,
+.practice-atelier[data-scene-action="angle"] .camera-photoframe,
+.practice-atelier[data-scene-action="frame"] .camera-photoframe,
+.practice-atelier[data-scene-action="clip"] .camera-photoframe,
+.practice-atelier[data-scene-action="level"] .practice-photo,
+.practice-atelier[data-scene-action="objective"] .optical-image-window,
+.practice-atelier[data-scene-action="ocular"] .optical-image-window,
+.practice-atelier[data-scene-action="centre"] .optical-image-window {
+  animation: atelier-develop .32s ease-out both;
+}
+.practice-atelier[data-scene-action="organ"] .plant-water-track { animation: atelier-water .45s ease-out both; }
+@keyframes atelier-develop { from { opacity:.58; } to { opacity:1; } }
+@keyframes atelier-water { from { stroke-dasharray:max(0,calc(var(--distance) - 30)) 101; } }
+@media (max-width:760px) {
+  .practice-atelier .practice-layout { grid-template-columns:minmax(0,1fr); }
+  .practice-atelier .practice-heading { min-height:147px; }
+  .evidence-deck .practice-photo, .dough-specimen .practice-photo { max-height:235px; }
+  .practice-atelier .practice-console { padding:.75rem; }
+}
+@media (max-width:390px) {
+  .practice-atelier .specimen-card header { padding:.36rem; font-size:.8rem; }
+  .practice-atelier .specimen-card figcaption { padding:.4rem; font-size:.77rem; }
+  .journal-values span { padding:.19rem .18rem; font-size:.75rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .practice-atelier[data-scene-action] .practice-photo,
+  .practice-atelier[data-scene-action] .camera-photoframe,
+  .practice-atelier[data-scene-action] .optical-image-window,
+  .practice-atelier[data-scene-action] .plant-water-track { animation:none; }
+}
+.practice-photo.photo-moist::after {
+  content:""; position:absolute; inset:15%; border-radius:50%;
+  background:linear-gradient(121deg,transparent 28%,#ddfaed3c 44%,#fff5d354 47%,transparent 55%);
+  pointer-events:none; mix-blend-mode:screen;
+}
