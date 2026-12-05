@@ -215,8 +215,10 @@
     hub.className='lesson-activities';hub.dataset.identity=identity;
     const games=[['truth','Правда или ложь','20 утверждений','✓ / ×'],['crossword','Кроссворд','10 слов в каждом варианте','▦'],['own','Своя игра','Табло вопросов и очки','100'],['wheel','Колесо фортуны',staff?'Выбор участника и вопросы':'Барабан, буквы и слова','◉']];
     if(window.BIOLOGY_GAMES.microscopeTopics.includes(topic))games.push(['microscope','Микроскоп','5 вопросов → исследование образца','🔬']);
-    const canPlay=game=>staff||assigned.some(h=>h.game===game&&playable(h));
-    hub.innerHTML=`<div class="lesson-choice"><p class="eyebrow">Выбери занятие</p><div class="activity-grid"><button class="activity-tile activity-text" type="button" data-activity="text"><span class="activity-symbol" aria-hidden="true">Аа</span><strong>Текст темы</strong><small>Объяснение, термины и главное</small><b>Открыть →</b></button>${games.map(([key,name,desc,icon])=>`<button class="activity-tile" type="button" data-activity="${key}" ${canPlay(key)?'':'disabled'}><span class="activity-symbol" aria-hidden="true">${icon}</span><strong>${name}</strong><small>${desc}</small><b>${canPlay(key)?(staff?'Запустить →':'Выполнить ДЗ →'):(assigned.some(h=>h.game===key)?'Попытки завершены':'Закрыто · ждём ДЗ')}</b></button>`).join('')}</div><p class="form-hint">${staff?'Все игры открыты для урока: «Своя игра» — для команд, колесо — с сохранёнными списками участников.':'Текст темы открыт всегда. Игры открывает учитель, назначая домашнее задание.'}</p><p class="account-error game-start-error" role="status"></p></div><button class="account-button activity-back" type="button" hidden>← К выбору занятия</button><div class="activity-play" hidden></div>`;
+    const practice = window.BiologyPractice?.get(topic);
+    if (practice) games.unshift(['practice', practice.title, practice.description, '✦']);
+    const canPlay=game=>game==='practice'||staff||assigned.some(h=>h.game===game&&playable(h));
+    hub.innerHTML=`<div class="lesson-choice"><p class="eyebrow">Выбери занятие</p><div class="activity-grid"><button class="activity-tile activity-text" type="button" data-activity="text"><span class="activity-symbol" aria-hidden="true">Аа</span><strong>Текст темы</strong><small>Объяснение, термины и главное</small><b>Открыть →</b></button>${games.map(([key,name,desc,icon])=>`<button class="activity-tile" type="button" data-activity="${key}" ${canPlay(key)?'':'disabled'}><span class="activity-symbol" aria-hidden="true">${icon}</span><strong>${name}</strong><small>${desc}</small><b>${canPlay(key)?(key==='practice'||staff?'Запустить →':'Выполнить ДЗ →'):(assigned.some(h=>h.game===key)?'Попытки завершены':'Закрыто · ждём ДЗ')}</b></button>`).join('')}</div><p class="form-hint">${staff?'Все игры открыты для урока: «Своя игра» — для команд, колесо — с сохранёнными списками участников.':(practice?'Текст темы и практикум открыты всегда. Остальные игры открывает учитель через домашнее задание.':'Текст темы открыт всегда. Игры открывает учитель, назначая домашнее задание.')}</p><p class="account-error game-start-error" role="status"></p></div><button class="account-button activity-back" type="button" hidden>← К выбору занятия</button><div class="activity-play" hidden></div>`;
     content.querySelector('.lesson-intro').after(hub);
     const microscopeLink = text.querySelector('.lesson-lab-link');
     if (microscopeLink) {
@@ -248,7 +250,7 @@
       const buttons = [...choice.querySelectorAll('button:not(:disabled)')];
       buttons.forEach(control => { control.disabled = true; });
       try {
-        if (!staff) attempt = await api('start', { id: assignment.id });
+        if (!staff && game !== 'practice') attempt = await api('start', { id: assignment.id });
         if (!hub.isConnected || (fromReading ? text.hidden : choice.hidden)) return;
       } catch (failure) {
         if (error) error.textContent = failure.message;
@@ -312,6 +314,12 @@
         }
         await saveResult();
       };
+      if (game === 'practice') {
+        window.BiologyPractice.mount(topic, gameRoot);
+        gameRoot.focus({preventScroll:true});
+        gameRoot.scrollIntoView({block:'start'});
+        return;
+      }
       const methods={truth:'statementGame',crossword:'crosswordGame',own:'ownGame',wheel:'wheelGame',microscope:'microscopeGame'};
       window.BIOLOGY_GAMES[methods[game]](topic,gameRoot,homework,finish);
       screen.querySelector('[data-fullscreen]').focus({preventScroll:true});
