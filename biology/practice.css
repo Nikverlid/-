@@ -288,3 +288,126 @@
 .practice-camera.is-framed { background-position: right center; }
 .practice-camera.is-framed.camera-frame-1 { background-position: 90% 58%; }
 .practice-camera.is-framed.camera-frame-2 { background-position: 92% 43%; }
+
+.field-metrics { display: flex; flex-wrap: wrap; gap: .45rem; }
+.field-metrics .practice-readout { flex: 1 1 120px; }
+.field-plate {
+  position: relative; margin: 0; min-height: clamp(113px, 23vw, 215px);
+  display: grid; align-items: end; padding: .7rem;
+  background: linear-gradient(0deg,#112c21bd 0%,transparent 55%),var(--practice-cover) center 53% / cover, #385945;
+  border-radius: 10px; overflow: hidden;
+}
+.field-plate figcaption, .field-road > span {
+  position: relative; justify-self: start; color: #fffaf0; background: #19392bea;
+  padding: .32rem .55rem; border-radius: 5px; font-size: .85rem;
+}
+.field-habitat-0 { background-position: left center; filter: saturate(1.09); }
+.field-habitat-1 { background-position: 70% center; filter: saturate(.87) brightness(.91); }
+.field-habitat-2 { background-position: right center; filter: sepia(.17); }
+.field-habitat-3 { background-position: 40% bottom; filter: saturate(1.13) brightness(.89); }
+.field-host-1 { background-position: right 62%; }
+.field-ledger {
+  margin: 0; padding: 0; display: grid; gap: .3rem; list-style: none;
+  color: #294d3a; font-size: .89rem;
+}
+.field-ledger:empty { display: none; }
+.field-ledger li { background: #fafbf0; border-left: 3px solid #8aaf87; padding: .4rem .55rem; border-radius: 4px; overflow-wrap: anywhere; }
+.field-ledger small { display: block; color: #3a624d; }
+.field-leaf-cycle {
+  display: grid; place-items: center; position: relative; min-height: 158px; border-radius: 11px; overflow: hidden;
+  background: radial-gradient(circle at 75% 21%,#fff8c6 0 7%,#fcefad35 8% 29%,transparent 31%),linear-gradient(170deg,#ddebab,#92b284);
+}
+.field-leaf-cycle[data-light="0"] { background: linear-gradient(160deg,#ffe6ba,#a5bd89); }
+.field-leaf-cycle[data-light="2"] { background: linear-gradient(165deg,#eac8ac,#929ba4); }
+.field-leaf-cycle.is-night { background: radial-gradient(circle at 76% 21%,#cbdad7 0 7%,transparent 8%),linear-gradient(155deg,#33465c,#1c3c39); }
+.field-gas { position: absolute; inset: .45rem .45rem auto auto; display: grid; gap: .3rem; }
+.field-gas span { background: #f5fae7ec; border-radius: 5px; padding: .2rem .4rem; font-weight: 720; font-size: .83rem; }
+.field-gas.is-night span { background: #e4efea; }
+.field-litter {
+  min-height: 130px; position: relative; overflow: hidden; border-radius: 9px;
+  background: linear-gradient(#aba36c 0 24%,#817448 25% 55%,#5f5540 56% 77%,#443b2d 78%);
+}
+.field-litter span, .field-pond span { position: absolute; left: .55rem; bottom: .55rem; color: #fff; background: #243f34ed; padding: .2rem .45rem; border-radius: 3px; font-size: .82rem; }
+.field-litter i { position: absolute; top: 8%; left: 18%; width: 23%; height: 39%; border-radius: 70% 8% 65% 11%; transform: rotate(15deg); background: linear-gradient(22deg,#c59d55 49%,#efd48c 50%,#a88341 53%); }
+.field-litter i:nth-child(2) { left: 49%; top: 13%; transform: rotate(-24deg); }
+.field-litter i:nth-child(3) { left: 63%; top: 4%; transform: rotate(22deg) scale(.8); }
+.field-litter[data-week="1"] i { clip-path: polygon(20% 20%,100% 0,95% 100%,45% 88%,48% 55%,5% 90%); top: 26%; }
+.field-litter[data-week="2"] i { top: 46%; width: 6%; height: 12%; filter: saturate(.44); }
+.field-litter[data-week="2"] { background-image: repeating-linear-gradient(31deg,transparent 0 21px,#d2b99238 22px,transparent 23px),linear-gradient(#928a57 0 18%,#746341 19% 46%,#605341 47% 77%,#443b2d 78%); }
+.field-micro {
+  display: grid; place-items: center; min-height: 160px; overflow: hidden; border-radius: 10px;
+  background: radial-gradient(#4a6276,#243c50 74%);
+}
+.field-particle { display: grid; place-items: center; position: relative; transform: scale(var(--micro-zoom)); }
+.field-particle i { display: block; border-radius: inherit; }
+.field-particle i:first-child { width: 50%; height: 24%; background: repeating-linear-gradient(28deg,#512c66 0 2px,#d299c0 3px 4px); }
+.field-particle i:last-child { position: absolute; inset: 14%; border: 2px dotted #e6d3e890; }
+.particle-0 { width: 110px; height: 62px; border: 4px solid #cba7c7; background: radial-gradient(#cdb8d3,#846593); border-radius: 43px; rotate: -13deg; }
+.particle-1 { width: 58px; height: 58px; background: radial-gradient(#d5dcb6,#72929a); border-radius: 50%; outline: 3px dashed #d2e7d4; outline-offset: 3px; }
+.field-pond {
+  min-height: 155px; position: relative; overflow: hidden; border-radius: 10px;
+  background: linear-gradient(#9ec6c7,#7aa6ad 35%,#3f767f 68%,#214d61 93%,#435046 94%);
+}
+.field-ice { position: absolute; inset: 0 0 auto; height: 16%; border-bottom: 4px solid #d5f0ede0; background: repeating-linear-gradient(28deg,#edf7ef 0 13px,#d8eeec 15px 16px); }
+.field-pond i {
+  position: absolute; left: 56%; top: calc(26% + var(--depth)*23%);
+  width: 22px; height: 21px; border-radius: 3px 3px 6px 6px; border: 2px solid #f1e4c6;
+  background: #795b39; box-shadow: 0 0 0 5px #f4e3bf43;
+}
+.field-pond i::before { content:""; position: absolute; bottom: 100%; left: 9px; height: 145px; width: 2px; background: #a38b67; }
+.field-soils, .field-seasons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+.field-panel { display: grid; align-content: start; gap: .42rem; min-width: 0; border: 1px solid #aebfa8; border-radius: 8px; padding: .45rem; background: #f4f3e5; }
+.field-soils .field-metrics .practice-readout { flex-basis: 65px; }
+.field-soil { position: relative; min-height: 135px; margin: 0 auto; width: min(94%,106px); border: 3px solid #abc4bc; border-radius: 4px 4px 12px 12px; overflow: hidden; background: #fbffff90; }
+.field-soil::before { content:""; position: absolute; inset: 2px 3px 49% 3px; background: radial-gradient(circle at 30% 45%,#4a3e2e 0 16%,transparent 17%) 0 0 / 13px 15px,#937555; border-radius: 0 0 8px 8px; }
+.field-soil.soil-1::before { background: radial-gradient(circle,#523e30 0 21%,transparent 22%) 0 0 / 6px 5px,#725b45; }
+.field-soil i { position: absolute; inset: auto 0 0; height: var(--wet); max-height: 46%; background: linear-gradient(#99c5c6aa,#6eacb3db); border-top: 1px solid #5b98a5; }
+.field-strata { display: grid; gap: .37rem; border: 1px solid #728c6a; border-radius: 10px; overflow: hidden; background: #4a6651; }
+.field-strata div { padding: .57rem .7rem; display: grid; gap: .25rem; grid-template-columns: 1fr 1.4fr; align-items: center; background: #d7e4c3; }
+.field-strata div:nth-child(2) { background: #dce1bb; }
+.field-strata div:nth-child(3) { background: #ddd1aa; }
+.field-strata span { font-size: .88rem; }
+.field-network, .field-map { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+.field-map { padding: .55rem; border-radius: 9px; background: #638664; background: linear-gradient(125deg,#2c59504f,#203d34b7),var(--practice-cover) center / cover, #638664; }
+.field-map button { background: #eef4e2eb; }
+.field-map button[aria-pressed=true] { border-color: #487950; background: #b6dfaf; }
+.field-network button:nth-child(odd) { background: #e0ead0; }
+.field-network button[aria-pressed=true] { background: #cee3c5; }
+.field-garden { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .39rem; text-align: center; }
+.field-garden > div { background: linear-gradient(#f5eed2 0 64%,#a68b60 65% 80%,#e0cba3 81%); min-width: 0; border-radius: 10px; border: 2px solid transparent; overflow: hidden; }
+.field-garden > div.is-selected { border-color: #45835b; }
+.field-garden .practice-plant { width: 91%; max-height: 112px; }
+.field-garden span { display: block; padding: .2rem; background: #f6f1dc; font-size: .83rem; }
+.field-globe {
+  position: relative; margin: 0 auto; width: min(100%,183px); aspect-ratio: 1;
+  border: 3px solid #618882; border-radius: 50%; overflow: hidden;
+  background: repeating-linear-gradient(0deg,transparent 0 28px,#f9f8cf52 29px 30px),radial-gradient(ellipse at 38% 30%,transparent 0 29%,#253b4661 78%),linear-gradient(#83bed4 0 17%,#a1bf9c 18% 44%,#d1a26d 45% 65%,#a9be9a 66%);
+}
+.field-globe.globe-1 {
+  background: repeating-linear-gradient(0deg,transparent 0 28px,#e6fff452 29px 30px),radial-gradient(ellipse at 38% 30%,transparent 0 29%,#123b466a 78%),linear-gradient(#98c4bd 0 30%,#acb8a4 31% 50%,#6eadb9 51% 66%,#c2bb9d 67%);
+}
+.field-globe i { position: absolute; left: calc(36% + var(--target)*12%); top: calc(20% + var(--target)*15%); width: 14px; height: 14px; border-radius: 50%; background: #734230; border: 2px solid #fff7dd; box-shadow: 0 0 0 4px #28493a45; }
+.field-road { position: relative; min-height: 147px; border-radius: 9px; background: repeating-linear-gradient(150deg,#96a875 0 14px,#9ab17c 15px 17px); overflow: hidden; }
+.field-road svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.field-road > span { position: absolute; bottom: .45rem; left: .45rem; }
+.field-road path { fill: none; stroke-linecap: round; }
+.field-road .field-stream { stroke: #538faf; stroke-width: 9; }
+.field-road .field-road-line { stroke: #725d48; stroke-width: 3.8; stroke-dasharray: 4 2; }
+.field-road .field-runoff { stroke: #e0efec; stroke-width: 1.2; stroke-dasharray: 2 2; animation: field-flow 1s linear 2; }
+@keyframes field-flow { to { stroke-dashoffset: -8; } }
+@media (max-width: 420px) {
+  .field-metrics .practice-readout { flex-basis: 85px; }
+  .field-seasons .field-ledger li { font-size: .78rem; padding-left: .3rem; }
+  .field-strata div { padding: .44rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-road .field-runoff { animation: none; }
+}
+.field-specimen {
+  display: grid; place-items: center; min-height: 137px; padding: .3rem; border-radius: 10px;
+  background: repeating-linear-gradient(0deg,#a4b39122 0 1px,transparent 1px 21px),repeating-linear-gradient(90deg,#a4b39125 0 1px,transparent 1px 21px),#f6f1dc;
+}
+.field-specimen svg { display: block; width: min(94%,248px); fill: #42684e; }
+.field-specimen .specimen-wing { fill: #afc8baa6; stroke: #658e78; stroke-width: 1.4; }
+.field-specimen .specimen-legs { fill: none; stroke: #40644d; stroke-width: 2; stroke-linecap: round; }
+.field-globe svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #42684b66; stroke: #2257408c; stroke-width: 1; }

@@ -305,7 +305,8 @@
       conclusion = '';
     }
     reset();
-    root.innerHTML = `<section class="practice" style="--practice-cover:url('images/practice/${topic}.webp')">
+    const art = topic < 10 ? `practice/${topic}` : `topics/${topic}`;
+    root.innerHTML = `<section class="practice" style="--practice-cover:url('images/${art}.webp')">
       <header class="practice-heading"><div><p>${practice.theme}</p><h2>${practice.title}</h2><p>${practice.intro}</p></div></header>
       <ol class="practice-progress" aria-label="Этапы практикума"></ol>
       <div class="practice-layout"><div class="practice-scene"></div><div class="practice-console"></div></div>
@@ -338,14 +339,14 @@
     }
     shell.addEventListener('click', event => {
       const control = event.target.closest('button[data-action]');
-      if (!control || control.disabled) return;
+      if (!control || control.disabled || (conclusion && control.dataset.action !== 'reset')) return;
       const {action, value} = control.dataset;
       if (action === 'reset') reset();
       else run(action, Number(value));
       paint();
       if (conclusion) console.querySelector('.practice-result h3').focus({preventScroll:true});
       else {
-        const replacement = [...console.querySelectorAll('button[data-action]:enabled')]
+        const replacement = [...shell.querySelectorAll('button[data-action]:enabled')]
           .find(nextControl=>nextControl.dataset.action===action && nextControl.dataset.value===value);
         const focus = replacement || console.querySelector('button:enabled,input');
         focus?.focus({preventScroll:true});
@@ -359,8 +360,14 @@
     paint();
   }
 
-  window.BiologyPractice = {mount, get(topic) {
-    const practice = practices[topic];
-    return practice ? {title:practice.title, description:practice.description} : null;
-  }};
+  window.BiologyPractice = {
+    mount,
+    register(build) {
+      Object.assign(practices, build({button, group, options, question, next, readout, bench, tags, scale, plant}));
+    },
+    get(topic) {
+      const practice = practices[topic];
+      return practice ? {title:practice.title, description:practice.description} : null;
+    }
+  };
 })();
