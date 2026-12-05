@@ -9,8 +9,15 @@ function home() {
   main.innerHTML = `<section class="home"><p class="eyebrow">Биология · 5 класс</p><h1>Живая природа</h1><p class="lead">От строения клетки до жизни целого леса. Читай параграфы, проверяй себя в играх и исследуй образцы под виртуальным микроскопом.</p><div class="home-links"><a class="account-primary" href="#topics">Все параграфы</a><a class="account-button" href="#lesson-10">Виртуальный микроскоп</a></div></section>
     <section class="biology-sections"><h2>Разделы курса</h2><ul>${CHAPTERS.map((chapter, i) => `<li><a href="#chapter-${i}">${escapeHTML(chapter.name)}</a></li>`).join('')}</ul></section>`;
 }
+const updatedLessonArtwork = {
+  2: 'Папоротник, грибы и стрекоза у лесного водоёма',
+  3: 'Рассада, хлеб и банка закваски в теплице'
+};
+
 function lessonArtwork(id) {
-  return id === 10 ? 'images/plant-cell.webp' : `images/topics/${String(id).padStart(2, '0')}.webp`;
+  if (id === 10) return 'images/plant-cell.webp';
+  const file = `images/topics/${String(id).padStart(2, '0')}.webp`;
+  return updatedLessonArtwork[id] ? `${file}?v=2` : file;
 }
 
 function catalog() {
@@ -83,7 +90,7 @@ function showLesson(id) {
          <button type="button" class="account-primary lesson-lab-link" hidden>Открыть микроскоп</button>
          <p class="lesson-lab-error" role="status"></p>
        </figure>`
-    : `<figure class="lesson-artwork"><img src="${lessonArtwork(id)}" width="480" height="292" alt=""></figure>`;
+    : `<figure class="lesson-artwork"><img src="${lessonArtwork(id)}" width="480" height="292" alt="${escapeHTML(updatedLessonArtwork[id] || '')}"></figure>`;
   const panels = parts.map((part, i) => {
     const figure = ((id === 10 && i === 3) || (id === 22 && i === 2) || (id === 6 && i === 3)) ? diagram(id) : '';
     return `<section class="lesson-section" id="${part.id}">
