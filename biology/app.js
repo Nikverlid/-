@@ -127,6 +127,35 @@ function showLesson(id) {
     </div>`;
 }
 
+let paragraphContents = [];
+let currentSection;
+let scrollFrame;
+
+function selectParagraphSection(id) {
+  if (id === currentSection) return;
+  currentSection = id;
+  for (const { section, links } of paragraphContents) {
+    for (const link of links) {
+      if (section.id === id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+}
+
+function syncParagraphSection() {
+  cancelAnimationFrame(scrollFrame);
+  if (!paragraphContents.length) return;
+  scrollFrame = requestAnimationFrame(() => {
+    const readingLine = Math.min(175, window.innerHeight * .25);
+    let visible = paragraphContents[0].section;
+    for (const { section } of paragraphContents) {
+      if (section.getBoundingClientRect().top > readingLine) break;
+      visible = section;
+    }
+    selectParagraphSection(visible.id);
+  });
+}
+
 let currentView = '';
 function render() {
   const hash = location.hash.slice(1);
@@ -139,15 +168,24 @@ function render() {
     else if (view === 'topics') catalog();
     else home();
     currentView = view;
+    currentSection = undefined;
+    paragraphContents = [...main.querySelectorAll('.lesson-text-panel section[id]')].map(section => ({
+      section,
+      links: main.querySelectorAll(`.toc a[href="#${view}/${section.id}"]`)
+    }));
     if (document.activeElement !== document.body) main.focus({ preventScroll: true });
   }
-  for (const link of main.querySelectorAll('.chapter-nav a, .toc a')) {
+  for (const link of main.querySelectorAll('.chapter-nav a')) {
     const active = Boolean(anchor && link.hash === '#' + hash);
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
+  if (match) selectParagraphSection(anchor || paragraphContents[0]?.section.id);
   if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }));
   else window.scrollTo({ top: 0, behavior: 'instant' });
 }
-window.addEventListener('hashchange',render);render();
+window.addEventListener('hashchange', render);
+window.addEventListener('scroll', syncParagraphSection, { passive: true });
+window.addEventListener('resize', syncParagraphSection);
+render();

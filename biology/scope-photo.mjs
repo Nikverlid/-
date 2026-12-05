@@ -4,15 +4,15 @@ const baseURL = new URL('./images/microscope-photo.webp', import.meta.url);
 const cleanURL = new URL('./images/microscope-clean.webp', import.meta.url);
 
 const barrels = [
-  { x: 486, y: 380, outline: [
+  { x: 490, y: 382, angle: .46, radius: 24, outline: [
     [459, 376], [479, 372], [507, 387], [520, 400], [506, 427], [489, 455],
     [477, 465], [463, 469], [449, 462], [436, 452], [431, 437], [442, 411]
   ] },
-  { x: 559, y: 363, outline: [
+  { x: 560, y: 363, angle: -.07, radius: 35, outline: [
     [523, 366], [545, 357], [575, 356], [595, 363], [601, 388], [605, 468],
     [602, 483], [589, 495], [568, 500], [549, 497], [532, 487], [529, 466]
   ] },
-  { x: 641, y: 349, outline: [
+  { x: 638, y: 352, angle: -.51, radius: 29, outline: [
     [604, 355], [628, 343], [650, 337], [668, 342], [684, 365], [710, 402],
     [719, 418], [721, 438], [706, 456], [682, 469], [667, 468], [653, 455],
     [639, 434], [624, 408]
@@ -34,11 +34,6 @@ const turretClearance = [
   [442, 351], [671, 324], [732, 411], [732, 472], [619, 481],
   [607, 505], [527, 506], [515, 468], [433, 480], [412, 444]
 ];
-const turretRim = [
-  [450, 345], [469, 327], [502, 311], [568, 295], [650, 290], [682, 298],
-  [687, 331], [672, 340], [638, 351], [597, 364], [553, 375], [503, 385], [472, 390], [452, 387]
-];
-
 const settings = [
   { lamp: 0, slide: 0, turret: 0, centre: 0, focus: 0 },
   { lamp: 1, slide: 0, turret: 0, centre: 0, focus: 0 },
@@ -213,33 +208,66 @@ function photographBarrels(photo, clean) {
   });
 }
 
-function drawTurret(ctx, clean, background, lenses, progress) {
-  if (!progress) return;
-  ctx.drawImage(background.layer, background.x, background.y);
+function drawObjective(ctx, barrel, x, y, angle, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.rotate(angle);
 
-  const phase = progress * Math.PI * 2 / 3;
-  const positions = lenses.map((barrel, i) => {
-    const start = ([Math.PI * 2 / 3, 0, -Math.PI * 2 / 3])[i];
-    const theta = start + phase;
-    const depth = Math.cos(theta);
-    const shiftX = -89 * (Math.sin(theta) - Math.sin(start));
-    const shiftY = (depth - Math.cos(start)) * 13 + shiftX * -.12;
-    const tilt = .58 * (Math.sin(theta) - Math.sin(start));
-    return { barrel, depth, shiftX, shiftY, tilt };
-  }).sort((a, b) => a.depth - b.depth);
+  // The threaded collar and its barrel share the same mounting point.
+  const metal = ctx.createLinearGradient(-barrel.radius, 0, barrel.radius, 0);
+  metal.addColorStop(0, '#4e3b2b');
+  metal.addColorStop(.24, '#a78d72');
+  metal.addColorStop(.47, '#c5b39a');
+  metal.addColorStop(.73, '#7b634a');
+  metal.addColorStop(1, '#493929');
+  ctx.beginPath();
+  ctx.ellipse(0, 0, barrel.radius, 11, 0, 0, 2 * Math.PI);
+  ctx.fillStyle = metal;
+  ctx.fill();
+  ctx.rotate(-barrel.angle);
+  ctx.drawImage(barrel.sprite, barrel.offsetX, barrel.offsetY);
+  ctx.restore();
+}
 
-  for (const { barrel, depth, shiftX, shiftY, tilt } of positions) {
+function createTurretFrames(background, lenses) {
+  const x = 393, y = 300, width = 363, height = 220;
+  const frames = new Map();
+  const steps = 48;
+
+  return function drawTurret(ctx, progress) {
+    if (!progress) return;
+    const index = Math.max(1, Math.round(progress * steps));
+    let frame = frames.get(index);
+    if (!frame) {
+      frame = document.createElement('canvas');
+      frame.width = width;
+      frame.height = height;
+      const layer = frame.getContext('2d');
+      layer.translate(-x, -y);
+      layer.drawImage(background.layer, background.x, background.y);
+
+      const phase = index / steps * 2 * Math.PI / 3;
+      const positions = lenses.map((barrel, i) => {
+        const theta = (i - 1) * 2 * Math.PI / 3 + phase;
+        const depth = Math.cos(theta);
+        const horizontal = Math.sin(theta);
+        const mountX = 561 + 85 * horizontal + 2 * (1 - depth);
+        const mountY = 360 - .205 * (mountX - 561) + 2.6 * (1 - depth);
+        return { barrel, depth, mountX, mountY, angle: -.56 * horizontal - .035 };
+      }).sort((a, b) => a.depth - b.depth);
+
+      for (const { barrel, depth, mountX, mountY, angle } of positions) {
+        const scale = 1 - .24 * Math.max(0, -.5 - depth) / .5;
+        drawObjective(layer, barrel, mountX, mountY, angle, scale);
+      }
+      frames.set(index, frame);
+    }
     ctx.save();
-    ctx.translate(barrel.x + shiftX, barrel.y + shiftY);
-    const scale = 1 - Math.max(0, -.5 - depth) * .58;
-    ctx.scale(scale, scale);
-    ctx.rotate(tilt);
-    ctx.drawImage(barrel.sprite, barrel.offsetX, barrel.offsetY);
+    ctx.globalAlpha = Math.min(1, progress * 10);
+    ctx.drawImage(frame, x, y);
     ctx.restore();
-  }
-
-  // The clean rim occludes the mounts throughout rotation.
-  cutout(ctx, clean, turretRim);
+  };
 }
 
 export async function mountScope(canvas, initialStage, reducedMotion) {
@@ -248,7 +276,7 @@ export async function mountScope(canvas, initialStage, reducedMotion) {
   const [photo, clean] = await pictures();
   if (!canvas.isConnected) return null;
   const lenses = photographBarrels(photo, clean);
-  const objectiveBackground = blendBackground(clean, turretClearance, 5);
+  const drawTurret = createTurretFrames(blendBackground(clean, turretClearance, 5), lenses);
   const stageBackground = blendBackground(clean, stageOutline, 6);
   let frame = 0;
   let values = { ...settings[initialStage] };
@@ -272,7 +300,7 @@ export async function mountScope(canvas, initialStage, reducedMotion) {
       for (const clip of clips) cutout(ctx, photo, clip);
       ctx.restore();
     }
-    drawTurret(ctx, clean, objectiveBackground, lenses, values.turret);
+    drawTurret(ctx, values.turret);
     turnKnob(ctx, photo, 230, 809, 34, 43, values.lamp * 2.3);
     turnKnob(ctx, photo, 184, 604, 48, 62, values.focus * 4.65);
     lampGlow(ctx, values.lamp);

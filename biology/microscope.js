@@ -81,7 +81,7 @@
     'Изображение резкое'
   ];
 
-  const scopeModule = () => import('./scope-photo.mjs?v=2');
+  const scopeModule = () => import('./scope-photo.mjs?v=3');
   const scopeMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function specimenPreview(id) {
