@@ -240,9 +240,35 @@
     hub.showText=()=>{leaveGameFullscreen();activeGameScreen=null;choice.hidden=true;back.hidden=false;play.hidden=true;play.replaceChildren();text.hidden=false;layout.classList.remove('is-activity');};
     back.onclick=()=>{menu();hub.querySelector('[data-activity="text"]').focus();};
     hub.querySelector('[data-activity="text"]').onclick=hub.showText;
-    hub.querySelectorAll('[data-activity]:not([data-activity="text"])').forEach(button=>button.addEventListener('click', async () => {
-      const game=button.dataset.activity;if(!canPlay(game))return;
+    async function launchActivity(button, briefed = false) {
+      const game = button.dataset.activity;
+      if (!canPlay(game)) return;
       const fromReading = !text.hidden;
+      const name = games.find(item => item[0] === game)[1];
+      const briefing = window.BiologyBriefings?.get(game, topic);
+      if (briefing && !briefed) {
+        const opener = fromReading ? microscopeLink : button;
+        const restore = () => fromReading ? hub.showText() : menu();
+        choice.hidden = true;
+        back.hidden = true;
+        text.hidden = true;
+        play.hidden = false;
+        layout.classList.add('is-activity');
+        window.BiologyBriefings.show(play, {
+          game, topic, title: game === 'microscope' ? 'Виртуальный микроскоп' : name, briefing,
+          homework: !staff && game === 'microscope',
+          onStart() {
+            if (!hub.isConnected) return;
+            restore();
+            launchActivity(button, true);
+          },
+          onBack() {
+            restore();
+            opener?.focus();
+          }
+        });
+        return;
+      }
       const error = fromReading ? text.querySelector('.lesson-lab-error') : choice.querySelector('.game-start-error');
       if (error) error.textContent = '';
       let attempt;
@@ -263,7 +289,7 @@
         ? { id: null, classroom: true, rosterApi: api, classes: dash?.classes || [] }
         : { ...assignment, playerName: user.name };
       back.hidden=true;
-      play.innerHTML=`<div class="game-screen" data-game="${game}"><header class="game-toolbar"><strong>${esc(games.find(g=>g[0]===game)[1])}</strong><div><button class="account-button" type="button" data-fullscreen aria-pressed="false">На весь экран</button><button class="account-button" type="button" data-game-exit>← К выбору</button></div></header><div class="game-screen-body" tabindex="-1"></div></div>`;
+      play.innerHTML=`<div class="game-screen" data-game="${game}"><header class="game-toolbar"><strong>${esc(name)}</strong><div><button class="account-button" type="button" data-fullscreen aria-pressed="false">На весь экран</button><button class="account-button" type="button" data-game-exit>← К выбору</button></div></header><div class="game-screen-body" tabindex="-1"></div></div>`;
       const screen=play.querySelector('.game-screen'),gameRoot=play.querySelector('.game-screen-body');activeGameScreen=screen;
       screen.querySelector('[data-game-exit]').onclick=()=>{menu();content.querySelector('[data-activity="text"]')?.focus();};
       screen.querySelector('[data-fullscreen]').onclick=async()=>{
@@ -321,9 +347,17 @@
         return;
       }
       const methods={truth:'statementGame',crossword:'crosswordGame',own:'ownGame',wheel:'wheelGame',microscope:'microscopeGame'};
-      window.BIOLOGY_GAMES[methods[game]](topic,gameRoot,homework,finish);
-      screen.querySelector('[data-fullscreen]').focus({preventScroll:true});
-    }));
+      window.BIOLOGY_GAMES[methods[game]](topic, gameRoot, homework, finish, {startImmediately: briefed});
+      if (briefed) {
+        gameRoot.focus({preventScroll:true});
+        gameRoot.scrollIntoView({block:'start'});
+      } else {
+        screen.querySelector('[data-fullscreen]').focus({preventScroll:true});
+      }
+    }
+    hub.querySelectorAll('[data-activity]:not([data-activity="text"])').forEach(button => {
+      button.addEventListener('click', () => launchActivity(button));
+    });
     if (topic === 10 || /\/(section-\d+|terms|summary)$/.test(location.hash)) hub.showText();
     else menu();
   }

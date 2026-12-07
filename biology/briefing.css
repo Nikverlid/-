@@ -1,0 +1,96 @@
+.biology-briefing {
+  --briefing-ink: #143b2b;
+  --briefing-border: #b7cbb4;
+  color: var(--briefing-ink);
+  overflow: hidden;
+  border: 1px solid var(--briefing-border);
+  border-radius: 20px;
+  background: #f9fbf4;
+  box-shadow: 0 16px 38px #1c42331a;
+  scroll-margin-top: 1rem;
+}
+.briefing-cover {
+  padding: clamp(1.05rem,3.8vw,2.4rem);
+  min-height: clamp(138px,22vw,245px);
+  display: grid;
+  align-content: end;
+  background-color: #24453a;
+  background-image: linear-gradient(90deg,#112c21f7 4%,#173b28cf 46%,#173b2859 100%),var(--briefing-art);
+  background-repeat: no-repeat;
+  background-position: center, center 49%;
+  background-size: cover;
+  color: #fffaf0;
+}
+.briefing-cover p {
+  margin: 0 0 .45rem;
+  color: #e2edca;
+  font-size: .79rem;
+  font-weight: 720;
+  letter-spacing: .07em;
+}
+.briefing-cover h2 {
+  margin: 0;
+  max-width: 22ch;
+  font: 700 clamp(1.65rem,5.25vw,3.15rem)/1.07 Georgia, serif;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.briefing-content {
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  gap: .75rem;
+  padding: clamp(.85rem,2.5vw,1.5rem);
+}
+.briefing-content section { min-width: 0; padding: clamp(.7rem,2vw,1.15rem); border-radius: 10px; }
+.briefing-content h3 { margin: 0 0 .43rem; font: 700 1.22rem/1.2 Georgia,serif; }
+.briefing-content p { margin: 0; }
+.briefing-goal { background: #e7f0e2; border-left: 4px solid #639269; }
+.briefing-method {
+  grid-column: 2;
+  grid-row: span 2;
+  background: #fffdf5;
+  border: 1px solid #d6ddc9;
+}
+.briefing-method ol { list-style: none; padding: 0; margin: .65rem 0 0; counter-reset: briefing; }
+.briefing-method li {
+  counter-increment: briefing;
+  display: grid;
+  grid-template-columns: 1.65rem minmax(0,1fr);
+  align-items: start;
+  gap: .52rem;
+}
+.briefing-method li + li { margin-top: .65rem; }
+.briefing-method li::before {
+  content: counter(briefing);
+  display: grid;
+  place-items: center;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: #dceadb;
+  color: #22563c;
+  font-size: .86rem;
+  font-weight: 740;
+}
+.briefing-finish { background: #edf2e4; border: 1px solid #d7ddc6; }
+.biology-briefing .briefing-actions {
+  max-width: none;
+  margin: 0;
+  border: 0;
+  padding: 0 clamp(.85rem,2.5vw,1.5rem) clamp(.85rem,2.5vw,1.5rem);
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: .52rem;
+}
+.briefing-actions button { min-height: 44px; }
+.briefing-actions button span { display: inline; }
+@media (max-width: 680px) {
+  .briefing-content { grid-template-columns: 1fr; gap: .55rem; }
+  .briefing-method { grid-column: 1; grid-row: auto; }
+}
+.briefing-attempt-note {
+  margin: 0 clamp(.85rem,2.5vw,1.5rem) .72rem;
+  color: #355641;
+  font-size: .88rem;
+}

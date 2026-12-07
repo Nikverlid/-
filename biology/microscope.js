@@ -245,7 +245,7 @@
     }
     return `<svg class="lab-specimen" viewBox="0 0 500 500" role="img" aria-label="Учебная схема: ${esc(samples[id].name)}"><rect width="500" height="500" fill="#f8f4dd"/>${shapes}</svg>`;
   }
-  function microscopeGame(topic,root,homework,onFinish){
+  function microscopeGame(topic,root,homework,onFinish,{startImmediately=false}={}){
     if(!questions[topic]){root.innerHTML='<p>Лаборатория есть в темах 9, 10, 14, 21 и 22.</p>';return;}
     const deck=questions[topic].map(([text,options,why])=>({text,why,options:shuffle(options.map((text,i)=>({text,correct:i===0})))}));
     let index=0,correct=0,missed=false,locked=false,passed=false,saved=false,chosen=sampleIds[topic][0];
@@ -341,7 +341,8 @@
       if(!saved){saved=true;onFinish?.({homeworkId:homework.id,game:'microscope',topicId:topic,score:correct*20,correct,wrong:5-correct});}
 
     }
-    setup();
+    if (startImmediately) draw();
+    else setup();
   }
   Object.assign(G,{microscopeGame,microscopeTopics:Object.keys(questions).map(Number)});
 })();
