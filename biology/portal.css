@@ -303,6 +303,11 @@
   padding: 0;
   background: transparent;
 }
+/* Keep the expanded game fixed to the viewport, including without the Fullscreen API. */
+.has-expanded-game .lesson-layout.is-activity {
+  left: auto;
+  transform: none;
+}
 .lesson-activities .activity-tile { border-radius: .85rem; }
 @media (min-width: 841px) {
   .catalog, .lesson-layout:not(.is-activity) {

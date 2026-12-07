@@ -292,12 +292,22 @@
       play.innerHTML=`<div class="game-screen" data-game="${game}"><header class="game-toolbar"><strong>${esc(name)}</strong><div><button class="account-button" type="button" data-fullscreen aria-pressed="false">На весь экран</button><button class="account-button" type="button" data-game-exit>← К выбору</button></div></header><div class="game-screen-body" tabindex="-1"></div></div>`;
       const screen=play.querySelector('.game-screen'),gameRoot=play.querySelector('.game-screen-body');activeGameScreen=screen;
       screen.querySelector('[data-game-exit]').onclick=()=>{menu();content.querySelector('[data-activity="text"]')?.focus();};
-      screen.querySelector('[data-fullscreen]').onclick=async()=>{
-        if(screen.classList.contains('game-expanded')){leaveGameFullscreen();return;}
-        screen.classList.add('game-expanded');document.body.classList.add('has-expanded-game');
-        const control=screen.querySelector('[data-fullscreen]');control.textContent='Свернуть';control.setAttribute('aria-pressed','true');
-        if(screen.requestFullscreen)try{await screen.requestFullscreen({navigationUI:'hide'});}catch{/* Keep the viewport-wide mode on unsupported devices. */}
+      const fullscreen = screen.querySelector('[data-fullscreen]');
+      async function expandGame() {
+        screen.classList.add('game-expanded');
+        document.body.classList.add('has-expanded-game');
+        fullscreen.textContent = 'Свернуть';
+        fullscreen.setAttribute('aria-pressed', 'true');
         gameRoot.focus({preventScroll:true});
+        try {
+          await screen.requestFullscreen?.({navigationUI:'hide'});
+        } catch {
+          // The expanded layout also works when the browser denies fullscreen.
+        }
+      }
+      fullscreen.onclick = () => {
+        if (screen.classList.contains('game-expanded')) leaveGameFullscreen();
+        else expandGame();
       };
       const finish = async result => {
         const feedback = play.querySelector('.game-save-status');
@@ -342,18 +352,17 @@
       };
       if (game === 'practice') {
         window.BiologyPractice.mount(topic, gameRoot);
-        gameRoot.focus({preventScroll:true});
-        gameRoot.scrollIntoView({block:'start'});
+        if (briefed) expandGame();
+        else {
+          gameRoot.focus({preventScroll:true});
+          gameRoot.scrollIntoView({block:'start'});
+        }
         return;
       }
       const methods={truth:'statementGame',crossword:'crosswordGame',own:'ownGame',wheel:'wheelGame',microscope:'microscopeGame'};
       window.BIOLOGY_GAMES[methods[game]](topic, gameRoot, homework, finish, {startImmediately: briefed});
-      if (briefed) {
-        gameRoot.focus({preventScroll:true});
-        gameRoot.scrollIntoView({block:'start'});
-      } else {
-        screen.querySelector('[data-fullscreen]').focus({preventScroll:true});
-      }
+      if (briefed) expandGame();
+      else fullscreen.focus({preventScroll:true});
     }
     hub.querySelectorAll('[data-activity]:not([data-activity="text"])').forEach(button => {
       button.addEventListener('click', () => launchActivity(button));
