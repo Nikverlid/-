@@ -36,7 +36,7 @@
 
   function render(user) {
     const labels = { literature: 'Литература', biology: 'Биология', physics9: 'Физика · 9 класс' };
-    const paths = { literature: active === 'biology' ? '../' : './', biology: active === 'biology' ? './' : './biology/', physics9: active === 'biology' ? '../grade9/' : './grade9/' };
+    const paths = { literature: active === 'biology' ? '../' : './', biology: active === 'biology' ? './' : './biology/', physics9: active === 'biology' ? '../grade9/course.html' : './grade9/course.html' };
     const links = available(user).map(subject => {
       const link = document.createElement('a');
       link.href = paths[subject];
