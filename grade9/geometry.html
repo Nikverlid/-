@@ -1,0 +1,118 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#30201d"><title>Геометрия · Чертёжная 9</title><style>
+:root{--ink:#30201d;--paper:#fff8e9;--base:#f0e2d6;--line:#c8ab9d;--brick:#8b3527;--teal:#086f75;--plum:#654087;--dim:#625354}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.53 system-ui,sans-serif}.wrap{width:min(1160px,100% - 32px);margin:auto}a{color:inherit;text-underline-offset:.2em}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #096b72;outline-offset:3px}.mast{position:relative;overflow:hidden;padding:28px 0 42px;color:var(--paper);background:repeating-linear-gradient(45deg,transparent 0 25px,#ffffff0b 26px 27px,transparent 28px),linear-gradient(115deg,#30201d,#653527);border-bottom:5px solid #bc7960}.mast:before{content:'';position:absolute;right:-6vw;top:-16vw;width:52vw;aspect-ratio:1;border:1px solid #f8d3ad45;border-radius:50%;box-shadow:0 0 0 30px #f8d3ad14,0 0 0 70px #f8d3ad14,0 0 0 110px #f8d3ad13;pointer-events:none}.mast .wrap{position:relative}.kicker{color:var(--brick);font-weight:850;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase}.mast .kicker{color:#ffd39e;margin-top:27px}.mast p{max-width:62ch}h1,h2,h3{font-family:Georgia,serif;line-height:1.04;margin:.25em 0 .45em}h1{font-size:clamp(3.1rem,10vw,6.6rem);letter-spacing:-.06em}h2{font-size:clamp(1.9rem,4vw,2.9rem)}h3{font-size:1.35rem}p{margin:.5em 0 1em}.row,.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mast .row a,.badge{display:inline-block;padding:6px 12px;border-radius:20px;border:1px solid #d59c88;font-size:.88rem;font-weight:650}.badge{color:#ffd39e}main{padding:36px 0}main section{margin-bottom:44px}.panel{padding:clamp(13px,3vw,24px);background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 20px #59312313}.layout{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}.layout>*{min-width:0}.graphbox{align-self:start}.plot{width:100%;height:auto;display:block;background:#f9f0e0;border-radius:13px;border:1px solid #d2bbb0}.plot.move{touch-action:none}.plot [data-handle]{cursor:grab}.plot [data-handle]:active{cursor:grabbing}.readout{min-height:2em;font-size:clamp(.94rem,3vw,1.05rem);font-weight:700;overflow-wrap:anywhere;line-height:1.7}.muted{color:var(--dim)}.legend{font-size:.87rem;margin-bottom:0}.controls{display:grid;gap:5px}.control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px;align-items:center;font-size:.91rem;font-weight:680}.control input[type=range]{grid-column:1/-1;width:100%;margin:0;min-height:32px;accent-color:var(--teal)}.control output{color:var(--brick)}.control select{grid-column:1/-1}button,select,input[type=text]{min-height:44px;padding:.5rem .76rem;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:#fffcf6;font:inherit;font-weight:680;max-width:100%}button{cursor:pointer}button:hover{border-color:var(--brick)}button.primary,button[aria-pressed=true]{color:white;background:var(--brick);border-color:var(--brick)}.task{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.task select{width:100%}.brief{border-left:3px solid var(--brick);padding-left:12px}.feedback{min-height:1.7em;font-weight:720;color:#953647;margin:.65em 0 0}.feedback.ok{color:#14633a}.hint{margin:.75rem 0}.hint summary{cursor:pointer;color:var(--teal);font-weight:700}.hint p{margin-bottom:0}.exercise{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}.exercise select{width:100%}.exercise input[type=text]{width:min(210px,100%)}footer{padding:18px 0 34px;border-top:1px solid var(--line)}@media(max-width:750px){.layout,.exercise{grid-template-columns:1fr}section{margin-bottom:34px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}} 
+</style></head>
+<body><header class="mast"><div class="wrap"><a href="../">← На школьный портал</a><p class="kicker">9 класс · Практическая геометрия</p><h1>Чертёжная № 9</h1><p>Потяни точку, поверни фигуру, измерь угол. Здесь можно проверить догадку на чертеже, а потом доказать её формулой.</p><div class="row"><a href="#lab">01 · Построения</a><a href="#practice">02 · Вычисления</a><span id="progress" class="badge" aria-live="polite"></span></div></div></header>
+<main class="wrap"><section id="lab"><p class="kicker">01 / Чертёжная лаборатория</p><h2>Пять подвижных чертежей</h2><p class="muted">Выбери стенд и задачу. На стендах «Векторы» и «Вписанный угол» цветные ручки можно тянуть мышью или пальцем. Для всех построений есть ползунки и списки.</p><div id="tabs" class="tabs"></div><div class="layout"><div class="panel graphbox"><svg id="plot" class="plot" viewBox="0 0 500 390" role="img" aria-labelledby="plot-title"></svg><p id="readout" class="readout"></p><p id="legend" class="muted legend"></p></div><div class="panel"><p class="kicker">Параметры чертежа</p><div id="controls" class="controls"></div><div class="task"><label for="challenge" class="kicker">Задача</label><select id="challenge"></select><p id="brief" class="brief"></p><details class="hint" id="hint"><summary>Подсказка</summary><p id="hint-copy" class="muted"></p></details><div class="row"><button id="submit" class="primary">Проверить чертёж</button><button id="reset">Сбросить параметры</button></div><p id="result" class="feedback" role="status"></p></div></div></div></section>
+<section id="practice"><p class="kicker">02 / От чертежа к формуле</p><h2>Вычисли и проверь</h2><div class="panel exercise"><div><label for="exercise">Тема</label><select id="exercise"></select></div><form id="solve"><h3 id="practice-prompt"></h3><div class="row"><input id="answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Числовой ответ" placeholder="Ответ"><button class="primary">Проверить ответ</button></div><p id="practice-result" class="feedback" role="status"></p></form></div></section></main>
+<footer><div class="wrap"><a href="https://media.prosv.ru/content/item/16680/">Геометрия 7–9 классов · Л. С. Атанасян и соавторы</a> · <a href="https://edsoo.ru/wp-content/uploads/2025/06/05_frp_matematika-5-9-klassy_baza_17062025_itog-na-sajt.pdf">Федеральная программа по математике</a><p class="muted">Чертежи и задания авторские. Прогресс хранится только в этом браузере.</p></div></footer>
+<script>
+'use strict';
+const tasks=[[0,"Маршрут вверх","Построй сумму векторов (3; 2) и (−1; 3).","Складывай соответствующие координаты.",[3,2,-1,3],"Сумма равна (2; 5). Конец второго вектора, перенесённого к концу первого, совпадает с концом суммы."],[0,"Нулевой результат","Пусть первый вектор равен (4; −2). Подбери второй так, чтобы сумма оказалась нулевой.","Смени знак у обеих координат.",[4,-2,-4,2],"Противоположные векторы одинаковы по длине и противоположны по направлению."],[0,"Прямой угол","Построй пару: первый вектор (2; 1), второй (−1; 2).","Проверь скалярное произведение.",[2,1,-1,2],"2 · (−1) + 1 · 2 = 0. Оба вектора ненулевые и перпендикулярны."],[0,"Удвоение","Пусть первый вектор равен (−2; 1), а второй вдвое больше него и сонаправлен.","Умножь каждую координату на 2.",[-2,1,-4,2],"Второй вектор (−4; 2), сумма (−6; 3)."],[1,"Перенос вправо и вверх","Перенеси треугольник на (3; 2), без поворота и изменения масштаба.","К координатам каждой вершины прибавляются одинаковые числа.",["shift",3,2],"Перенос сохраняет расстояния, углы, ориентацию и площадь."],[1,"Четверть оборота","Поверни треугольник на 90° против часовой стрелки вокруг O.","Точка (x; y) перейдёт в (−y; x).",["rotate",90],"Поворот вокруг O сохраняет расстояние до O и длины сторон."],[1,"Зеркало","Отрази треугольник относительно вертикальной оси Oy.","Знак x меняется, y сохраняется.",["reflect","Y"],"Отражение сохраняет длины, но меняет ориентацию обхода вершин."],[1,"Увеличь вдвое","Увеличь все расстояния до O в 2 раза с помощью гомотетии.","Умножь обе координаты каждой вершины на 2.",["scale",2],"Длины увеличиваются в 2 раза, площадь — в 4 раза."],[2,"Треугольник 3–4–5","Задай AB = 3, AC = 4 и прямой угол A.","При угле 90° cos A = 0.",[3,4,90],"По теореме косинусов BC² = 3² + 4² = 25. Получаем BC = 5."],[2,"Равносторонний","Построй равносторонний треугольник со стороной 5.","Укажи равные стороны и угол между ними 60°.",[5,5,60],"BC² = 25 + 25 − 2 · 25 · 1/2 = 25, то есть все стороны равны 5."],[2,"Тупой угол","Задай AB = 3, AC = 5, угол A = 120° и посмотри, как изменится BC.","При тупом угле косинус отрицателен.",[3,5,120],"BC² = 9 + 25 − 30 · (−1/2) = 49, значит BC = 7."],[2,"Острый угол и площадь","Поставь стороны AB = 8, AC = 6 и угол A = 30°.","Площадь равна половине произведения сторон на синус угла.",[8,6,30],"S = ½ · 8 · 6 · sin 30° = 12."],[3,"Квадрат на окружности","Впиши квадрат в окружность радиуса 4.","Квадрат имеет 4 равные стороны.",[4,4],"Центральный угол 90°, сторона квадрата 4√2."],[3,"Сторона равна радиусу","Впиши правильный шестиугольник в окружность радиуса 5.","Центральный угол равен 360°/6.",[6,5],"Центральный угол 60° образует равносторонний треугольник; сторона равна радиусу."],[3,"Центральный угол 45°","Впиши правильный многоугольник с центральным углом 45° в окружность радиуса 3.","Раздели 360° на 45°.",[8,3],"Получается восьмиугольник. Для любого правильного n-угольника угол между соседними радиусами равен 360°/n."],[3,"Периметр из трёх сторон","Впиши равносторонний треугольник в окружность радиуса 2.","В равностороннем треугольнике n = 3.",[3,2],"Сторона 2√3, поэтому периметр 6√3."],[4,"Дуга и угол","Поставь центральный угол 80°. Перемести точку P по большей дуге. Впиши точку в положение θ = 190°.","Вписанный угол опирается на меньшую дугу AB.",[80,190],"Вписанный угол APB равен половине центрального, то есть 40°."],[4,"Угол 60°","Поставь P в положение θ = 180° и добейся угла APB = 60°.","Удвой вписанный угол.",[120,180],"Дуга AB имеет меру 120°, поэтому APB = 60°."],[4,"Угол 25°","Сделай угол APB = 25°, а P поставь в положение θ = 220°.","Меняй центральный угол, а не только положение точки.",[50,220],"При перемещении P по той же дуге вписанный угол не меняется. Нужна меньшая дуга 50°."],[4,"Почти прямой","Установи меньшую дугу AB в 160° и θ = 200°.","Вписанный угол всё равно равен половине дуги.",[160,200],"Угол APB равен 80°. Для прямого понадобился бы диаметр, то есть дуга 180°."]], practice=[["Координаты","Найди расстояние между (−1; 2) и (2; 6).",5,"Разности координат 3 и 4. Расстояние √(3² + 4²) = 5."],["Середина отрезка","Найди координату x середины отрезка между (−5; 7) и (3; 1).",-1,"Координата x середины равна (−5 + 3)/2 = −1."],["Скалярное произведение","Вычисли (3; −2) · (4; 5).",2,"3·4 + (−2)·5 = 12 − 10 = 2."],["Теорема синусов","Сторона a = 6 лежит напротив угла 30°. Найди сторону b, лежащую напротив 90°.",12,"a/sin 30° = b/sin 90°. Значит b = 6/0,5 = 12."],["Теорема косинусов","Стороны 4 и 7 образуют угол 60°. Найди квадрат третьей стороны.",37,"4² + 7² − 2·4·7·cos 60° = 16 + 49 − 28 = 37."],["Площадь треугольника","Найди площадь по сторонам 10 и 8 и углу между ними 30°.",20,"½ · 10 · 8 · 0,5 = 20."],["Вписанный угол","Мера дуги, на которую опирается вписанный угол, равна 104°. Найди угол в градусах.",52,"Вписанный угол равен половине дуги: 104° / 2 = 52°."],["Площадь сектора","Радиус равен 6, центральный угол равен 60°. Найди коэффициент перед π в площади сектора.",6,"Площадь сектора — шестая часть площади круга: 36π/6 = 6π."],["Длина дуги","Радиус равен 9, центральный угол равен 40°. Найди коэффициент перед π в длине дуги.",2,"40° / 360° = 1/9 длины окружности: 18π/9 = 2π."],["Многоугольник","Центральный угол правильного многоугольника равен 24°. Сколько у него вершин?",15,"360° / 24° = 15."],["Подобие","Коэффициент подобия от меньшего треугольника к большему равен 3. Малая площадь 7. Найди большую.",63,"Площади относятся как квадраты коэффициента: 7·3² = 63."],["Поворот","Поверни (−3; 4) на 90° против часовой стрелки вокруг O. Введи новую координату x.",-4,"Правило поворота: (x; y) → (−y; x). Новая координата x равна −4."]], names=['Векторы','Движение и подобие','Треугольник','Многоугольник','Вписанный угол'];
+const $=id=>document.getElementById(id), storageKey='school_geometry9_board_v1', plot=$('plot');
+let progress={};try{progress=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
+let mode=0,task=0,state=[],held=null,ex=0;
+const defaults=[[2,1,-1,2],['shift',2,1],[4,5,60],[5,4],[100,205]];
+const labels={shift:'Параллельный перенос',rotate:'Поворот вокруг O',reflect:'Отражение относительно оси',scale:'Гомотетия с центром O'};
+const transDefaults={shift:['shift',2,1],rotate:['rotate',45],reflect:['reflect','X'],scale:['scale',1.5]};
+const cx=250,cy=195,u=20,deg=a=>a*Math.PI/180;
+const sx=x=>cx+x*u,sy=y=>cy-y*u;
+const fmt=n=>(Math.abs(n)<1e-8?0:Math.round(n*100)/100).toLocaleString('ru-RU',{useGrouping:false});
+const pair=([x,y])=>'('+fmt(x)+'; '+fmt(y)+')';
+const add=([x,y],[a,b])=>[x+a,y+b], mult=(a,[x,y])=>[a*x,a*y], dot=([x,y],[a,b])=>x*a+y*b,len=([x,y])=>Math.hypot(x,y);
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const circlePt=(r,a)=>[r*Math.cos(deg(a)),r*Math.sin(deg(a))];
+function transform([x,y],[kind,b,c]){
+ if(kind==='shift')return [x+b,y+c];if(kind==='scale')return [b*x,b*y];
+ if(kind==='reflect')return b==='X'?[x,-y]:[-x,y];
+ return [x*Math.cos(deg(b))-y*Math.sin(deg(b)),x*Math.sin(deg(b))+y*Math.cos(deg(b))];
+}
+function triangle(b,c,a){const z=Math.sqrt(b*b+c*c-2*b*c*Math.cos(deg(a))),area=b*c*Math.sin(deg(a))/2;return {z,area,R:z/(2*Math.sin(deg(a)))}}
+const brick='#8b3527', teal='#086f75', plum='#654087';
+function line([x,y],[a,b],col='#b29c88',w=1,extra=''){return '<line x1="'+sx(x)+'" y1="'+sy(y)+'" x2="'+sx(a)+'" y2="'+sy(b)+'" stroke="'+col+'" stroke-width="'+w+'" '+extra+'/>'}
+function circle([x,y],r,col,fill='none',w=2){return '<circle cx="'+sx(x)+'" cy="'+sy(y)+'" r="'+(r*u)+'" fill="'+fill+'" stroke="'+col+'" stroke-width="'+w+'"/>'}
+function textAt([x,y],s,col='#5c504d',ox=8,oy=-9){return '<text x="'+(sx(x)+ox)+'" y="'+(sy(y)+oy)+'" fill="'+col+'" font-family="system-ui" font-weight="700" font-size="15" paint-order="stroke" stroke="#f9f0e0" stroke-width="3">'+s+'</text>'}
+function polygon(ps,c,fill){return '<polygon stroke="'+c+'" stroke-width="2.6" fill="'+fill+'" points="'+ps.map(([x,y])=>sx(x)+','+sy(y)).join(' ')+'"/>'}
+function pt(p,name,c,handle){return (handle?'<g data-handle="'+handle+'">'+circle(p,.58,c,'#fff5',2):'')+circle(p,.19,'#fff8e9',c,1.4)+textAt(p,name,c,12,-13)+(handle?'</g>':'')}
+function arc(r,a,b,col,w){const [x,y]=circlePt(r,a),[xx,yy]=circlePt(r,b);return '<path d="M'+sx(x)+','+sy(y)+' A'+r*u+','+r*u+' 0 '+(b-a>180?1:0)+' 0 '+sx(xx)+','+sy(yy)+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'}
+const marker=(key,c)=>'<marker id="'+key+'" markerUnits="strokeWidth" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto" viewBox="0 0 6 6"><path d="M0 0L6 3L0 6Z" fill="'+c+'"/></marker>';
+function draw(){
+ let g='',legend='',readout='';const [a,b,c,d]=state;
+ for(let x=-12;x<=12;x++)g+=line([x,-9.5],[x,9.5],x?'#e1d3c4':'#a58a77',x?1:1.5)+(x&&x%2===0?textAt([x,0],x,'#887164',2,16):'');
+ for(let y=-9;y<=9;y++)g+=line([-12.5,y],[12.5,y],y?'#e1d3c4':'#a58a77',y?1:1.5)+(y&&y%2===0?textAt([0,y],y,'#887164',4,-4):'');
+ g+=textAt([0,0],'O','#6b4c42',-17,17)+textAt([11.45,0],'x')+textAt([0,9],'y');
+ if(mode===0){
+  const A=[a,b],B=[c,d],S=add(A,B),O=[0,0];
+  g+=line(A,S,teal,2,'stroke-dasharray="6 4"')+line(B,S,brick,2,'stroke-dasharray="6 4"')+line(O,S,plum,3,'marker-end="url(#sum)"')+line(O,A,brick,3,'marker-end="url(#a)"')+line(O,B,teal,3,'marker-end="url(#b)"')+pt(S,'u+v',plum)+pt(A,'u',brick,'a')+pt(B,'v',teal,'b');
+  legend='Бордовая и бирюзовая ручки задают векторы. Фиолетовая стрелка — их сумма по правилу параллелограмма.';
+  readout='u = '+pair(A)+' · v = '+pair(B)+' · u + v = '+pair(S)+' · u · v = '+fmt(dot(A,B))+' · |u| = '+fmt(len(A))+' · |v| = '+fmt(len(B));
+ }else if(mode===1){
+  const P=[[-3,-1],[-1,-1],[-2,2]],Q=P.map(p=>transform(p,state));
+  g+=polygon(P,brick,'#8b352720')+polygon(Q,teal,'#086f7525')+P.map((p,i)=>pt(p,'ABC'[i],brick)).join('')+Q.map((q,i)=>pt(q,'ABC'[i]+'′',teal)).join('');
+  legend='Исходная фигура бордовая, её образ бирюзовый. При гомотетии меняются длины, но не углы.';
+  readout=labels[a]+' · A′ '+pair(Q[0])+' · B′ '+pair(Q[1])+' · C′ '+pair(Q[2])+' · AB = 2, A′B′ = '+fmt(len([Q[1][0]-Q[0][0],Q[1][1]-Q[0][1]]))+'.';
+ }else if(mode===2){
+  const A=[-3,-3],B=add(A,[a,0]),C=add(A,circlePt(b,c)),m=triangle(a,b,c);
+  g+=polygon([A,B,C],teal,'#086f7524')+pt(A,'A',brick)+pt(B,'B',brick)+pt(C,'C',brick);
+  const pa=add(A,circlePt(1.45,0)),pb=add(A,circlePt(1.45,c));
+  g+='<path d="M'+sx(pa[0])+','+sy(pa[1])+' A29,29 0 0 0 '+sx(pb[0])+','+sy(pb[1])+'" stroke="'+brick+'" stroke-width="2.8" fill="none"/>'+textAt(add(A,circlePt(2,c/2)),c+'°',brick,0,-6);
+  legend='Из двух сторон и угла находим третью сторону по теореме косинусов, площадь — через синус угла. R — радиус описанной окружности.';
+  readout='BC = '+fmt(m.z)+' · S = '+fmt(m.area)+' · R = '+fmt(m.R)+'.';
+ }else if(mode===3){
+  const P=Array.from({length:a},(_,n)=>circlePt(b,90+n*360/a)), s=2*b*Math.sin(Math.PI/a);
+  g+=circle([0,0],b,plum)+polygon(P,teal,'#086f7527')+line([0,0],P[0],brick,2)+line([0,0],P[1],brick,2)+arc(1.1,90,90+360/a,brick,3)+pt(P[0],'A',teal)+pt(P[1],'B',teal);
+  legend='Два соседних радиуса выделяют центральный угол. Сторона многоугольника — хорда AB.';
+  readout='Центральный угол: '+fmt(360/a)+'° · AB = '+fmt(s)+' · Периметр = '+fmt(s*a)+' · S = '+fmt(a*b*b*Math.sin(2*Math.PI/a)/2)+'.';
+ }else{
+  const r=6,A=circlePt(r,0),B=circlePt(r,a),P=circlePt(r,b),O=[0,0];
+  g+=circle(O,r,plum)+arc(r,0,a,brick,6)+line(A,B,'#98776f',2)+line(P,A,teal,2.7)+line(P,B,teal,2.7)+line(O,A,brick,1.6)+line(O,B,brick,1.6)+pt(A,'A',brick)+pt(B,'B',brick)+pt(P,'P',teal,'p');
+  legend='Красная дуга AB меньше полуокружности. Потяни P по большей дуге или используй ползунок θ.';
+  readout='Центральный ∠AOB = '+a+'° · Вписанный ∠APB = '+fmt(a/2)+'° · θ = '+b+'°.';
+ }
+ plot.classList.toggle('move',mode===0||mode===4);
+ plot.innerHTML='<title id="plot-title">'+names[mode]+'</title><defs>'+marker('a',brick)+marker('b',teal)+marker('sum',plum)+'</defs>'+g;$('readout').textContent=readout;$('legend').textContent=legend;
+}
+function mk(tag,name){const e=document.createElement(tag);if(name!==undefined)e.textContent=name;return e}
+function option(parent,value,label){const o=mk('option',label);o.value=value;parent.append(o)}
+function result(el,msg='',ok=false){el.textContent=msg;el.classList.toggle('ok',ok)}
+function count(){ $('progress').textContent=Object.values(progress).filter(Boolean).length+' / '+(tasks.length+practice.length)+' выполнено'}
+function finish(key){progress[key]=true;try{localStorage.setItem(storageKey,JSON.stringify(progress))}catch{}count()}
+function slider(title,k,min,max,step){
+ const id='control-'+k,l=mk('label'),out=mk('output',fmt(state[k])),inp=mk('input');l.className='control';l.htmlFor=id;inp.id=id;inp.type='range';inp.min=min;inp.max=max;inp.step=step;inp.value=state[k];out.htmlFor=id;out.id='output-'+k;
+ inp.oninput=()=>{state[k]=+inp.value;out.textContent=fmt(state[k]);redraw()};l.append(mk('span',title),out,inp);$('controls').append(l);
+}
+function picker(title,k,opts,reset){
+ const l=mk('label'),s=mk('select');l.className='control';l.append(mk('span',title));opts.forEach(([v,text])=>option(s,v,text));s.value=String(state[k]);
+ s.onchange=()=>{if(reset){state=transDefaults[s.value].slice();controls()}else state[k]=typeof state[k]==='number'?+s.value:s.value;redraw()};l.append(s);$('controls').append(l);
+}
+function controls(){
+ $('controls').replaceChildren();
+ if(mode===0){['uₓ','uᵧ','vₓ','vᵧ'].forEach((label,k)=>slider(label,k,-4,4,1))}
+ else if(mode===1){picker('Преобразование',0,Object.entries(labels),true);if(state[0]==='shift'){slider('Сдвиг по x',1,-5,5,1);slider('Сдвиг по y',2,-5,5,1)}else if(state[0]==='rotate')slider('Поворот против часовой стрелки, °',1,-180,180,15);else if(state[0]==='reflect')picker('Ось',1,[['X','Горизонтальная Ox'],['Y','Вертикальная Oy']]);else slider('Коэффициент',1,.5,2,.5)}
+ else if(mode===2){slider('Сторона AB',0,2,8,1);slider('Сторона AC',1,2,8,1);slider('Угол A, °',2,25,145,5)}
+ else if(mode===3){slider('Число сторон',0,3,12,1);slider('Радиус R',1,2,8,1)}
+ else{slider('Центральный угол AOB, °',0,40,170,5);slider('Положение P: θ, °',1,180,350,5)}
+}
+function redraw(){draw();result($('result'))}
+function sync(n){const ctrl=$('control-'+n),out=$('output-'+n);if(ctrl)ctrl.value=state[n];if(out)out.textContent=fmt(state[n])}
+plot.addEventListener('pointerdown',e=>{const node=e.target.closest('[data-handle]');if(!node)return;held={key:node.dataset.handle,id:e.pointerId};plot.setPointerCapture(e.pointerId);e.preventDefault()});
+plot.addEventListener('pointermove',e=>{
+ if(!held||held.id!==e.pointerId)return;const b=plot.getBoundingClientRect(),x=((e.clientX-b.left)*500/b.width-cx)/u,y=(cy-(e.clientY-b.top)*390/b.height)/u;
+ if(mode===0){const n=held.key==='a'?0:2;state[n]=clamp(Math.round(x),-4,4);state[n+1]=clamp(Math.round(y),-4,4);sync(n);sync(n+1)}
+ if(mode===4){let a=(Math.atan2(y,x)*180/Math.PI+360)%360;if(a<90)a=350;state[1]=clamp(5*Math.round(a/5),180,350);sync(1)}
+ redraw();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>plot.addEventListener(type,()=>{held=null}));
+function taskOptions(){const s=$('challenge');s.replaceChildren();tasks.forEach((v,n)=>{if(v[0]===mode)option(s,n,(progress['t'+n]?'✓ ':'')+v[1])});s.value=String(task)}
+function brief(){const t=tasks[task];$('brief').textContent=t[2];$('hint-copy').textContent=t[3];$('hint').open=false;result($('result'),progress['t'+task]?'Уже выполнено. Можно решить снова.':'',true)}
+function open(m){mode=m;task=tasks.findIndex(t=>t[0]===m);state=defaults[m].slice();held=null;const tabs=$('tabs');tabs.replaceChildren();names.forEach((name,n)=>{const b=mk('button',name);b.type='button';b.setAttribute('aria-pressed',String(n===mode));b.onclick=()=>open(n);tabs.append(b)});controls();draw();taskOptions();brief()}
+$('challenge').onchange=()=>{task=+$('challenge').value;brief()};
+$('reset').onclick=()=>{state=defaults[mode].slice();controls();redraw()};
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+$('submit').onclick=()=>{const t=tasks[task],ok=same(state,t[4]);result($('result'),ok?'✓ '+t[5]:'Пока не совпадает. Сравни параметры и измерения с условием.',ok);if(ok){finish('t'+task);taskOptions()}};
+function practiceOptions(){const s=$('exercise');s.replaceChildren();practice.forEach((p,n)=>option(s,n,(progress['p'+n]?'✓ ':'')+p[0]));s.value=String(ex)}
+function exercise(){ $('practice-prompt').textContent=practice[ex][1];$('answer').value='';result($('practice-result'))}
+$('exercise').onchange=()=>{ex=+$('exercise').value;exercise()};
+function answerValue(t){return /^[-+−]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(t)?Number(t.replace(',','.').replace('−','-')):NaN}
+$('solve').onsubmit=e=>{e.preventDefault();const p=practice[ex],x=answerValue($('answer').value.trim()),ok=Math.abs(x-p[2])<1e-8;result($('practice-result'),ok?'✓ '+p[3]:Number.isFinite(x)?'Пока неверно. Проверь формулу и вычисления.':'Введи число, например −2 или 1,5.',ok);if(ok){finish('p'+ex);practiceOptions()}};
+open(0);practiceOptions();exercise();count();
+</script></body></html>
