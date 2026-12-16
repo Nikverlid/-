@@ -1,0 +1,137 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111b32"><title>Алгебра 9 · Графическая лаборатория</title><style>
+:root{color-scheme:dark;--bg:#0e172c;--panel:#172542;--line:#3a527a;--ink:#f2f7ff;--dim:#b8c6df;--cyan:#86edff;--gold:#ffdb91;--mint:#a8f4c0;--pink:#ffc2cb}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 system-ui,sans-serif}.wrap{width:min(1190px,100% - 32px);margin:auto}header{padding:27px 0 42px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 37px,#528fc219 38px 39px,transparent 40px),repeating-linear-gradient(0deg,transparent 0 37px,#528fc219 38px 39px,transparent 40px),radial-gradient(ellipse at 70% 80%,#264a73,#111b32 66%)}h1,h2,h3{line-height:1.04;margin:.25em 0 .45em}h1{font-size:clamp(2.6rem,9vw,6.1rem);letter-spacing:-.07em;max-width:13ch}h2{font-size:clamp(1.75rem,4vw,2.85rem)}h3{font-size:1.35rem}p{margin:.5em 0 1em}.eyebrow{font-size:.77rem;letter-spacing:.16em;text-transform:uppercase;font-weight:850;color:var(--gold)}.muted{color:var(--dim)}.links,.tabs,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.links a,.badge{display:inline-block;padding:6px 12px;border-radius:20px;background:#ffffff13;border:1px solid var(--line);font-size:.88rem}.badge{color:var(--gold);font-weight:750}a{color:var(--cyan);text-underline-offset:.2em}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}main{padding:37px 0}main section{margin-bottom:46px}.panel{padding:clamp(13px,3vw,24px);background:var(--panel);border:1px solid var(--line);border-radius:18px}.layout{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:12px}.layout>*{min-width:0}.plot{width:100%;height:auto;display:block;background:#0b1528;border-radius:13px;border:1px solid #2e446a;overflow:hidden}.graphbox{align-self:start}.legend,.small{min-height:1.6em;font-size:.88rem}.formula{font-size:clamp(1rem,3vw,1.35rem);font-weight:780;color:var(--cyan);margin:0 0 8px;overflow-wrap:anywhere}.readout{min-height:3em;font-variant-numeric:tabular-nums;margin:7px 0 0}.controls{display:grid;gap:6px}.control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;align-items:center;font-size:.92rem;font-weight:680}.control input[type=range]{grid-column:1/-1;width:100%;margin:0;min-height:33px;accent-color:var(--cyan)}.control output{color:var(--gold);font-variant-numeric:tabular-nums}.control select{grid-column:1/-1}.task{border-top:1px solid var(--line);padding-top:13px;margin-top:15px}.task select{width:100%}button,select,input[type=text]{min-height:44px;padding:.5rem .76rem;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:#213352;font:inherit;font-weight:650;max-width:100%}button{cursor:pointer}button:hover{border-color:var(--cyan)}button.primary,button[aria-pressed=true]{color:#102234;background:var(--cyan);border-color:var(--cyan)}.feedback{min-height:1.7em;font-weight:700;color:var(--pink);margin:.65em 0 0}.feedback.ok{color:var(--mint)}summary{cursor:pointer;color:var(--gold);font-weight:650}.hint{margin:.75rem 0}.hint p{margin-bottom:0}.exercise{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}.exercise select{width:100%}.exercise input[type=text]{width:min(210px,100%)}.pilot{border-left:3px solid var(--gold);padding-left:12px}.stepmark{font-size:.86rem;color:var(--gold)}footer{padding:18px 0 34px;border-top:1px solid var(--line)}@media(max-width:750px){.layout,.exercise{grid-template-columns:1fr}.graphbox{position:relative}section{margin-bottom:35px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}} 
+</style></head><body>
+<header><div class="wrap"><a href="../">← На школьный портал</a><p class="eyebrow" style="margin-top:30px">9 класс · Математический практикум</p><h1>Графическая лаборатория</h1><p class="muted">Меняй параметры и сразу смотри, что происходит с графиком, корнями и точками пересечения.</p><div class="links"><a href="#lab">01 · Лаборатория</a><a href="#practice">02 · Задачи</a><span id="progress" class="badge" aria-live="polite"></span></div></div></header>
+<main class="wrap"><section id="lab"><p class="eyebrow">01 / Управляй моделью</p><h2>Построй нужный график</h2><p class="muted">Выбери стенд и задачу. Передвигай ползунки или меняй их стрелками на клавиатуре. Затем сверь результат с условием.</p><div id="tabs" class="tabs"></div><div class="layout"><div class="panel graphbox"><p id="formula" class="formula"></p><svg class="plot" id="plot" viewBox="0 0 480 380" role="img" aria-labelledby="plot-title"></svg><p class="muted legend" id="legend"></p><p class="readout" id="readout"></p></div><div class="panel"><p class="eyebrow">Параметры модели</p><div class="controls" id="controls"></div><div class="task"><label for="challenge" class="stepmark">Задание</label><select id="challenge"></select><p class="pilot" id="brief"></p><details class="hint" id="hint"><summary>Подсказка</summary><p id="hint-copy" class="muted"></p></details><div class="row"><button id="submit" class="primary">Проверить модель</button><button id="reset">Сбросить параметры</button></div><p id="result" class="feedback" role="status"></p></div></div></div></section>
+<section id="practice"><p class="eyebrow">02 / Реши сам</p><h2>Уравнения и вычисления</h2><p class="muted">Выбери задачу и введи число. Десятичную дробь можно писать с точкой или с запятой.</p><div class="panel exercise"><div><label for="exercise">Тема</label><select id="exercise"></select></div><form id="solve"><h3 id="practice-prompt"></h3><div class="row"><input id="answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Числовой ответ" placeholder="Ответ"><button class="primary">Проверить ответ</button></div><p class="feedback" id="practice-result" role="status"></p></form></div></section></main>
+<footer><div class="wrap"><a href="https://media.prosv.ru/content/item/16555/">Учебная линия под редакцией С. А. Теляковского</a> · <a href="https://edsoo.ru/wp-content/uploads/2025/06/05_frp_matematika-5-9-klassy_baza_17062025_itog-na-sajt.pdf#page=42">Федеральная программа по математике</a><p class="muted">Оригинальные задачи. Прогресс сохраняется в этом браузере.</p></div></footer>
+<script>
+'use strict';
+const tasks=[[0,"Сдвиг вершины","Собери параболу с вершиной (2; −3), ветвями вверх и точкой (3; −2).","Из вершины и следующей точки найди коэффициент a.",[1,2,-3],"Квадрат равен нулю в вершине. В точке x = 3 высота на 1 больше, поэтому a = 1."],[0,"Двойной нуль","Собери параболу, касающуюся оси x при x = −2, с ветвями вниз и значением y(−1) = −2.","Касание оси x означает, что вершина лежит на оси.",[-2,-2,0],"Вершина (−2; 0); на один шаг от вершины функция принимает значение −2."],[0,"Два нуля","Собери параболу с нулями −1 и 3 и минимальным значением −4.","Координата вершины по x — середина между нулями.",[1,1,-4],"Нули симметричны вокруг x = 1. В вершине −4, а в нуле на расстоянии 2 высота на 4 больше."],[0,"Отражение и растяжение","Вершина (0; 3), а график проходит через (1; 0). Собери эту параболу.","При x = 1 квадрат расстояния до вершины равен единице.",[-3,0,3],"Подстановка (1; 0) даёт 0 = a + 3, поэтому a = −3."],[1,"Пересечение по координатам","Оставь окружность x² + y² = 25. Построй прямую с наклоном 1 через обе точки: (3; 4) и (−4; −3).","Подставь одну точку в y = mx + b, затем проверь вторую.",[5,1,1],"При наклоне 1 разность y − x у обеих точек равна 1."],[1,"Горизонтальная касательная","Поставь радиус 4. Построй горизонтальную прямую с одной общей точкой над осью x.","Касательная сверху находится на высоте радиуса.",[4,0,4],"В y = 4 окружность радиуса 4 пересекается только в (0; 4)."],[1,"Нет общих точек","Для окружности радиуса 3 построй горизонтальную прямую без общих точек ниже оси x.","Подойдёт любой доступный уровень ниже −3.",null,"Окружность радиуса 3 не опускается ниже y = −3."],[1,"Два противоположных решения","Радиус равен 5. Проведи прямую через точки (−3; −4) и (3; 4).","Начало координат лежит посередине между этими точками.",[5,1.3333333333333333,0],"Прямая проходит через (0; 0), а наклон равен 4/3."],[2,"Между нулями","Построй график с нулями −2 и 4 при a = 1. Покажи, при каких x выполняется y < 0.","У восходящей параболы отрицательные значения между корнями.",[1,1,-9,"<"],"Вершина (1; −9) при a = 1. Отрицательные значения лежат на интервале (−2; 4); сами нули не включены."],[2,"Снаружи отрезка","Поставь вершину (0; −4) и a = 1. Выбери неравенство, которое включает оба корня и лучи снаружи.","Корни входят в решение только при нестрогом сравнении.",[1,0,-4,"≥"],"Решение x ≤ −2 или x ≥ 2. Знак ≥ включает точки, где y = 0."],[2,"Единственная точка","Найди настройки с вершиной (−1; 0) и a = 2, чтобы условие было верно только при x = −1.","График нигде не опускается ниже оси, но в вершине касается её.",[2,-1,0,"≤"],"Выражение 2(x+1)² неотрицательно, поэтому условие ≤ 0 выполняется только при x = −1."],[2,"Исключи вершину","Настрой y = −(x−2)² и выбери строгое условие, которое выполняется везде, кроме x = 2.","Вершина на оси, все остальные точки лежат ниже неё.",[-1,2,0,"<"],"График ниже оси x при всех x ≠ 2; строгое сравнение исключает вершину."],[3,"Равная прибавка","Собери ряд 3, 7, 11, 15, … Выведи на график ровно 7 членов.","Разность соседних членов постоянна.",["AP",3,4,7],"Это арифметическая прогрессия, a₁ = 3, d = 4; седьмой член 27."],[3,"Удвоение","Собери ряд 2, 4, 8, 16, … и выведи 6 членов.","Здесь сохраняется отношение, а не разность.",["GP",2,2,6],"a₁ = 2 и q = 2, шестой член 64, сумма первых шести — 126."],[3,"Убывающая последовательность","Покажи первые 5 членов ряда 15, 12, 9, …","Из каждого предыдущего числа вычитай три.",["AP",15,-3,5],"a₁ = 15, d = −3; пятый член 3."],[3,"Каждый раз половина","Начни с 16 и дели каждый следующий член пополам. Покажи первые 5 членов.","Запиши отношение соседних членов: 8/16.",["GP",16,0.5,5],"q = 0,5, пятый член 1; сумма первых пяти — 31."]], practice=[["Область определения","При каком x не определено (x + 1)/(x − 4)?",4,"Знаменатель не может равняться нулю: x − 4 = 0."],["Разложение","Каков больший корень уравнения x² − 5x + 6 = 0?",3,"Произведение (x − 2)(x − 3) равно нулю при x = 2 или x = 3."],["Дробное уравнение","Реши (x + 2)/(x − 1) = 2. Введи x.",4,"При x ≠ 1 имеем x + 2 = 2x − 2, откуда x = 4."],["График корня","Найди x, при котором √x = 5.",25,"x неотрицателен. Возведём обе части в квадрат: x = 25."],["Модуль","Найди меньший корень |x − 3| = 5.",-2,"x − 3 = −5 или x − 3 = 5, то есть x = −2 или x = 8."],["Обратная пропорциональность","Точка (−2; 3) лежит на графике y = k/x. Чему равно k?",-6,"Умножаем y на x: 3 · (−2) = −6."],["Система","x + y = 9, x − y = 3. Найди x.",6,"Сложи уравнения: 2x = 12."],["Линейное неравенство","Реши −3x > 12. Введи граничное число.",-4,"После деления на отрицательное число знак меняется: x < −4."],["Сумма арифметической прогрессии","Найди сумму первых 8 членов: 2, 5, 8, …",100,"Восьмой член равен 23. Сумма: 8 · (2 + 23)/2 = 100."],["Сумма геометрической прогрессии","Найди сумму первых 5 членов: 3, 6, 12, …",93,"Сумма: 3 · (2⁵ − 1) = 93."],["Сложные проценты","После двух приростов по 10% сколько станет из 1000?",1210,"Процент начисляется на новое значение каждый раз: 1000 · 1,1² = 1210."],["Текстовая модель","Стороны прямоугольника отличаются на 2 см, площадь 48 см². Найди меньшую сторону в сантиметрах.",6,"x(x+2) = 48. Корни 6 и −8; длина положительна, подходит 6."]];
+const $=id=>document.getElementById(id), storageKey='school_algebra9_plot_v1',names=['Парабола','Система','Неравенство','Прогрессия'];
+let progress={};try{progress=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
+let mode=0,task=0,state=[];
+const defaults=[[1,0,0],[4,0,0],[1,0,0,'<'],['AP',2,1,6]];
+const fmt=n=>(Math.abs(n)<1e-8?0:Math.round(n*100)/100).toLocaleString('ru-RU',{useGrouping:false});
+const plus=n=>n===0?'':n>0?' + '+fmt(n):' − '+fmt(-n);
+const close=(a,b)=>typeof b==='number'?Math.abs(a-b)<1e-8:a===b;
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>close(x,b[i]));
+function count(){ $('progress').textContent=Object.values(progress).filter(Boolean).length+' / '+(tasks.length+practice.length)+' выполнено'}
+function finish(key){progress[key]=true;try{localStorage.setItem(storageKey,JSON.stringify(progress))}catch{}count()}
+function mk(tag,name){const e=document.createElement(tag);if(name!==undefined)e.textContent=name;return e}
+function option(parent,value,label){const o=mk('option',label);o.value=value;parent.append(o)}
+function result(el,msg='',ok=false){el.textContent=msg;el.classList.toggle('ok',ok)}
+function parabola(a,h,k){return 'y = '+(a===1?'':a===-1?'−':fmt(a))+'(x'+plus(-h)+')²'+plus(k)}
+function roots(a,h,k){const v=-k/a;if(v<0)return [];if(v===0)return [h];const q=Math.sqrt(v);return [h-q,h+q]}
+function intersections(r,m,b){
+ const A=1+m*m,B=2*m*b,C=b*b-r*r,D=B*B-4*A*C;
+ if(D < -1e-8)return [];
+ return (D<=1e-8?[-B/(2*A)]:[(-B-Math.sqrt(D))/(2*A),(-B+Math.sqrt(D))/(2*A)]).map(x=>[x,m*x+b]);
+}
+function inequality(a,h,k,sign){
+ const r=roots(a,h,k),strict=sign==='<'||sign==='>',test=y=>sign==='<'?y<0:sign==='≤'?y<=0:sign==='>'?y>0:y>=0,f=x=>a*(x-h)**2+k;
+ const ends=[-Infinity,...r,Infinity], intervals=[];
+ for(let i=0;i<ends.length-1;i++){const l=ends[i],u=ends[i+1],probe=!Number.isFinite(l)?(!Number.isFinite(u)?h:u-1):!Number.isFinite(u)?l+1:(l+u)/2;if(test(f(probe)))intervals.push([l,u])}
+ const bound=x=>Number.isFinite(x)?fmt(x):x<0?'−∞':'+∞';
+ let str;
+ if(r.length===1 && intervals.length===2 && !strict)str='ℝ';
+ else if(r.length===0)str=intervals.length?'ℝ':'∅';
+ else if(r.length===1 && !intervals.length)str=strict?'∅':'{'+fmt(r[0])+'}';
+ else str=intervals.map(([l,u])=>(!strict&&Number.isFinite(l)?'[':'(')+bound(l)+'; '+bound(u)+(!strict&&Number.isFinite(u)?']':')')).join(' ∪ ')||'∅';
+ return {r,strict,intervals,str};
+}
+function sequence(type,a,d,n){return Array.from({length:n},(_,i)=>type==='AP'?a+d*i:a*d**i)}
+function draw(){
+ const [a,b,c,d]=state;
+ let xmin=-8,xmax=8,ymin=-6,ymax=6;
+ if(mode===3){const v=sequence(a,b,c,d);xmin=0;xmax=d+1;const min=Math.min(0,...v),max=Math.max(0,...v),pad=(max-min)*.09||1;ymin=min-pad;ymax=max+pad;}
+ const xf=x=>32+416*(x-xmin)/(xmax-xmin), yf=y=>345-312*(y-ymin)/(ymax-ymin);
+ const L=(x,y,x2,y2,stroke,w=1,dash='')=>'<line x1="'+xf(x)+'" y1="'+yf(y)+'" x2="'+xf(x2)+'" y2="'+yf(y2)+'" stroke="'+stroke+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+ const T=(x,y,s)=>'<text x="'+x+'" y="'+y+'" fill="#aec4e4" font-size="12" font-family="system-ui">'+s+'</text>';
+ const point=(x,y,fill='#ffdb91',line='#ffdb91',r=5)=>'<circle cx="'+xf(x)+'" cy="'+yf(y)+'" r="'+r+'" fill="'+fill+'" stroke="'+line+'" stroke-width="2"/>';
+ function path(f){let d='';for(let j=0;j<=240;j++){const x=xmin+(xmax-xmin)*j/240;d+=(j?'L':'M')+xf(x).toFixed(2)+' '+yf(f(x)).toFixed(2)+' '}return '<path d="'+d+'" stroke="#86edff" stroke-width="3" fill="none"/>'}
+ let grid='',marks='';
+ const ys=mode===3?Array.from({length:6},(_,i)=>ymin+i*(ymax-ymin)/5):Array.from({length:7},(_,i)=>i*2-6);
+ for(let x=Math.ceil(xmin);x<=xmax;x++){grid+=L(x,ymin,x,ymax,x===0?'#8aa5cd':'#293c5c',x===0?1.7:1);if(mode===3||x%2===0)marks+=T(xf(x)-6,367,String(x))}
+ ys.forEach(y=>{grid+=L(xmin,y,xmax,y,'#293c5c');marks+=T(2,yf(y)+4,fmt(y))});
+ grid+=L(xmin,0,xmax,0,'#8aa5cd',1.7);
+ marks+=T(452,361,mode===3?'n':'x')+T(36,24,mode===3?'aₙ':'y');
+ let fig='',formula='',legend='',readout='';
+ if(mode===0||mode===2){
+   formula=parabola(a,b,c);const rr=roots(a,b,c);
+   fig=path(x=>a*(x-b)**2+c);
+   fig+=L(b,ymin,b,ymax,'#a5accd',1,'4 5')+point(b,c);
+   if(mode===0){
+    fig+=rr.map(x=>point(x,0,'#86edff','#0b1528')).join('');
+    legend='Голубая линия — парабола, жёлтая точка — вершина, пунктир — ось симметрии.';
+    readout='Вершина: ('+fmt(b)+'; '+fmt(c)+'). Нули: '+(rr.length?rr.map(fmt).join('; '):'нет')+'.';
+   }else{
+    const v=inequality(a,b,c,d);formula=parabola(a,b,c)+' · y '+d+' 0';
+    fig+=v.intervals.map(([l,u])=>L(Math.max(l,xmin),0,Math.min(u,xmax),0,'#a8f4c0',6)).join('')+v.r.map(x=>point(x,0,v.strict?'#0b1528':'#a8f4c0','#a8f4c0')).join('');
+    legend='Зелёный цвет на оси x показывает решение. Пустая точка исключается, заполненная входит.';
+    readout='Решение: '+v.str+'. Для иррациональных границ числа на экране округлены.';
+   }
+ }else if(mode===1){
+   formula='x² + y² = '+fmt(a*a)+' · y = '+fmt(b)+'x'+plus(c);
+   fig='<ellipse cx="'+xf(0)+'" cy="'+yf(0)+'" rx="'+(xf(a)-xf(0))+'" ry="'+(yf(0)-yf(a))+'" fill="none" stroke="#90aaff" stroke-width="3"/>'+L(xmin,b*xmin+c,xmax,b*xmax+c,'#86edff',3);
+   const v=intersections(a,b,c);fig+=v.map(([x,y])=>point(x,y)).join('');
+   legend='Синяя окружность и голубая прямая. Жёлтые точки — общие решения системы.';
+   readout='Точек пересечения: '+v.length+(v.length?' · '+v.map(([x,y])=>'('+fmt(x)+'; '+fmt(y)+')').join(' и '):'')+'.';
+ }else{
+   const v=sequence(a,b,c,d);
+   formula=a==='AP'?'aₙ = '+fmt(b)+' + (n−1) · ('+fmt(c)+')':'aₙ = '+fmt(b)+' · ('+fmt(c)+')ⁿ⁻¹';
+   fig=v.map((y,i)=>L(i+1,0,i+1,y,'#425f85',1,'4 4')+point(i+1,y,'#86edff','#0b1528',6)).join('');
+   legend='Каждая точка — отдельный член. Между целыми номерами членов нет; масштаб оси y подстраивается.';
+   readout='Члены: '+v.map(fmt).join('; ')+'. Сумма: '+fmt(v.reduce((sum,x)=>sum+x,0))+'.';
+ }
+ $('plot').innerHTML='<title id="plot-title">График: '+names[mode]+'</title><defs><clipPath id="frame"><rect x="32" y="33" width="416" height="312"/></clipPath></defs>'+grid+marks+'<g clip-path="url(#frame)">'+fig+'</g>';
+ $('formula').textContent=formula;$('legend').textContent=legend;$('readout').textContent=readout;
+}
+function slider(title,k,min,max,step,to=n=>n,from=n=>n){
+ const id='control-'+k,l=mk('label'),name=mk('span',title),out=mk('output',fmt(state[k])),inp=mk('input');
+ l.className='control';l.htmlFor=id;inp.id=id;inp.type='range';inp.min=min;inp.max=max;inp.step=step;inp.value=from(state[k]);out.htmlFor=id;
+ inp.oninput=()=>{state[k]=to(+inp.value);out.textContent=fmt(state[k]);inp.setAttribute('aria-valuetext',fmt(state[k]));redraw()};inp.setAttribute('aria-valuetext',fmt(state[k]));l.append(name,out,inp);$('controls').append(l);
+}
+function picker(title,k,opts,reset){
+ const l=mk('label'),s=mk('select');l.className='control';l.append(mk('span',title));opts.forEach(([v,text])=>option(s,v,text));s.value=String(state[k]);
+ s.onchange=()=>{state[k]=typeof state[k]==='number'?+s.value:s.value;if(reset){state[2]=state[0]==='AP'?1:2;controls()}redraw()};l.append(s);$('controls').append(l);
+}
+function controls(){
+ $('controls').replaceChildren();
+ if(mode===0||mode===2){
+  picker('a · раскрытие ветвей',0,[-3,-2,-1,1,2,3].map(x=>[x,fmt(x)]));slider('h · положение вершины по x',1,-5,5,1);slider('k · высота вершины',2,-10,8,1);
+  if(mode===2)picker('Знак неравенства',3,['<','≤','>','≥'].map(s=>[s,'y '+s+' 0']));
+ }else if(mode===1){
+  slider('r · радиус окружности',0,1,6,1);
+  picker('m · наклон прямой',1,[[-2,'−2'],[-1,'−1'],[0,'0'],[.5,'1/2'],[1,'1'],[4/3,'4/3'],[2,'2']]);
+  slider('b · сдвиг прямой',2,-7,7,1);
+ }else{
+  picker('Тип прогрессии',0,[['AP','Арифметическая'],['GP','Геометрическая']],true);
+  slider('a₁ · первый член',1,-4,20,1);
+  if(state[0]==='AP')slider('d · разность',2,-5,6,1);else picker('q · знаменатель',2,[[.5,'1/2'],[1,'1'],[1.5,'3/2'],[2,'2'],[3,'3']]);
+  slider('n · число членов',3,2,10,1);
+ }
+}
+function redraw(){draw();result($('result'))}
+function taskOptions(){
+ const select=$('challenge');select.replaceChildren();tasks.forEach((v,n)=>{if(v[0]===mode)option(select,n,(progress['t'+n]?'✓ ':'')+v[1])});select.value=String(task);
+}
+function brief(){const t=tasks[task];$('brief').textContent=t[2];$('hint-copy').textContent=t[3];$('hint').open=false;result($('result'),progress['t'+task]?'Уже выполнено. Можно решить снова.':'',true)}
+function open(m){
+ mode=m;task=tasks.findIndex(t=>t[0]===mode);state=defaults[mode].slice();
+ const tabs=$('tabs');tabs.replaceChildren();
+ names.forEach((name,n)=>{const b=mk('button',name);b.type='button';b.setAttribute('aria-pressed',String(n===mode));b.onclick=()=>open(n);tabs.append(b)});
+ controls();draw();taskOptions();brief();
+}
+$('challenge').onchange=()=>{task=+$('challenge').value;brief()};
+$('reset').onclick=()=>{state=defaults[mode].slice();controls();redraw()};
+function isSolved(n,s){const t=tasks[n];return t[4]?same(s,t[4]):s[0]===3&&s[1]===0&&s[2]<-3}
+$('submit').onclick=()=>{const t=tasks[task],ok=isSolved(task,state);result($('result'),ok?'✓ '+t[5]:'Пока не совпадает. Сравни условия задачи с графиком и показаниями.',ok);if(ok){finish('t'+task);taskOptions()}};
+let ex=0;
+function practiceOptions(){const s=$('exercise');s.replaceChildren();practice.forEach((p,n)=>option(s,n,(progress['p'+n]?'✓ ':'')+p[0]));s.value=String(ex)}
+function exercise(){ $('practice-prompt').textContent=practice[ex][1];$('answer').value='';result($('practice-result'))}
+$('exercise').onchange=()=>{ex=+$('exercise').value;exercise()};
+function answerValue(t){return /^[-+−]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(t)?Number(t.replace(',','.').replace('−','-')):NaN}
+$('solve').onsubmit=e=>{e.preventDefault();const p=practice[ex],x=answerValue($('answer').value.trim()),ok=close(x,p[2]);result($('practice-result'),ok?'✓ '+p[3]:Number.isFinite(x)?'Пока неверно. Проверь вычисления и попробуй снова.':'Введи число, например −2 или 1,5.',ok);if(ok){finish('p'+ex);practiceOptions()}};
+open(0);practiceOptions();exercise();count();
+</script></body></html>
