@@ -1,0 +1,2 @@
+/* Shared initialization for grade-9 subpages. Reuse the portal's existing role rules. */
+window.addEventListener('DOMContentLoaded',()=>{const p=window.SchoolPortal, menu=document.getElementById('subjectMenu');if(!p||!menu||!p.savedToken())return;p.request('profile').then(r=>{if(!r.user?.role)return;p.render(r.user);const base=new URL('../',location.href);menu.querySelectorAll('a[href]').forEach(a=>{a.href=new URL(a.getAttribute('href'),base).href;});}).catch(()=>{});});
