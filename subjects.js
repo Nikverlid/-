@@ -21,10 +21,10 @@
   }
 
   function available(user) {
-    if (user.role === 'admin') return ['literature', 'biology', 'physics9'];
+    if (user.role === 'admin') return ['literature', 'biology', 'physics9', 'history9'];
     if (user.role === 'teacher') return user.subject === 'biology' ? ['biology'] : ['literature'];
     if (/^5[АБ]$/.test(user.class)) return ['biology'];
-    if (/^9[АБ]$/.test(user.class)) return ['literature', 'physics9'];
+    if (/^9[АБ]$/.test(user.class)) return ['literature', 'physics9', 'history9'];
     if (/^[78][АБ]$/.test(user.class)) return ['literature'];
     return [];
   }
@@ -35,8 +35,8 @@
   }
 
   function render(user) {
-    const labels = { literature: 'Литература', biology: 'Биология', physics9: 'Физика · 9 класс' };
-    const paths = { literature: active === 'biology' ? '../' : './', biology: active === 'biology' ? './' : './biology/', physics9: active === 'biology' ? '../grade9/course.html' : './grade9/course.html' };
+    const labels = { literature: 'Литература', biology: 'Биология', physics9: 'Физика · 9 класс', history9: 'История · 9 класс' };
+    const paths = { literature: active === 'biology' ? '../' : './', biology: active === 'biology' ? './' : './biology/', physics9: active === 'biology' ? '../grade9/course.html' : './grade9/course.html', history9: active === 'biology' ? '../grade9/history.html' : './grade9/history.html' };
     const links = available(user).map(subject => {
       const link = document.createElement('a');
       link.href = paths[subject];
