@@ -21,10 +21,10 @@
   }
 
   function available(user) {
-    if (user.role === 'admin') return ['literature', 'biology', 'physics9', 'history9', 'geography9', 'russian9', 'algebra9', 'geometry9'];
+    if (user.role === 'admin') return ['literature', 'biology', 'physics9', 'history9', 'geography9', 'russian9', 'algebra9', 'geometry9', 'statistics9'];
     if (user.role === 'teacher') return user.subject === 'biology' ? ['biology'] : ['literature'];
     if (/^5[АБ]$/.test(user.class)) return ['biology'];
-    if (/^9[АБ]$/.test(user.class)) return ['literature', 'physics9', 'history9', 'geography9', 'russian9', 'algebra9', 'geometry9'];
+    if (/^9[АБ]$/.test(user.class)) return ['literature', 'physics9', 'history9', 'geography9', 'russian9', 'algebra9', 'geometry9', 'statistics9'];
     if (/^[78][АБ]$/.test(user.class)) return ['literature'];
     return [];
   }
@@ -35,8 +35,8 @@
   }
 
   function render(user) {
-    const labels = { literature: 'Литература', biology: 'Биология', physics9: 'Физика · 9 класс', history9: 'История · 9 класс', geography9: 'География · 9 класс', russian9: 'Русский язык · 9 класс', algebra9: 'Алгебра · 9 класс', geometry9: 'Геометрия · 9 класс' };
-    const paths = { literature: active === 'biology' ? '../' : './', biology: active === 'biology' ? './' : './biology/', physics9: active === 'biology' ? '../grade9/course.html' : './grade9/course.html', history9: active === 'biology' ? '../grade9/history.html' : './grade9/history.html', geography9: active === 'biology' ? '../grade9/geography.html' : './grade9/geography.html', russian9: active === 'biology' ? '../grade9/russian.html' : './grade9/russian.html', algebra9: active === 'biology' ? '../grade9/algebra.html' : './grade9/algebra.html', geometry9: active === 'biology' ? '../grade9/geometry.html' : './grade9/geometry.html' };
+    const labels = { literature: 'Литература', biology: 'Биология', physics9: 'Физика · 9 класс', history9: 'История · 9 класс', geography9: 'География · 9 класс', russian9: 'Русский язык · 9 класс', algebra9: 'Алгебра · 9 класс', geometry9: 'Геометрия · 9 класс', statistics9: 'Вероятность и статистика · 9 класс' };
+    const paths = { literature: active === 'biology' ? '../' : './', biology: active === 'biology' ? './' : './biology/', physics9: active === 'biology' ? '../grade9/course.html' : './grade9/course.html', history9: active === 'biology' ? '../grade9/history.html' : './grade9/history.html', geography9: active === 'biology' ? '../grade9/geography.html' : './grade9/geography.html', russian9: active === 'biology' ? '../grade9/russian.html' : './grade9/russian.html', algebra9: active === 'biology' ? '../grade9/algebra.html' : './grade9/algebra.html', geometry9: active === 'biology' ? '../grade9/geometry.html' : './grade9/geometry.html', statistics9: active === 'biology' ? '../grade9/statistics.html' : './grade9/statistics.html' };
     const links = available(user).map(subject => {
       const link = document.createElement('a');
       link.href = paths[subject];
