@@ -1,0 +1,28 @@
+:root{color-scheme:light;--base:#eef3e8;--panel:#fffdf6;--stroke:#b7cfc0;--ink:#1d4438;--dim:#3f6255;--gold:#805217;--mint:#24654e}
+body{background:radial-gradient(ellipse at 86% 0,#e3efdb,transparent 58%),var(--base)}
+body>header{background:linear-gradient(112deg,#f4f6e5,#dbead8);border-bottom-color:#b9d1c0}
+#nav button,.topic button,form.question label,.controls label,.checklist label{background:#f2f7ed;color:var(--ink);border-color:#b7cfc0}
+button,select,input[type=text]{background:#fafcf4;color:var(--ink)}
+button.primary,#nav button[aria-current=true],button[aria-pressed=true]{background:#24654e!important;color:#fff!important;border-color:#24654e!important}
+#heading{color:var(--ink)!important}
+#nav button span{color:#2c654e}
+.feedback{background:#eff6ed;color:#264c3c}.feedback.good{color:#24654e}.feedback.wrong{color:#8e3043}
+.model,.read,.question{background:#f8faf2;border-color:#c5d6c6}
+.model figure{background:#edf5eb;border:1px solid #c1d7c6;padding:0;overflow:hidden;border-radius:13px;margin:12px 0}
+.model figure svg{display:block;width:100%;height:auto;max-height:340px}
+.controls input[type=range]{accent-color:#28785c;min-height:44px;width:100%}
+.workshop-step{margin:15px 0;border:1px solid #b6d0bf;border-radius:15px;padding:clamp(12px,3vw,20px);background:#f2f7eb}
+.workshop-step .case-label{color:#33654e;text-transform:uppercase;letter-spacing:.11em;font-size:.73rem;font-weight:840}
+.workshop-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;margin:9px 0}
+.workshop-toolbar button{min-height:50px;text-align:left;overflow-wrap:anywhere;line-height:1.28}
+.workshop-toolbar button[data-picked]{border-color:#24654e;background:#d9ecda;color:#1b553e}
+.workshop-toolbar button[data-correct]{color:#14563b;background:#ddf0df;border-color:#2a7754}
+.workshop-toolbar button[data-incorrect]{color:#862c40;background:#f9e4e6;border-color:#b85a6b}
+.workshop-result{padding:.35rem 0;color:#315b4a;font-size:.92rem;min-height:2em}
+.workshop-path{display:flex;flex-wrap:wrap;gap:7px;min-height:42px}
+.workshop-path button{background:#e2edde;color:#204e3f}
+.review-record{display:flex;gap:7px;flex-wrap:wrap;font-size:.9rem}
+.review-record p{margin:0;padding:7px;background:#d9eadc;border:1px solid #bfd2c1;border-radius:9px}
+@media(max-width:540px){.workshop-toolbar{grid-template-columns:1fr}}
+.review-drawing{margin:8px 0;max-width:380px}
+.review-drawing svg{display:block;width:100%;height:auto;border-radius:12px}

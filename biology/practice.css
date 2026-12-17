@@ -583,3 +583,24 @@
   background:linear-gradient(121deg,transparent 28%,#ddfaed3c 44%,#fff5d354 47%,transparent 55%);
   pointer-events:none; mix-blend-mode:screen;
 }
+
+/* The field drawings are the changing simulation, not paragraph covers. */
+.field-atlas-figure{display:block;width:100%;height:auto;border-radius:15px;overflow:hidden;border:1px solid #b5c9b2;background:#e8f2e7}
+.field-atlas-caption{margin:-.22rem 0 .2rem;color:#3e6855;font-size:.84rem;line-height:1.42}
+.field-atlas-cards{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.field-atlas-cards .field-panel{background:#f8faef;border-color:#c3d3b9;box-shadow:0 3px 8px #2b56360a}
+@media(max-width:430px){.field-atlas-figure{border-radius:11px}.field-atlas-caption{font-size:.79rem}.field-atlas-cards{gap:.3rem}.field-atlas-cards .field-panel{padding:.32rem}}
+.field-crop-figure{display:block;width:100%;height:auto}
+.field-specimen-rich{background:#e8efd9}
+.field-specimen-rich svg{width:min(100%,500px);max-height:210px}
+.field-specimen-rich ellipse,.field-specimen-rich svg>path:not(.specimen-wing):not(.specimen-legs):not(.specimen-detail){fill:url(#specimen-body);stroke:#395c4d;stroke-width:.7}
+.field-specimen-rich .specimen-wing{fill:url(#specimen-wing);stroke:#6f927c;stroke-width:.8}
+.field-specimen-rich .specimen-detail{fill:none;stroke:#e3e7ae;stroke-width:.75;stroke-linecap:round}
+.field-climate-device{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:14px;padding:12px;border:1px solid #b1c7ac;border-radius:14px;background:linear-gradient(125deg,#e1efda,#fbf8e9)}
+.field-climate-device .field-globe{width:min(100%,210px)}
+.field-instrument{display:grid;gap:.22rem;color:#355844}
+.field-instrument b{font-size:.87rem;font-weight:720}
+.field-instrument strong{font:740 clamp(1.48rem,4vw,2.25rem)/1.1 Georgia,serif;color:#205745}
+.field-instrument meter{display:block;width:100%;height:13px;margin:6px 0 0}
+.field-instrument small{font-size:.74rem;color:#44614e}
+@media(max-width:420px){.field-climate-device{gap:7px;padding:8px}.field-instrument b{font-size:.74rem}}

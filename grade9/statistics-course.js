@@ -3,8 +3,8 @@ const course = [{"g":1,"id":"данные","t":"Данные в таблицах
 const chapters=['Данные и статистика','Комбинаторика','Вероятность','Серии испытаний','Случайные величины'];
 const main=document.getElementById('main'), dialog=document.getElementById('lab-dialog'), labContent=document.getElementById('lab-content'), labTitle=document.getElementById('lab-title');
 const storage='school.vis9.chapters.2';
-let progress={solved:{},labs:{},last:0};
-try{const p=JSON.parse(localStorage.getItem(storage));if(p&&typeof p==='object'){progress.solved=p.solved&&typeof p.solved==='object'?p.solved:{};progress.labs=p.labs&&typeof p.labs==='object'?p.labs:{};if(Number.isInteger(p.last)&&p.last>=1&&p.last<=course.length)progress.last=p.last}}catch{}
+let progress={solved:{},labs:{},notes:{},last:0};
+try{const p=JSON.parse(localStorage.getItem(storage));if(p&&typeof p==='object'){progress.solved=p.solved&&typeof p.solved==='object'?p.solved:{};progress.labs=p.labs&&typeof p.labs==='object'?p.labs:{};progress.notes=p.notes&&typeof p.notes==='object'?p.notes:{};if(Number.isInteger(p.last)&&p.last>=1&&p.last<=course.length)progress.last=p.last}}catch{}
 function save(){try{localStorage.setItem(storage,JSON.stringify(progress))}catch{}}
 function complete(j){return Boolean(progress.solved[j+':0']&&progress.solved[j+':1']);}
 function el(tag,txt,c){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e;}
@@ -88,22 +88,33 @@ window.addEventListener('DOMContentLoaded',()=>{const portal=window.SchoolPortal
 
 const avg=a=>a.reduce((s,n)=>s+n,0)/a.length;
 const vari=a=>{const m=avg(a);return avg(a.map(v=>(v-m)**2));};
-const svg=(body,name,w=440,h=235)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(name)}">${body}</svg>`;
-const text=(x,y,s,color='#264d3a')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-family="system-ui" font-size="12" font-weight="650">${esc(s)}</text>`;
+const svg=(body,name,w=440,h=235)=>MathBench.svg(body,name,w,h);
+const text=(x,y,s,color='#264d3a')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-family="system-ui" font-size="13" font-weight="680" paint-order="stroke" stroke="#f8fbf2" stroke-width="2.6">${esc(s)}</text>`;
 const rect=(x,y,w,h,c,rx=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${c}"/>`;
 const point=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 function chart(labels,actual,theory,highlight=-1){
- const n=labels.length, gap=360/n,max=Math.max(.015,...actual,...(theory||[])), x=i=>48+gap*i+gap/2,y=v=>190-145*v/max;
- let rows=[0,.25,.5,.75,1].map(t=>`<path d="M43 ${y(max*t)} H417" stroke="#cfdfcc"/>`+text(22,y(max*t)+4,pct(max*t))).join('');
- for(let i=0;i<n;i++){rows+=rect(x(i)-gap*.31,y(actual[i]),gap*.62,190-y(actual[i]),i===highlight?'#276b48':'#82a78a',2)+text(x(i),211,labels[i]);if(theory)rows+=`<path d="M${x(i)-gap*.41} ${y(theory[i])} h${gap*.82}" stroke="#97551b" stroke-width="2.8"/>`;}
- return svg(rows,'Гистограмма; зелёное — столбцы, коричневая отметка — расчёт');
+ const n=labels.length,gap=357/n,peak=Math.max(...actual,...(theory||[])),max=[.04,.1,.2,.4,.6,.8,1].find(v=>v>=peak)||1,
+ x=i=>58+gap*(i+.5), y=v=>183-140*v/max;
+ let rows=text(100,26,'Доля от всех исходов')+[0,.25,.5,.75,1].map(t=>`<path d="M56 ${y(max*t)}H420" stroke="#a8c3b9" stroke-opacity=".65"/>`+text(31,y(max*t)+4,pct(max*t))).join('');
+ rows+=`<path d="M56 42V183H420" fill="none" stroke="#517b6f" stroke-width="1.6"/>`;
+ for(let i=0;i<n;i++){
+   const k=x(i);if(i===highlight)rows+=rect(k-gap*.48,35,gap*.96,164,'#d7e8d9',5);
+   if(actual[i]>0)rows+=rect(k-gap*.30,y(actual[i]),gap*.60,183-y(actual[i]),'url(#sheet-'+(i===highlight?'strong':'column')+')',3);
+   rows+=text(k,206,labels[i]);
+   if(theory)rows+=`<path d="M${k-gap*.37} ${y(theory[i])} h${gap*.74}" stroke="#fff9ed" stroke-width="5"/><path d="M${k-gap*.37} ${y(theory[i])} h${gap*.74}" stroke="#a15f2d" stroke-width="2.8"/>`;
+ }
+ return svg(rows,'Доля исходов по категориям: столбцы эксперимента, янтарная отметка расчёта');
 }
 function table(headers,rows){const t=el('table'),head=el('thead'),r=el('tr'),b=el('tbody');headers.forEach(v=>{const c=el('th',v);c.scope='col';r.append(c);});head.append(r);rows.forEach(row=>{const r=el('tr');row.forEach((v,i)=>{const c=el(i===0?'th':'td',v);if(!i)c.scope='row';r.append(c)});b.append(r)});t.append(head,b);return t;}
 function mountLab(j){
- const c=el('div',null,'lab-controls'), actions=el('div',null,'row'), view=el('div',null,'lab-view'), data=el('p',null,'feedback good'), p=course[j];
+ const c=el('div',null,'lab-controls'), actions=el('div',null,'row'), view=el('div',null,'lab-view'), data=el('p',null,'work-readout'), p=course[j];
  data.setAttribute('role','status');
- labContent.replaceChildren(el('p',p.brief,'muted'),c,actions,data,view);
- function range(title,min,max,step,v,change){const label=el('label'),o=el('span'),i=el('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=v;const val=()=>Number(i.value);const sync=()=>{o.textContent=title+': '+fmt(val());};sync();label.append(o,i);c.append(label);i.addEventListener('input',()=>{sync();change();});return val;}
+ const board=el('section',null,'math-specimen'),journal=el('details',null,'observation-book'),list=el('ol',null,'math-log'),mark=el('span',null,'muted');
+ const stored=Array.isArray(progress.notes[j])?progress.notes[j].filter(v=>typeof v==='string').slice(-5):[];
+ const record=()=>{list.replaceChildren(...stored.map(v=>el('li',v)));mark.textContent=stored.length?'Наблюдений: '+stored.length:'Здесь можно сохранить результаты сравнений.';};
+ journal.append(el('summary','Журнал наблюдений'),mark,list,btn('Записать показание',()=>{if(!data.textContent||stored.at(-1)===data.textContent)return;stored.push(data.textContent);if(stored.length>5)stored.shift();progress.notes[j]=stored;save();record();}));
+ record();board.append(MathBench.intro(document,p.brief),c,actions,data,view,journal);labContent.replaceChildren(board);
+ function range(title,min,max,step,v,change){const label=el('label'),o=el('span'),i=el('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=v;const val=()=>Number(i.value);const sync=()=>{o.textContent=title+': '+fmt(val());i.setAttribute('aria-label',title);i.setAttribute('aria-valuetext',fmt(val()));};sync();label.append(o,i);c.append(label);i.addEventListener('input',()=>{sync();change();});return val;}
  function select(title,items,change){const label=el('label'),o=el('span',title+' '),i=el('select');items.forEach((v,k)=>{const e=el('option',v);e.value=k;i.append(e);});label.append(o,i);c.append(label);i.onchange=change;return ()=>Number(i.value);}
  function say(s){data.textContent=s;}
  function action(t,fn,primary){actions.append(btn(t,fn,primary?'primary':null));}
@@ -113,21 +124,21 @@ function mountLab(j){
    const names=['Меркурий','Венера','Земля','Марс'],v=[88,225,365,687];const kind=select('Вид',['Столбцы от нуля','Таблица','Увеличенный фрагмент (точки)'],draw), pair=select('Сравнить с Землёй',['Меркурий','Венера','Земля','Марс'],draw);
    function draw(){const k=kind(),q=pair();say(names[q]+': '+v[q]+' суток; разница с Землёй: '+(v[q]-365)+' суток.');if(k===1){view.replaceChildren(table(['Планета','Период (сутки)'],names.map((p,i)=>[p,v[i]])));return;}
     const f=k===2?80:0;const top=700,y=d=>181-(d-f)*143/(top-f);
-    const ticks=k===2?[80,200,350,500,700]:[0,175,350,525,700];let b=ticks.map(t=>`<path d="M45 ${y(t)} H422" stroke="#cadaca"/>`+text(24,y(t)+4,t)).join('');
-    v.forEach((t,i)=>{const x=85+96*i, color=i===q?'#276b48':'#83a98b';b+=(k===2?point(x,y(t),7,color):rect(x-25,y(t),50,181-y(t),color))+text(x,205,names[i])+text(x,y(t)-8,t);});
+    const ticks=k===2?[80,200,350,500,700]:[0,175,350,525,700];let b=text(85,28,'Земные сутки')+ticks.map(t=>`<path d="M45 ${y(t)} H422" stroke="#cadaca"/>`+text(24,y(t)+4,t)).join('');
+    v.forEach((t,i)=>{const x=85+96*i, color=i===q?'#276b48':'#83a98b';b+=(k===2?point(x,y(t),7,color):rect(x-23,y(t),46,181-y(t),'url(#sheet-'+(i===q?'strong':'column')+')'))+text(x,211,names[i])+text(x,y(t)-8,t)+`<circle cx="${x}" cy="191" r="${[3,5,6,4][i]}" fill="${['#a18774','#b78545','#477e8c','#ab6652'][i]}" stroke="#fdfaf0"/>`;});
     graph(svg(b,'Орбитальный период четырёх планет в земных сутках'),k===2?'Шкала начинается с 80. Для этого фрагмента используем точки, а не столбцы.':'Столбцы начинаются от нуля. Данные округлены.');}
     draw();
  }else if(j===1){
    const m=range('Последнее наблюдение',9,35,1,10,draw),base=[2,4,4,6,9];
    function draw(){const xs=[...base,m()].sort((a,b)=>a-b),mid=(xs[2]+xs[3])/2,mean=avg(xs),x=v=>29+v*10.4;
     say('Среднее: '+fmt(mean,2)+' · Медиана: '+mid+' · Размах: '+(xs[5]-xs[0])+' · Дисперсия: '+fmt(vari(xs),2)+' · σ: '+fmt(Math.sqrt(vari(xs)),2));
-    graph(svg(`<path d="M25 93H410" stroke="#527c5d" stroke-width="2"/>`+xs.map((v,i)=>point(x(v),85-(i%3)*15,6,i===5?'#a5632c':'#307856')).join('')+`<path d="M${x(mid)} 93v32 M${x(mean)} 93v63" stroke="#2a674c" stroke-dasharray="3 3"/>`+text(x(mid),138,'медиана')+text(x(mean),171,'среднее')+[0,5,10,15,20,25,30,35].map(v=>text(x(v),111,v)).join(''),'Точки выборки на оси и положение среднего и медианы',440,190));view.prepend(sortedTokens(xs));}
+    const stacks={};graph(svg(`<path d="M26 93H407" stroke="#527c5d" stroke-width="2"/>`+xs.map((v,i)=>{const level=stacks[v]||0;stacks[v]=level+1;return point(x(v),82-level*15,7,'#fffaf0')+point(x(v),82-level*15,5,i===5?'#a5632c':'#307856');}).join('')+`<path d="M${x(mid)} 93v32 M${x(mean)} 93v63" stroke="#2a674c" stroke-dasharray="3 3"/>`+text(x(mid)+15,138,'медиана')+text(x(mean)+19,171,'среднее')+[0,5,10,15,20,25,30,35].map(v=>text(x(v),111,v)).join(''),'Точки выборки на оси и положение среднего и медианы',440,190));view.prepend(sortedTokens(xs));}
     draw();
  }else if(j===2){
    const a=range('Футболки',1,5,1,3,draw),b=range('Брюки',1,5,1,4,draw);
    function draw(){const g=el('div',null,'lab-grid');g.style.setProperty('--n',b());let selected=null,buttons=[];
     for(let i=1;i<=a();i++)for(let k=1;k<=b();k++){
-       const code=i+' · '+k;const z=btn(code,()=>{if(selected)selected.setAttribute('aria-pressed','false');selected=z;z.setAttribute('aria-pressed','true');say('Выбран комплект: футболка '+i+' + брюки '+k+'. Всего '+a()+'·'+b()+' = '+(a()*b())+'.');},'active');z.setAttribute('aria-pressed','false');z.setAttribute('aria-label','Футболка '+i+', брюки '+k);g.append(z);buttons.push(z);
+       const code=i+' · '+k;const z=btn(code,()=>{if(selected)selected.setAttribute('aria-pressed','false');selected=z;z.setAttribute('aria-pressed','true');say('Выбран комплект: футболка '+i+' + брюки '+k+'. Всего '+a()+'·'+b()+' = '+(a()*b())+'.');},'wardrobe');z.innerHTML=MathBench.icon('shirt',i)+MathBench.icon('pants',k)+'<span>'+code+'</span>';z.setAttribute('aria-pressed','false');z.setAttribute('aria-label','Футболка '+i+', брюки '+k);g.append(z);buttons.push(z);
     }view.replaceChildren(g,el('p','Строки — разные футболки, столбцы — разные брюки.','muted'));say(a()+' строк × '+b()+' столбцов = '+a()*b()+' вариантов.');}
    draw();
  }else if(j===3){
@@ -135,7 +146,7 @@ function mountLab(j){
    function reset(){used=[];seen=new Set;draw();}
    function draw(){const row=el('div',null,'row');names.slice(0,n()).forEach(name=>{const b=btn(name,()=>{used.push(name);if(used.length===n())seen.add(used.join(''));draw();});b.disabled=used.includes(name);b.setAttribute('aria-label','Добавить аппарат '+name);row.append(b);});
    const total=names.slice(0,n()).reduce((a,_,i)=>a*(i+1),1);say('Собрано разных очередей: '+seen.size+' из '+total+'. Свободных аппаратов: '+(n()-used.length)+'.');
-   const line=el('div',null,'chips');for(let i=0;i<n();i++)line.append(el('span',used[i]||'—','chip'));view.replaceChildren(line,row,el('p','Меняй порядок, не добавляя один аппарат дважды. Повтор очереди не увеличивает счётчик.','muted'));}
+   const line=el('div',null,'chips rail');for(let i=0;i<n();i++){const pos=el('span',String(i+1),'queue-position');pos.append(el('b',used[i]||'—'));line.append(pos);}view.replaceChildren(line,row,el('p','Меняй порядок, не добавляя один аппарат дважды. Повтор очереди не увеличивает счётчик.','muted'));}
    action('Новая очередь',()=>{used=[];draw()},true);action('Снять последний',()=>{used.pop();draw()});reset();
  }else if(j===4){
    let n=4,k=2;const max=range('Последняя строка',4,8,1,6,draw);
@@ -147,7 +158,8 @@ function mountLab(j){
    const blue=range('Синие',1,6,1,2,draw),white=range('Белые',1,6,1,1,draw),r=select('После первого выбора',['Без возвращения','С возвращением'],draw);
    function draw(){const a=blue(),b=white(),k=r(),t=a+b,p=a/t,q=b/t,u=(a-1+k)/(t-1+k),v=(b-1+k)/(t-1+k);
    const p2=p*u, pBW=p*(1-u),pWB=q*(1-v),pWW=q*v;
-   const body=`<path d="M46 110L184 61M46 110L184 166M184 61L362 32M184 61L362 88M184 166L362 136M184 166L362 194" fill="none" stroke="#86a787" stroke-width="2"/>`+[[46,110],[184,61],[184,166],[362,32],[362,88],[362,136],[362,194]].map(([x,y],i)=>point(x,y,6,i===1||i===3||i===5?'#36708d':'#4c845e')).join('')+text(120,72,pct(p))+text(120,161,pct(q))+text(282,38,pct(u))+text(282,79,pct(1-u))+text(283,139,pct(1-v))+text(278,198,pct(v))+text(399,36,'СС')+text(399,92,'СБ')+text(399,140,'БС')+text(399,198,'ББ');
+   const sphere=(x,y,i)=>point(x,y,11,'#4e7776')+point(x,y,9,i?'#387fa0':'#f9f2d8')+point(x-3,y-3,3,i?'#9ccfde':'#fffdf4');
+   const body=`<path d="M46 110L184 61M46 110L184 166M184 61L362 32M184 61L362 88M184 166L362 136M184 166L362 194" fill="none" stroke="#86a787" stroke-width="2"/>`+[[46,110],[184,61],[184,166],[362,32],[362,88],[362,136],[362,194]].map(([x,y],i)=>sphere(x,y,i===1||i===3||i===5)).join('')+text(120,72,pct(p))+text(120,161,pct(q))+text(282,38,pct(u))+text(282,79,pct(1-u))+text(283,139,pct(1-v))+text(278,198,pct(v))+text(399,36,'СС')+text(399,92,'СБ')+text(399,140,'БС')+text(399,198,'ББ');
    graph(svg(body,'Дерево вероятностей двух извлечений'), 'С — синий, Б — белый. Подпись на ребре — вероятность шага при уже пройденном пути.');
    view.append(table(['Путь','Вероятность'],[['СС',pct(p2)],['СБ',pct(pBW)],['БС',pct(pWB)],['ББ',pct(pWW)]]));say('Два синих: '+pct(p)+' × '+pct(u)+' ≈ '+pct(p2)+'.');}
    draw();
@@ -156,7 +168,7 @@ function mountLab(j){
    function reset(){n=0;hits=0;ps=[];draw();}
    function toss(count){for(let i=0;i<count;i++){const a=Math.random(),b=Math.random(),d=r()/100, k=m();const hit=k===0?Math.abs(a-.5)<=d/2&&Math.abs(b-.5)<=d/2:a<=d; n++;hits+=Number(hit);ps.push([a,b,hit]);}ps=ps.slice(-180);draw();}
    function draw(){const k=m(),d=r()/100, col='#a1c196';let b;
-     if(!k){b=rect(130,20,180,180,'#fff')+rect(220-90*d,110-90*d,180*d,180*d,col,0)+ps.map(([x,y,h])=>point(130+180*x,20+180*y,2.4,h?'#246849':'#987150')).join('');}
+     if(!k){b=rect(129,19,182,182,'#4d7862')+rect(131,21,178,178,'#fcfbef')+`<rect x="${220-90*d}" y="${110-90*d}" width="${180*d}" height="${180*d}" fill="#b1d1b3" stroke="#53866d" stroke-dasharray="4 3"/>`+ps.map(([x,y,h])=>point(130+180*x,20+180*y,2.4,h?'#246849':'#987150')).join('');}
      else if(k===1){b=`<path d="M39 105H401" stroke="#779e89" stroke-width="5"/><path d="M39 105h${362*d}" stroke="#346949" stroke-width="8"/>`+ps.map(([x,_,h],i)=>point(39+362*x,103+(i%13-6)*3,2.5,h?'#246849':'#987150')).join('');}
      else {const t=d*2*Math.PI,X=220+85*Math.cos(t),Y=110+85*Math.sin(t);b=`<circle cx="220" cy="110" r="85" fill="none" stroke="#b6cfb2" stroke-width="5"/><path d="M305 110A85 85 0 ${d>.5?1:0} 1 ${X} ${Y}" fill="none" stroke="#346949" stroke-width="8"/>`+ps.map(([x,_,h],i)=>point(220+(78+i%9)*Math.cos(x*2*Math.PI),110+(78+i%9)*Math.sin(x*2*Math.PI),2.5,h?'#246849':'#987150')).join('');}
      graph(svg(b,'Поле равномерной выборки и отметки попаданий'),k?'Вероятность — доля длины.':'Вероятность — доля площади: квадрат доли стороны.');say('Попаданий: '+hits+' из '+n+' · Частота: '+(n?pct(hits/n):'—')+' · Расчёт: '+pct(k?d:d*d)+'.');}
@@ -176,7 +188,7 @@ function mountLab(j){
  }else if(j===9){
    const t=range('Выбранная сумма',2,12,1,7,draw);
    function draw(){const g=el('div',null,'lab-grid');g.style.setProperty('--n',6);const sums=Array.from({length:11},()=>0);
-   for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const s=a+b;sums[s-2]++;const x=btn(a+' + '+b,()=>{say(a+' + '+b+' = '+s+'. Таких пар: '+sums[s-2]+' из 36.');},s===t()?'primary':null);g.append(x);}
+   for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const s=a+b;sums[s-2]++;const x=btn(a+' + '+b,()=>{say(a+' + '+b+' = '+s+'. Таких пар: '+sums[s-2]+' из 36.');},s===t()?'dice-cell primary':'dice-cell');x.setAttribute('aria-label','Кости '+a+' и '+b+', сумма '+s);x.innerHTML=MathBench.icon('dice',a)+MathBench.icon('dice',b)+'<span>'+a+' + '+b+'</span>';g.append(x);}
    graph(chart(sums.map((_,i)=>i+2),sums.map(x=>x/36),null,t()-2));view.prepend(g);say('Сумму '+t()+' дают '+sums[t()-2]+' пар из 36. Вероятность: '+pct(sums[t()-2]/36)+'.');}
    draw();
  }else if(j===10){

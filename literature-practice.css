@@ -1,0 +1,53 @@
+/* Reading table, route ledger and accessible crossword navigation */
+#truth .fact-card {
+ display:grid; border: 1px solid #d5c6a9; border-radius: 0 0 17px 17px; margin:0;
+ background:repeating-linear-gradient(180deg,#f9f4e8 0 31px,#efe7d5 32px,#f9f4e8 33px);
+ box-shadow:inset 4px 0 #b97848;
+ padding:clamp(17px,3vw,34px); min-height:130px; align-content:center; text-wrap:pretty;
+}
+.fact-art {
+ border-radius: 17px 17px 0 0; min-height:clamp(130px,24vw,240px);
+ display:flex;align-items:end;overflow:hidden;padding:clamp(15px,3vw,27px);
+ background:linear-gradient(125deg,#183b3b,#518981) center/cover;
+ color:#f7f1df;border:1px solid #527b6b; background-position:center 45%;background-size:cover;
+}
+.fact-art .eyebrow {color:#f5ddb1; margin:0 0 5px}
+.fact-art p:last-child {font:700 clamp(1.05rem,3vw,1.9rem)/1.15 Georgia,serif;margin:0;text-shadow:0 2px 6px #152b2a}
+#truthPlay {margin-top:12px}
+#truth .answer-row {margin-top:14px}
+#truth .answer {display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px}
+#truth .answer:focus-visible,#crossword button:focus-visible {outline:3px solid #bd7d3e;outline-offset:3px}
+#truth .answer-legend {font-size:.87rem;color:#35575a;margin:12px 0 0}
+.route-dossier{
+ display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:12px;
+ margin-top:10px;padding:10px 12px;border:1px solid #d5c2a8;border-radius:12px;
+ background:linear-gradient(130deg,#f9f4e9,#efe1c9);box-shadow:inset 0 0 0 2px #fff3
+}
+.route-dossier strong{display:block;color:#55432a;line-height:1.15;overflow-wrap:anywhere}
+.route-dossier .route-label{display:block;font-size:.73rem;font-weight:840;letter-spacing:.08em;text-transform:uppercase;color:#775d3c}
+.route-metric{display:grid;grid-template-columns:1fr;gap:1px;color:#604c31;font-weight:780;font-size:.87rem}
+.route-metric progress{appearance:none;display:block;width:100%;height:7px;border:0;border-radius:999px;background:#d9c6a1;accent-color:#48785f;overflow:hidden}
+.route-metric progress::-webkit-progress-bar{background:#d9c6a1}
+.route-metric progress::-webkit-progress-value{background:linear-gradient(90deg,#82a478,#367353)}
+.route-metric progress::-moz-progress-bar{background:#48785f}
+.route-checkpoints{display:flex;justify-content:space-between;margin:1px 0 0;padding:0;list-style:none;color:#745e40;font-size:.65rem}
+.route-checkpoints .passed{font-weight:850;color:#2d6549}
+.board-panel:fullscreen .route-dossier,.board-panel.board-maximized .route-dossier{display:none}
+.clue-reader{
+ border-radius:12px;border:1px solid #c6d6c6;background:linear-gradient(132deg,#f4f8e9,#e9f2ea);
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;margin:0 0 12px;
+}
+.clue-reader p{margin:0;color:#315b4b;font-size:.85rem;font-weight:790}
+.clue-reader strong{display:block;margin-top:3px;color:#183e36;font-size:.99rem;line-height:1.3}
+.clue-reader-nav{display:flex;gap:5px}
+.clue-reader-nav button{min-width:44px;min-height:44px;padding:0;font-size:1.1rem}
+.clue-open{
+ display:flex;align-items:flex-start;gap:.45rem;border:0;border-radius:7px;text-align:left;background:transparent;
+ width:100%;padding:5px;min-height:44px;color:inherit;font:inherit;cursor:pointer
+}
+.clue-open b{flex:none;color:#396a55}.clue-open:hover,.clue-selected .clue-open{background:#d9ecd6;color:#184639}
+.cross-cell.clue-active:not(.good):not(.bad){background:#e5efdb;border-color:#80aa85}
+.cross-cell.clue-active:focus-within{box-shadow:inset 0 0 0 2px #3d835e}
+@media(max-width:420px){.clue-reader{grid-template-columns:1fr;gap:5px;padding:9px}.clue-reader-nav{justify-content:end}.fact-art{min-height:118px}.route-dossier{grid-template-columns:1fr}}
+.route-compact{display:none}
+.board-panel:fullscreen .route-compact,.board-panel.board-maximized .route-compact{display:inline-flex;font-size:.81rem;font-weight:840;color:#305e4c;white-space:nowrap;align-items:center}

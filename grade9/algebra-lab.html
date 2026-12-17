@@ -3,9 +3,9 @@
 
  .embedded header,.embedded footer,.embedded #tabs,.embedded #practice,.embedded #lab>h2,.embedded #lab>p{display:none!important}.embedded main{padding:9px 0;width:calc(100% - 18px);margin:auto}.embedded section{margin-bottom:0}
  :root{color-scheme:light;--bg:#f4f7ee;--panel:#fffef9;--line:#c5d5c9;--ink:#173f34;--muted:#50695d;--accent:#2f7958;--gold:#805720;--dim:#4e675f;--cyan:#226b65;--mint:#226247;--blue:#22678a;--green:#246b50;--lime:#246b50;--pink:#944237}body{background:#f4f7ee;color:#173f34}header{background:#e3efdf!important;color:#173f34}button,select,input[type=text]{background:#f0f5eb!important;color:#173f34!important;border-color:#94af9e!important}button.primary,button[aria-pressed=true]{background:#2d6d50!important;color:white!important}.plot{background:#152331}
- </style></head><body>
+ </style><link rel="stylesheet" href="./math-practicum.css?v=1"><script src="./math-practicum.js?v=1"></script></head><body>
 <header><div class="wrap"><a href="./subjects.html">← Все предметы</a> <span aria-hidden="true">·</span> <a href="../">Портал</a> · <a href="./algebra.html#topics">Параграфы курса</a><p class="eyebrow" style="margin-top:30px">Математический практикум</p><h1>Графическая лаборатория</h1><p class="muted">Меняй параметры и сразу смотри, что происходит с графиком, корнями и точками пересечения.</p><div class="links"><a href="#lab">01 · Лаборатория</a><a href="#practice">02 · Задачи</a><span id="progress" class="badge" aria-live="polite"></span></div></div></header>
-<main class="wrap"><section id="lab"><p class="eyebrow">01 / Управляй моделью</p><h2>Построй нужный график</h2><p class="muted">Выбери стенд и задачу. Передвигай ползунки или меняй их стрелками на клавиатуре. Затем сверь результат с условием.</p><div id="tabs" class="tabs"></div><div class="layout"><div class="panel graphbox"><p id="formula" class="formula"></p><svg class="plot" id="plot" viewBox="0 0 480 380" role="img" aria-labelledby="plot-title"></svg><p class="muted legend" id="legend"></p><p class="readout" id="readout"></p></div><div class="panel"><p class="eyebrow">Параметры модели</p><div class="controls" id="controls"></div><div class="task"><label for="challenge" class="stepmark">Задание</label><select id="challenge"></select><p class="pilot" id="brief"></p><details class="hint" id="hint"><summary>Подсказка</summary><p id="hint-copy" class="muted"></p></details><div class="row"><button id="submit" class="primary">Проверить модель</button><button id="reset">Сбросить параметры</button></div><p id="result" class="feedback" role="status"></p></div></div></div></section>
+<main class="wrap"><section id="lab"><p class="eyebrow">01 / Управляй моделью</p><h2>Построй нужный график</h2><p class="muted">Выбери стенд и задачу. Передвигай ползунки или меняй их стрелками на клавиатуре. Затем сверь результат с условием.</p><div id="tabs" class="tabs"></div><div class="layout"><div class="panel graphbox"><p id="formula" class="formula" aria-live="polite"></p><svg class="plot" id="plot" viewBox="0 0 480 380" role="img" aria-labelledby="plot-title"></svg><p class="muted legend" id="legend"></p><p class="readout" id="readout"></p></div><div class="panel"><p class="eyebrow">Параметры модели</p><div class="controls" id="controls"></div><div class="task"><label for="challenge" class="stepmark">Задание</label><select id="challenge"></select><p class="pilot" id="brief"></p><details class="hint" id="hint"><summary>Подсказка</summary><p id="hint-copy" class="muted"></p></details><div class="row"><button id="submit" class="primary">Проверить модель</button><button id="reset">Сбросить параметры</button></div><p id="result" class="feedback" role="status"></p></div></div></div></section>
 <section id="practice"><p class="eyebrow">02 / Реши сам</p><h2>Уравнения и вычисления</h2><p class="muted">Выбери задачу и введи число. Десятичную дробь можно писать с точкой или с запятой.</p><div class="panel exercise"><div><label for="exercise">Тема</label><select id="exercise"></select></div><form id="solve"><h3 id="practice-prompt"></h3><div class="row"><input id="answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Числовой ответ" placeholder="Ответ"><button class="primary">Проверить ответ</button></div><p class="feedback" id="practice-result" role="status"></p></form></div></section></main>
 <footer><div class="wrap"><a href="https://media.prosv.ru/content/item/16555/">Учебная линия под редакцией С. А. Теляковского</a> · <a href="https://edsoo.ru/wp-content/uploads/2025/06/05_frp_matematika-5-9-klassy_baza_17062025_itog-na-sajt.pdf#page=42">Федеральная программа по математике</a><p class="muted">Оригинальные задачи. Прогресс сохраняется в этом браузере.</p></div></footer>
 <script>
@@ -50,44 +50,44 @@ function draw(){
  if(mode===3){const v=sequence(a,b,c,d);xmin=0;xmax=d+1;const min=Math.min(0,...v),max=Math.max(0,...v),pad=(max-min)*.09||1;ymin=min-pad;ymax=max+pad;}
  const xf=x=>32+416*(x-xmin)/(xmax-xmin), yf=y=>345-312*(y-ymin)/(ymax-ymin);
  const L=(x,y,x2,y2,stroke,w=1,dash='')=>'<line x1="'+xf(x)+'" y1="'+yf(y)+'" x2="'+xf(x2)+'" y2="'+yf(y2)+'" stroke="'+stroke+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
- const T=(x,y,s)=>'<text x="'+x+'" y="'+y+'" fill="#aec4e4" font-size="12" font-family="system-ui">'+s+'</text>';
- const point=(x,y,fill='#ffdb91',line='#ffdb91',r=5)=>'<circle cx="'+xf(x)+'" cy="'+yf(y)+'" r="'+r+'" fill="'+fill+'" stroke="'+line+'" stroke-width="2"/>';
- function path(f){let d='';for(let j=0;j<=240;j++){const x=xmin+(xmax-xmin)*j/240;d+=(j?'L':'M')+xf(x).toFixed(2)+' '+yf(f(x)).toFixed(2)+' '}return '<path d="'+d+'" stroke="#86edff" stroke-width="3" fill="none"/>'}
+ const T=(x,y,s)=>'<text x="'+x+'" y="'+y+'" fill="#315650" font-size="13" font-weight="680" font-family="system-ui">'+s+'</text>';
+ const point=(x,y,fill='#bc7f34',line='#bc7f34',r=5)=>'<circle cx="'+xf(x)+'" cy="'+yf(y)+'" r="'+r+'" fill="'+fill+'" stroke="'+line+'" stroke-width="2"/>';
+ function path(f){let d='';for(let j=0;j<=240;j++){const x=xmin+(xmax-xmin)*j/240;d+=(j?'L':'M')+xf(x).toFixed(2)+' '+yf(f(x)).toFixed(2)+' '}return '<path d="'+d+'" stroke="#156d73" stroke-width="3.3" stroke-linecap="round" fill="none"/>'}
  let grid='',marks='';
  const ys=mode===3?Array.from({length:6},(_,i)=>ymin+i*(ymax-ymin)/5):Array.from({length:7},(_,i)=>i*2-6);
- for(let x=Math.ceil(xmin);x<=xmax;x++){grid+=L(x,ymin,x,ymax,x===0?'#8aa5cd':'#293c5c',x===0?1.7:1);if(mode===3||x%2===0)marks+=T(xf(x)-6,367,String(x))}
- ys.forEach(y=>{grid+=L(xmin,y,xmax,y,'#293c5c');marks+=T(2,yf(y)+4,fmt(y))});
- grid+=L(xmin,0,xmax,0,'#8aa5cd',1.7);
+ for(let x=Math.ceil(xmin);x<=xmax;x++){grid+=L(x,ymin,x,ymax,x===0?'#557c77':'#bfcec4',x===0?1.7:1);if(mode===3||x%2===0)marks+=T(xf(x)-6,367,String(x))}
+ ys.forEach(y=>{grid+=L(xmin,y,xmax,y,'#bfcec4');marks+=T(2,yf(y)+4,fmt(y))});
+ grid+=L(xmin,0,xmax,0,'#557c77',1.7);
  marks+=T(452,361,mode===3?'n':'x')+T(36,24,mode===3?'aₙ':'y');
  let fig='',formula='',legend='',readout='';
  if(mode===0||mode===2){
    formula=parabola(a,b,c);const rr=roots(a,b,c);
    fig=path(x=>a*(x-b)**2+c);
-   fig+=L(b,ymin,b,ymax,'#a5accd',1,'4 5')+point(b,c);
+   fig+=L(b,ymin,b,ymax,'#7f809c',1,'4 5')+point(b,c);
    if(mode===0){
-    fig+=rr.map(x=>point(x,0,'#86edff','#0b1528')).join('');
-    legend='Голубая линия — парабола, жёлтая точка — вершина, пунктир — ось симметрии.';
+    fig+=rr.map(x=>point(x,0,'#156d73','#fffdf3')).join('');
+    legend='Бирюзовая кривая — парабола; янтарная точка — вершина; пунктир — ось симметрии.';
     readout='Вершина: ('+fmt(b)+'; '+fmt(c)+'). Нули: '+(rr.length?rr.map(fmt).join('; '):'нет')+'.';
    }else{
     const v=inequality(a,b,c,d);formula=parabola(a,b,c)+' · y '+d+' 0';
-    fig+=v.intervals.map(([l,u])=>L(Math.max(l,xmin),0,Math.min(u,xmax),0,'#a8f4c0',6)).join('')+v.r.map(x=>point(x,0,v.strict?'#0b1528':'#a8f4c0','#a8f4c0')).join('');
+    fig+=v.intervals.map(([l,u])=>L(Math.max(l,xmin),0,Math.min(u,xmax),0,'#34784d',6)).join('')+v.r.map(x=>point(x,0,v.strict?'#fffdf3':'#34784d','#34784d')).join('');
     legend='Зелёный цвет на оси x показывает решение. Пустая точка исключается, заполненная входит.';
     readout='Решение: '+v.str+'. Для иррациональных границ числа на экране округлены.';
    }
  }else if(mode===1){
    formula='x² + y² = '+fmt(a*a)+' · y = '+fmt(b)+'x'+plus(c);
-   fig='<ellipse cx="'+xf(0)+'" cy="'+yf(0)+'" rx="'+(xf(a)-xf(0))+'" ry="'+(yf(0)-yf(a))+'" fill="none" stroke="#90aaff" stroke-width="3"/>'+L(xmin,b*xmin+c,xmax,b*xmax+c,'#86edff',3);
+   fig='<ellipse cx="'+xf(0)+'" cy="'+yf(0)+'" rx="'+(xf(a)-xf(0))+'" ry="'+(yf(0)-yf(a))+'" fill="none" stroke="#7355a0" stroke-width="3"/>'+L(xmin,b*xmin+c,xmax,b*xmax+c,'#156d73',3);
    const v=intersections(a,b,c);fig+=v.map(([x,y])=>point(x,y)).join('');
-   legend='Синяя окружность и голубая прямая. Жёлтые точки — общие решения системы.';
+   legend='Фиолетовая окружность и бирюзовая прямая. Янтарные точки — общие решения системы.';
    readout='Точек пересечения: '+v.length+(v.length?' · '+v.map(([x,y])=>'('+fmt(x)+'; '+fmt(y)+')').join(' и '):'')+'.';
  }else{
    const v=sequence(a,b,c,d);
    formula=a==='AP'?'aₙ = '+fmt(b)+' + (n−1) · ('+fmt(c)+')':'aₙ = '+fmt(b)+' · ('+fmt(c)+')ⁿ⁻¹';
-   fig=v.map((y,i)=>L(i+1,0,i+1,y,'#425f85',1,'4 4')+point(i+1,y,'#86edff','#0b1528',6)).join('');
+   fig=v.map((y,i)=>L(i+1,0,i+1,y,'#859b92',1,'4 4')+point(i+1,y,'#156d73','#fffdf3',6)).join('');
    legend='Каждая точка — отдельный член. Между целыми номерами членов нет; масштаб оси y подстраивается.';
    readout='Члены: '+v.map(fmt).join('; ')+'. Сумма: '+fmt(v.reduce((sum,x)=>sum+x,0))+'.';
  }
- $('plot').innerHTML='<title id="plot-title">График: '+names[mode]+'</title><defs><clipPath id="frame"><rect x="32" y="33" width="416" height="312"/></clipPath></defs>'+grid+marks+'<g clip-path="url(#frame)">'+fig+'</g>';
+ $('plot').innerHTML='<title id="plot-title">График: '+names[mode]+'</title><defs><clipPath id="frame"><rect x="32" y="33" width="416" height="312"/></clipPath></defs>'+MathBench.base(480,380,'algebra-board')+'<rect x="32" y="33" width="416" height="312" fill="#fdfcf2" opacity=".68"/>'+grid+marks+'<g clip-path="url(#frame)">'+fig+'</g>';
  $('formula').textContent=formula;$('legend').textContent=legend;$('readout').textContent=readout;
 }
 function slider(title,k,min,max,step,to=n=>n,from=n=>n){

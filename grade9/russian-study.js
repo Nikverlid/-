@@ -93,9 +93,15 @@ window.addEventListener('DOMContentLoaded',()=>{const portal=window.SchoolPortal
 
 
 
+function editorPage(title){const p=el('div',null,'lang-paper'),k=el('span',title,'lang-tag'),r=el('p',null,'lang-copy');p.append(k,r);return {p,r};}
+function editorBrief(p,j,mode){
+ const scene=el('div',null,'lang-brief'),copy=el('div'),image=el('img');image.src='./illustrations/russian/'+String(j+1).padStart(2,'0')+'.webp';image.alt='';image.decoding='async';
+ const labels={syntax:'Синтаксический разбор',editor:'Корректорская полоса',match:'Сопоставление',order:'Работа с абзацем'};
+ copy.append(el('p','Редакция / карточка '+(j+1),'lang-tag'),el('h3',labels[mode]||'Редакторская мастерская'),el('p',p.brief));scene.append(copy,image);return scene;
+}
 function mountLab(j){
  const p=course[j];activeRu=j;const board=el('section',null,'editor-board'),bar=el('div',null,'row'), view=el('div'), meter=el('p',null,'meter');
- meter.setAttribute('role','status');board.append(el('p',p.brief,'muted'),bar,meter,view);labContent.replaceChildren(board);
+ meter.setAttribute('role','status');board.append(editorBrief(p,j,p.mode),bar,meter,view);labContent.replaceChildren(board);
  let config=p.mode==='syntax'?p.tasks.map(i=>['s',i]):p.mode==='editor'?p.reviews.map(i=>['e',i]):p.mode==='order'?[['o',0],...p.reviews.map(i=>['e',i])]:[['m',j]];
  let solved=new Set(Array.isArray(progress.labs['sub-'+j])?progress.labs['sub-'+j]:[]),current=0,tabs=[];
  function showStatus(){meter.textContent='Работа: '+solved.size+' из '+config.length+(solved.size===config.length?' ✓':'');}
@@ -105,16 +111,23 @@ function mountLab(j){
  show(0);
  function sentence(id){
   const [,title,source,desired,type,why,hint]=sentenceTasks[id], panel=el('div',null,'sentence'), typeSelect=el('select'), fb=el('p',null,'feedback'), controls=el('div',null,'row');
-  fb.setAttribute('role','status');const words=[],slots=[],marks=[];
+  fb.setAttribute('role','status');const words=[],slots=[],marks=[],tokens=[]; const preview=editorPage('Черновик · знаки и грамматическая основа');
   for(const m of source.matchAll(/\[([^\]]+)\]|\||[^\s\[\]|]+/g)){
    const raw=m[0], wanted=m[1]!=null;
    if(raw==='|'){
-    const s=el('select');s.setAttribute('aria-label','Знак на границе '+(slots.length+1));[['?','· Выбери'],['','∅ Без знака'],[',',', Запятая'],[':',': Двоеточие'],['—','— Тире'],[';','; Точка с запятой']].forEach(([v,w])=>{const o=el('option',w);o.value=v;s.append(o);});s.value='?';slots.push(s);panel.append(s);
-   }else if(/^[.,!?;:—]+$/.test(raw)){panel.append(el('span',raw));}
+    const s=el('select');s.setAttribute('aria-label','Знак на границе '+(slots.length+1));[['?','· Выбери'],['','∅ Без знака'],[',',', Запятая'],[':',': Двоеточие'],['—','— Тире'],[';','; Точка с запятой']].forEach(([v,w])=>{const o=el('option',w);o.value=v;s.append(o);});s.value='?';slots.push(s);tokens.push({s});s.onchange=drawDraft;panel.append(s);
+   }else if(/^[.,!?;:—]+$/.test(raw)){tokens.push({t:raw,punct:true});panel.append(el('span',raw));}
    else{
-    const index=words.length,z=btn(wanted?m[1]:raw,()=>{marks[index]=!marks[index];z.setAttribute('aria-pressed',String(marks[index]));},'word');z.setAttribute('aria-pressed','false');words.push(wanted);marks.push(false);panel.append(z);
+    const index=words.length,z=btn(wanted?m[1]:raw,()=>{marks[index]=!marks[index];z.setAttribute('aria-pressed',String(marks[index]));drawDraft();},'word');z.setAttribute('aria-pressed','false');words.push(wanted);marks.push(false);tokens.push({t:wanted?m[1]:raw,index});panel.append(z);
    }
   }
+  function drawDraft(){
+   preview.r.replaceChildren();let gap=false;
+   tokens.forEach(t=>{if(t.s){const v=t.s.value;if(v==='?')preview.r.append(' ',el('mark','?'));else if(v==='—')preview.r.append(' —');else if(v)preview.r.append(el('mark',v));gap=true;return;}
+    if(preview.r.childNodes.length&&!t.punct)preview.r.append(' ');
+    if(marks[t.index])preview.r.append(el('strong',t.t));else preview.r.append(document.createTextNode(t.t));gap=false;
+   });
+  }drawDraft();
   const lbl=el('label','Тип предложения ');['Выбери тип','Простое','ССП','СПП','БСП','Смешанное'].forEach((w,i)=>{const o=el('option',w);o.value=i?w:'';typeSelect.append(o);});typeSelect.value='';lbl.append(typeSelect);
   const schema=el('div',null,'schema');
   const help=btn('Подсказка',()=>{fb.className='feedback';fb.textContent=hint;});
@@ -126,12 +139,23 @@ function mountLab(j){
    record(current);fb.className='feedback good';fb.textContent='✓ '+why;schema.replaceChildren();
    const display=source.replace(/[\[\]]/g,'').split('|').map((part,i)=>part+(desired[i]??'')).join('').replace(/\s+([,;:])/g,'$1').replace(/\s+/g,' ');schema.append(el('span',display),el('span',type));
   },'primary'),help,btn('Сбросить',()=>show(current)));
-  view.append(el('h3',title),el('p','Нажми на слова основы. В раскрывающемся поле на каждой границе выбери знак или «без знака». Затем укажи тип.','muted'),panel,lbl,controls,fb,schema);
+  view.append(el('h3',title),el('p','Нажми на слова основы. В раскрывающемся поле на каждой границе выбери знак или «без знака». Затем укажи тип.','muted'),panel,preview.p,lbl,controls,fb,schema);
  }
  function edit(id){
   const [title,prompt,suggestions,correct,why]=editTasks[id], fb=el('p',null,'feedback'), options=el('div',null,'check-options');
-  fb.setAttribute('role','status');suggestions.forEach((s,i)=>{const b=btn(s,()=>{for(const z of options.children)z.setAttribute('aria-pressed',String(z===b));fb.className=i===correct?'feedback good':'feedback';fb.textContent=i===correct?'✓ '+why:'Пока не подходит. Проверь задачу и сравни варианты.';if(i===correct)record(current);},'active');b.setAttribute('aria-pressed','false');options.append(b);});
-  view.append(el('h3',title),el('p',prompt),options,fb,btn('Открыть редакторский комментарий',()=>{fb.className='feedback';fb.textContent=why;}));
+  fb.setAttribute('role','status');const draft=editorPage('Корректура · визуальное сравнение'),base=suggestions.find((_,i)=>i!==correct)||suggestions[0];draft.r.textContent='Выбери вариант: на полосе будет видно, что в тексте изменилось.';
+  function showChanges(target){
+   const left=base.split(/\s+/),right=target.split(/\s+/);let first=0,last=0;
+   while(first<Math.min(left.length,right.length)&&left[first]===right[first])first++;
+   while(last<Math.min(left.length,right.length)-first&&left[left.length-1-last]===right[right.length-1-last])last++;
+   draft.r.replaceChildren();if(first)draft.r.append(left.slice(0,first).join(' ')+' ');
+   const old=left.slice(first,left.length-last).join(' '),now=right.slice(first,right.length-last).join(' ');
+   if(old)draft.r.append(el('del',old),' ');if(now)draft.r.append(el('ins',now),' ');
+   if(last)draft.r.append(left.slice(left.length-last).join(' '));
+   if(!old&&!now)draft.r.textContent=target;
+  }
+  suggestions.forEach((s,i)=>{const b=btn(s,()=>{for(const z of options.children)z.setAttribute('aria-pressed',String(z===b));showChanges(s);fb.className=i===correct?'feedback good':'feedback';fb.textContent=i===correct?'✓ '+why:'Пока не подходит. Проверь задачу и сравни варианты.';if(i===correct)record(current);},'active');b.setAttribute('aria-pressed','false');options.append(b);});
+  view.append(el('h3',title),el('p',prompt),options,draft.p,fb,btn('Открыть редакторский комментарий',()=>{fb.className='feedback';fb.textContent=why;}));
  }
  function match(){
   const examples=j===1?[
@@ -143,23 +167,23 @@ function mountLab(j){
    ['«Вы готовы?» — спросила Мира у ребят.','Мира спросила у ребят, готовы ли они.'],
    ['«Где библиотека?» — спросила Лена.','Лена спросила, где находится библиотека.']
   ];
-  let picked=null,matched=new Set();const grid=el('div',null,'compare-grid'), left=el('div'),right=el('div'),fb=el('p',null,'feedback');
-  fb.setAttribute('role','status');grid.append(left,right);view.append(el('h3',p.lab),el('p','Сначала выбери левую карточку, затем подходящую правую. Верные пары закрепляются.','muted'),grid,fb);
+  let picked=null,matched=new Set();const grid=el('div',null,'compare-grid'), left=el('div'),right=el('div'),fb=el('p',null,'feedback'),proof=editorPage('Закреплённые пары');proof.r.textContent='Здесь появятся готовые пары.';
+  fb.setAttribute('role','status');grid.append(left,right);view.append(el('h3',p.lab),el('p','Сначала выбери левую карточку, затем подходящую правую. Верные пары закрепляются.','muted'),grid,proof.p,fb);
   function draw(){left.replaceChildren();right.replaceChildren();examples.forEach(([s],i)=>{const b=btn(s,()=>{picked=i;draw();right.querySelector('button:not(:disabled)')?.focus();},'active');b.disabled=matched.has(i);b.setAttribute('aria-pressed',String(picked===i));left.append(b)});
    [2,0,1].forEach(i=>{const b=btn(examples[i][1],()=>{
     if(picked!==i){fb.className='feedback';fb.textContent=picked===null?'Сначала выбери левую карточку.':'Пока не та пара. Сравни форму связи или смысл реплики.';return;}
-    matched.add(i);picked=null;draw();left.querySelector('button:not(:disabled)')?.focus();fb.className='feedback good';fb.textContent='Готово пар: '+matched.size+' из 3.';if(matched.size===3)record(current);
+    matched.add(i);proof.r.replaceChildren(...[...matched].map(n=>el('span',examples[n][0]+' → '+examples[n][1]+' ')));picked=null;draw();left.querySelector('button:not(:disabled)')?.focus();fb.className='feedback good';fb.textContent='Готово пар: '+matched.size+' из 3.';if(matched.size===3)record(current);
    });b.disabled=matched.has(i);right.append(b);});
   }draw();
  }
  function order(){
   const parts=['На школьном дворе установили кормушку.','Через неделю её дно оставалось почти пустым.','Ребята заметили, что зерно выдувает ветер.','Поэтому они закрепили над кормушкой боковой экран.'];
-  let arr=[2,0,3,1];const list=el('ol',null,'ordered'),fb=el('p',null,'feedback');fb.setAttribute('role','status');
-  view.append(el('h3','Восстанови связный абзац'),el('p','Начни с первого упоминания предмета; продолжи наблюдением, объяснением и решением.','muted'),list,btn('Проверить абзац',()=>{
+  let arr=[2,0,3,1];const list=el('ol',null,'ordered'),fb=el('p',null,'feedback'),proof=editorPage('Предпросмотр абзаца');fb.setAttribute('role','status');
+  view.append(el('h3','Восстанови связный абзац'),el('p','Начни с первого упоминания предмета; продолжи наблюдением, объяснением и решением.','muted'),list,proof.p,btn('Проверить абзац',()=>{
    const bad=arr.findIndex((v,i)=>v!==i);if(bad>=0){fb.className='feedback';fb.textContent='Проверь позицию '+(bad+1)+': понятно ли, о чём говорит следующее предложение?';return;}
    record(current);fb.className='feedback good';fb.textContent='✓ Слово «её» указывает на уже названную кормушку, а «поэтому» вводит решение вслед за причиной.';
   },'primary'),fb);
-  function draw(focusIndex,dir){list.replaceChildren();arr.forEach((v,i)=>{const row=el('li'), controls=el('div',null,'row');
+  function draw(focusIndex,dir){proof.r.textContent=arr.map(i=>parts[i]).join(' ');list.replaceChildren();arr.forEach((v,i)=>{const row=el('li'), controls=el('div',null,'row');
    for(const d of [-1,1]){const b=btn(d<0?'↑':'↓',()=>{[arr[i],arr[i+d]]=[arr[i+d],arr[i]];draw(i+d,d);});b.disabled=i+d<0||i+d>=arr.length;b.setAttribute('aria-label',(d<0?'Поднять: ':'Опустить: ')+parts[v]);controls.append(b);}row.append(el('span',parts[v]),controls);list.append(row);});
    if(Number.isInteger(focusIndex)){const bs=list.children[focusIndex].lastChild.children,b=bs[dir<0?0:1];(b.disabled?bs[dir<0?1:0]:b).focus();}
   }draw();

@@ -1,0 +1,23 @@
+.hm-figure{margin:.65rem 0 1rem;border:1px solid #b2cdbd;border-radius:16px;overflow:hidden;background:#f7fbef;box-shadow:0 10px 24px #385d4912}
+.hm-figure svg,.geo-lab .hm-figure svg,.mapboard .hm-figure svg{width:100%;height:auto;display:block;max-height:300px;border-radius:0}
+.hm-figure figcaption{padding:.52rem .76rem;color:#355b4c;font-size:.84rem;line-height:1.35;background:#f7fbef;border-top:1px solid #ceded0}
+.hm-track{display:flex;gap:.45rem;align-items:center;margin:.3rem 0 .65rem}
+.hm-track span{display:inline-grid;place-items:center;min-width:32px;min-height:32px;border-radius:50%;border:1px solid #a7c7b1;background:#edf5e6;color:#315b43;font-weight:750}
+.hm-track .is-done{background:#356e51;color:white;border-color:#356e51}
+.hm-title{color:#335744;letter-spacing:.065em;font-weight:770;font-size:.77rem;text-transform:uppercase;margin:.1rem 0 .4rem}
+.hm-brief{max-width:70ch;border-left:3px solid #91b196;padding:.25rem .7rem;margin:.5rem 0 1rem}
+.hm-workstate,.hm-site-facts{background:#f2f7ec;border:1px solid #bbd0bd;border-radius:12px;padding:.65rem .82rem;margin:.7rem 0;color:#31533e}
+.hm-workstate b{display:block;color:#264e3e}
+.hm-table-wrap{overflow:auto;overscroll-behavior-x:contain;border:1px solid #c1d5c4;border-radius:12px;background:#fffef8}
+.hm-table-wrap table{min-width:370px}
+.hm-table-wrap th{vertical-align:top}
+.hm-pair-card{border:1px solid #bbd0bd;background:#f7faec;border-radius:12px;padding:.65rem;min-width:0}
+.hm-pair-card>.hm-title{margin-bottom:.55rem}
+.hm-choice-progress{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}
+.hm-choice-progress span{padding:.18rem .54rem;border-radius:12px;border:1px solid #b2ccb8;background:#f5f9ec;color:#345845;font-weight:640;font-size:.83rem}
+.hm-choice-progress span[data-complete=true]{background:#cfebd2;border-color:#8bb393}
+.hm-source-frame{border-color:#bdd1c1}
+@media(max-width:600px){.hm-figure{border-radius:11px}.hm-figure svg,.geo-lab .hm-figure svg,.mapboard .hm-figure svg{max-height:200px}.hm-pair-card{padding:.48rem}.hm-workstate,.hm-site-facts{padding:.55rem .65rem}}
+.order-board .order-tile{min-height:60px;border-left:3px solid #91b197}
+.order-board .order-tile:focus-within{border-left-color:#ac753e;background:#fff9e9}
+.hm-figure svg text{user-select:none}

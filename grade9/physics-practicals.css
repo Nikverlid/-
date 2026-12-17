@@ -1,0 +1,11 @@
+/* Local to the physics practice screens. Computational models remain in their lesson scripts. */
+.workbench,.scene #draw.physics-light-draw,.scene .apparatus{background:#e8f1e8;border:1px solid #aac3b6;border-radius:12px;overflow:hidden}
+.workbench{padding:0!important;line-height:0}
+.workbench svg{max-height:unset!important;display:block;width:100%;height:auto}
+.scene #draw.physics-light-draw,.scene .apparatus{max-height:none;display:block;margin:10px auto;width:100%;height:auto}
+#lab-dialog .lab-controls label{background:#f4f8ef;border:1px solid #b9d1c1;border-radius:10px;padding:.52rem .7rem;min-width:0}
+#lab-dialog .lab-controls input[type="range"]{min-height:32px;accent-color:#286b52;width:100%}
+#lab-dialog .meter{background:#e6f0e5;border-radius:8px;padding:.55rem .7rem;color:#214c3b}
+#lab-dialog iframe{background:#fcfdf8}
+.embedded .scene .apparatus,.embedded .scene #draw.physics-light-draw{margin:5px auto 9px}
+@media (max-width:480px){.embedded .box.scene{padding:8px}.embedded #lead{margin:.35rem 0}.embedded .scene h3{margin:.2rem 0}.workbench{margin-inline:0}}

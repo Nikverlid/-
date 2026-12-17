@@ -1,0 +1,27 @@
+/* Shared ergonomics for paragraph practicals; subject visuals live in their own files. */
+#lab-dialog{width:min(980px,calc(100% - 24px));max-height:calc(100dvh - 26px);border:1px solid #a9beb1;background:#f8faf2;scrollbar-color:#97b1a3 #edf3e8}
+#lab-dialog .dialog-head{background:#e5efdf;padding:14px clamp(14px,3vw,26px);align-items:center;gap:12px}
+#lab-dialog .dialog-head h2{text-wrap:balance;line-height:1.13}
+#lab-dialog .dialog-head button{min-width:44px;min-height:44px;flex-shrink:0;white-space:nowrap;align-self:start}
+#lab-dialog .dialog-inner{min-width:0}
+#lab-dialog :where(.mission,.briefing){border-radius:16px;padding:clamp(14px,3vw,24px);background:#fffdf5;border:1px solid #c2d4c7}
+#lab-dialog :where(.mission,.briefing) h3{margin:0 0 .45rem}
+#lab-dialog :where(input[type=range],select){max-width:100%;min-height:44px}
+#lab-dialog input[type=range]{accent-color:#28785c}
+#lab-dialog :where(.lab-controls,.lab-view,.workbench,.soc-frame,.lab-frame){min-width:0}
+#lab-dialog :where(.lab-view,.workbench) table{font-variant-numeric:tabular-nums}
+#lab-dialog :is(.lab-frame,.soc-frame){display:block;border-radius:12px}
+#lab-dialog a:focus-visible,#lab-dialog button:focus-visible,#lab-dialog input:focus-visible,#lab-dialog select:focus-visible{outline:3px solid #b17436;outline-offset:3px}
+@media(max-width:540px){
+ #lab-dialog{width:calc(100% - 12px);max-height:calc(100dvh - 12px);border-radius:14px}
+ #lab-dialog .dialog-head{padding:10px 12px}
+ #lab-dialog .dialog-head .tag{margin:0 0 3px}
+ #lab-dialog .dialog-inner{padding:10px}
+ #lab-dialog .dialog-inner>p:first-child a.btn{min-height:44px}
+}
+#lab-dialog .practice-dialog-actions{display:flex;align-items:flex-start;gap:6px;flex-shrink:0}
+#lab-dialog .practice-fit{font-size:1.26rem;padding:0}
+#lab-dialog.practice-expanded{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+#lab-dialog.practice-expanded .dialog-inner{width:min(1200px,100%);max-width:none}
+#lab-dialog.practice-expanded :is(.lab-frame,.soc-frame){height:calc(100dvh - 170px);min-height:320px}
+@media(max-width:540px){#lab-dialog .practice-dialog-actions{gap:4px}#lab-dialog .dialog-head button{font-size:.87rem;padding-inline:.46rem}#lab-dialog .practice-fit{font-size:1.16rem}}

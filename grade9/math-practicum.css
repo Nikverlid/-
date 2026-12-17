@@ -1,0 +1,35 @@
+/* Practice screens: illuminated drafting surface with clearly marked tools. */
+.math-specimen{--work-ink:#193f39;--work-muted:#41615b;margin:0 0 1rem;color:var(--work-ink)}
+.math-specimen .lab-instructions{border:1px solid #c5d9c9;border-left:4px solid #3e816b;padding:.75rem .85rem;margin:0 0 .85rem;border-radius:4px 13px 13px 4px;background:linear-gradient(112deg,#eef5e9,#fbfcf4)}
+.lab-instructions .muted{margin:.22rem 0 0;color:var(--work-muted)}
+.lab-instructions b{font-size:.77rem;letter-spacing:.11em;text-transform:uppercase}
+.math-specimen .math-controls label,.math-specimen .lab-controls label{background:#fffdf6;border:1px solid #c7d9ca;border-radius:12px;padding:.7rem;overflow-wrap:anywhere;min-width:0}
+.math-specimen input[type=range]{accent-color:#286a58;width:100%;min-height:40px;margin:0}
+.math-specimen select{min-height:44px}
+.math-specimen .math-drawing svg,.math-specimen .lab-view svg{background:#edf5ee;border:1px solid #bbd2c8;border-radius:12px;max-height:430px;box-shadow:0 6px 16px #2c53421c}
+.math-specimen .math-log{list-style-type:decimal-leading-zero;padding-left:2.4em;background:#faf5e7;border-radius:10px}
+.math-specimen .math-log:empty{display:none}
+.math-specimen .math-log li{padding:.35rem .2rem;border-bottom:1px solid #e6d9bb}
+.math-specimen .math-choices button{min-height:48px}
+.math-specimen .work-readout{font-weight:720;border-radius:10px;background:#e7f2eb;padding:.6rem .8rem;border:1px solid #bdd5c8;color:#255046;margin:.55rem 0}
+.math-specimen .wardrobe,.math-specimen .dice-cell{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;justify-items:center;gap:2px;min-height:49px;align-self:stretch}
+.math-specimen .wardrobe span,.math-specimen .dice-cell span{grid-column:span 2;font-size:.73rem}
+.math-specimen .lab-view .wardrobe svg,.math-specimen .lab-view .dice-cell svg{width:24px;min-width:0;height:24px;border:0;box-shadow:none;background:none;display:block}
+.math-specimen .lab-view .dice-cell.primary span{color:white}
+.math-specimen .math-figure{display:block;width:100%;height:auto;margin:0}
+.math-specimen button:focus-visible,.math-specimen input:focus-visible,.math-specimen select:focus-visible{outline:2px solid #8e632c;outline-offset:3px}
+#lab .graphbox{background:#fffdf4;border-color:#bacdc2}
+#lab .plot{background:#edf3ed;border:1px solid #b2c8c0}
+#lab .readout{color:#254d43;background:#e1eee4;border:1px solid #bfd4c8;padding:.5rem .7rem;border-radius:.65rem}
+@media(max-width:500px){
+ .math-specimen .math-controls label,.math-specimen .lab-controls label{flex:1 1 43%;padding:.55rem;font-size:.87rem}
+ .math-specimen .lab-view .wardrobe svg,.math-specimen .lab-view .dice-cell svg{width:17px;height:17px}
+ .math-specimen .lab-view .wardrobe span,.math-specimen .lab-view .dice-cell span{font-size:.64rem}
+ .math-specimen .lab-instructions{padding:.55rem .65rem}
+}
+.math-specimen .observation-book{margin-top:1rem;border:1px solid #d6c6a9;background:#fffcf0;border-radius:12px;padding:.65rem .8rem}
+.math-specimen .observation-book summary{cursor:pointer;font-weight:740;color:#335346}
+.math-specimen .observation-book button{margin-top:.4rem}
+.math-specimen .rail{display:flex;gap:4px;padding:.55rem;border-radius:12px;background:repeating-linear-gradient(90deg,#dce8df,#dce8df 10px,#e6efe7 12px,#e6efe7 22px);border:1px solid #bad0c4}
+.math-specimen .queue-position{display:grid;place-content:center;text-align:center;min-width:0;flex:1;background:#edf5eb;border:1px solid #b2c7ba;border-radius:8px;font-size:.73rem;color:#467369}
+.math-specimen .queue-position b{font-size:1.35rem;color:#245245}

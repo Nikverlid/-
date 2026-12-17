@@ -22,7 +22,10 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
     '<path class="specimen-legs" d="M85 54L68 38L42 34M83 58L60 43L30 48M84 62L56 61L27 76M85 67L62 78L48 94M105 54L122 38L148 34M107 58L130 43L160 48M106 62L134 61L163 76M105 67L128 78L142 94"/><ellipse cx="95" cy="71" rx="15" ry="22"/><ellipse cx="95" cy="47" rx="12" ry="10"/>',
     '<path class="specimen-legs" d="M65 55L47 63L47 78M68 57L57 70L66 82M73 53L63 47L51 48M84 57L84 77L105 81M101 59L124 32L150 78M104 61L135 41L153 72"/><path d="M55 48Q79 32 118 46Q146 54 149 65Q125 72 92 64Q66 65 55 56Z"/><circle cx="54" cy="50" r="11"/><path class="specimen-legs" d="M47 45L33 33L17 32M49 42L38 27L24 25"/>'
   ];
-  const specimen = i => `<div class="field-specimen"><svg viewBox="0 0 190 112" aria-hidden="true">${forms[i]}</svg></div>`;
+  const specimen = i => `<div class="field-specimen field-specimen-rich"><svg viewBox="0 0 190 112" aria-hidden="true">
+    <defs><radialGradient id="specimen-fade"><stop stop-color="#f8f6df"/><stop offset="1" stop-color="#dbe8cd"/></radialGradient><linearGradient id="specimen-body"><stop stop-color="#83ab82"/><stop offset=".6" stop-color="#456952"/><stop offset="1" stop-color="#27463e"/></linearGradient><linearGradient id="specimen-wing" x2="0" y2="1"><stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset="1" stop-color="#a1c9b0" stop-opacity=".54"/></linearGradient></defs>
+    <rect width="190" height="112" fill="url(#specimen-fade)"/><rect x="4" y="5" width="182" height="101" rx="8" fill="none" stroke="#79987e" stroke-dasharray="2 2" stroke-opacity=".56"/>
+    ${forms[i]}${i===0?'<path class="specimen-detail" d="M92 52 35 20m56 33L44 24m50 32 49-33m-43 30 55-32M88 55 38 53m56 3 48-5M60 34l-12-5m59 15 34-7M93 70h4m-4 5h4m-4 5h4m-4 5h4m-4 5h4"/>':i===1?'<path class="specimen-detail" d="M95 54v31m0-14-6-4m6 11 8-8m-8 9-6-6m25-21 7-5m-51 1 5 5"/><circle cx="92" cy="40" r="1.5" fill="#ecf1c4"/><circle cx="98" cy="40" r="1.5" fill="#ecf1c4"/>':'<path class="specimen-detail" d="M60 48q28-10 73 9m-45-7 32 10m-47-10 18 9m24-4 12 9m-66-9 10 5"/><circle cx="52" cy="48" r="3" fill="#243f36" stroke="#b3c18d"/>'}${[14,21,28,35,42].map(x=>`<path d="M${x} 94v5" stroke="#59765f" stroke-width=".8"/>`).join('')}<path d="M14 99h28" stroke="#59765f" stroke-width=".8"/></svg></div>`;
   const litter = ['Целый опавший лист','Фрагменты и жилки','Мелкие остатки в подстилке'];
   const scan = ['Бактериальная клетка','Вирусная частица'];
   const climatePlots = [
@@ -70,6 +73,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
   const mapCells = (names, mask, action = 'mark') => `<div class="field-map">${names.map((name, i) =>
     button(action, name, {value:i, pressed:Boolean(mask & (1<<i))})).join('')}</div>`;
 
+  const drawn = window.BiologyFieldAtlas;
   return {
     11: {
       title:'Сутки зелёного листа', theme:'Фотосинтез и дыхание',
@@ -79,7 +83,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       view(s) {
         const night=s.hour===3;
         return {scene:bench('Лист в камере наблюдения',
-          `<div class="field-leaf-cycle ${night?'is-night':''}" data-light="${s.hour}">${plant(.84)}<div class="field-gas ${night?'is-night':''}"><span>CO₂ ${night?'↑':'↓'}</span><span>O₂ ${night?'↓':'↑'}</span></div></div>`
+          drawn.light(s.hour) + '<p class="field-atlas-caption">Стрелки показывают суммарный газообмен в условной модели.</p>' 
           + metrics(['Свет',['Слабый','Яркий','Слабеет','Темно'][s.hour]],['Фотосинтез',night?'Остановился':s.hour===1?'Активный':'Слабый'],['Дыхание','Идёт'])
           + tags(s.seen&1?'Полдень записан':'Полдень —',s.seen&2?'Ночь записана':'Ночь —')),
           controls: s.seen===3 ? question('Что происходит с дыханием ночью?', ['Продолжается','Останавливается вместе с фотосинтезом','Начинается впервые'])
@@ -128,7 +132,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({week:0, layer:0, found:0}),
       view(s) {
         const notes=['На поверхности лежат опавшие листья.','В подстилке мокрица измельчает лист.','В более глубоком влажном слое видны нити грибницы.'];
-        return {scene:bench('Разрез лесной подстилки',`<div class="field-litter" data-week="${s.week}"><i></i><i></i><i></i><span>${litter[s.week]}</span></div>`
+        return {scene:bench('Разрез лесной подстилки',drawn.litter(s.week,s.layer) + `<p class="field-atlas-caption">${litter[s.week]} · пунктир выделяет выбранный слой.</p>`
           + metrics(['Слой',['Поверхность','Подстилка','Влажный слой'][s.layer]],['Время',['Сразу после листопада','Через несколько недель','Позже'][s.week]],['Наблюдение',s.layer===s.week?notes[s.week]:'На этом слое следов пока не видно'])
           + tags(`Записей: ${[1,2,4].filter(i=>s.found&i).length} из 3`)),
           controls:s.found===7?question('Что показал разрез?', ['Лист просто исчез','Все остатки превратились в животных','Растения оставляют опад, а животные и грибы участвуют в его переработке'])
@@ -151,7 +155,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({sample:0, zoom:0, found:0}),
       view(s) {
         const details=s.sample?['Белковая оболочка','Генетический материал']:['Цитоплазма','Клеточная мембрана','Генетический материал'];
-        return {scene:bench('Сравнительный экран',`<div class="field-micro"><div class="field-particle particle-${s.sample}" style="--micro-zoom:${s.zoom?1.26:1}"><i></i><i></i></div></div>`
+        return {scene:bench('Сравнительный экран',drawn.compareForm(s.sample,s.zoom)
           + metrics(['Образец',scan[s.sample]],['Относительный размер в примере',s.sample?'Меньше клетки':'Больше вирусной частицы'])
           + (s.zoom?tags(...details):'') + tags(`Образцы рассмотрены: ${Boolean(s.found&1)+Boolean(s.found&2)} из 2`)),
           controls:s.found===3?question('Какое различие видно по строению?', ['Обе модели показывают клетки','Клеточное строение есть у бактерии','Клеточное строение есть только у вируса'])
@@ -176,7 +180,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
         const [name,light,temp,humidity]=climatePlots[s.plot];
         const wet=Math.min(100,humidity+s.water*14);
         return {scene:bench('Карта участков',
-          plate(name,`field-habitat field-habitat-${s.plot}`)+metrics(['Свет',light+'%'],['Температура',degrees(Math.round(12+temp*.2))],['Влажность',wet+'%'])),
+          drawn.terrain(s.plot,0,s.water)+`<p class="field-atlas-caption">${name} · ${s.water?'измерения после дождя':'измерения без дождя'}.</p>`+metrics(['Свет',light+'%'],['Температура',degrees(Math.round(12+temp*.2))],['Влажность',wet+'%'])),
           controls:s.found?question('Почему подошёл участок?', ['Достаточно одной высокой влажности','Мху важна только температура','Влажность и освещённость одновременно вошли в подходящие пределы'])
           : setting('plot','Участок',climatePlots.map(p=>p[0]),s.plot)+setting('water','Условия',['Без дождя','После дождя'],s.water)+next('check','Проверить участок: свет до 50%')};
       },
@@ -197,7 +201,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({depth:2, samples:0, ready:false}),
       view(s) {
         const [temp,oxygen,light]=waterData[s.depth];
-        return {scene:bench('Разрез зимнего пруда',`<div class="field-pond"><div class="field-ice"></div><i style="--depth:${2-s.depth}"></i><span>${site[s.depth]}</span></div>`
+        return {scene:bench('Разрез зимнего пруда',drawn.pond(s.depth) + '<p class="field-atlas-caption">Подсветка и зонд показывают, на какой глубине сняты показания.</p>' 
           + metrics(['Температура',degrees(temp)],['Кислород',oxygen+' мг/л'],['Освещение',light]) + list(site.flatMap((name,i)=>s.samples&(1<<i)?[`${name} · ${degrees(waterData[i][0])} · ${waterData[i][1]} мг/л`]:[]))),
           controls:s.ready?question('Какой слой соответствует обоим условиям?',site)
           : scale('depth',0,2,s.depth,'Положение зонда · от дна ко льду')+next('record','Записать показание слоя')};
@@ -219,7 +223,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({spot:0, samples:0, placed:false}),
       view(s) {
         const [name,light,temp,humidity]=transects[s.spot];
-        return {scene:bench('Маршрут в полдень',plate(name,`field-habitat field-habitat-${s.spot}`)
+        return {scene:bench('Маршрут в полдень',drawn.terrain(s.spot,1,false)+`<p class="field-atlas-caption">Точка замера · ${name}.</p>`
           + metrics(['Освещённость',light+'%'],['Температура',degrees(temp)],['Влажность воздуха',humidity+'%'])
           + list(transects.flatMap(([label,l,t,h],i)=>s.samples&(1<<i)?[`${label} · ${l}% света · ${degrees(t)} · ${h}% влажности`]:[]))),
           controls:s.placed?question('Зачем растению на сухом солнечном месте плотные покровы?', ['Чтобы уменьшить потерю воды','Чтобы быстрее терять воду','Чтобы остановить дыхание'])
@@ -246,7 +250,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({left:0,right:0,tick:0}),
       view(s) {
         const samples=[['Рыхлая',s.left,s.tick?Math.round(s.left*[0,.4,.7][s.tick]):0],['Уплотнённая',s.right,s.tick?Math.round(s.right*[0,.1,.3][s.tick]):0]];
-        return {scene:bench('Две почвенные колонки',`<div class="field-soils">${samples.map(([name,water,out],i)=>panel(name,`<div class="field-soil soil-${i}" style="--wet:${out}%"><i></i></div>`+metrics(['Налито',water+' мл'],['Собралось снизу',out+' мл']))).join('')}</div>`+tags(`Время: ${s.tick*2} мин`)),
+        return {scene:bench('Две почвенные колонки',drawn.columns(samples)+`<div class="field-atlas-cards">${samples.map(([name,water,out])=>panel(name,metrics(['Налито',water+' мл'],['Собралось снизу',out+' мл']))).join('')}</div>`+tags(`Время: ${s.tick*2} мин`)),
           controls:s.tick===2?question('Через какую почву за это время прошло больше воды?', ['Через уплотнённую','Через рыхлую','Результат одинаковый'])
           : (s.tick===0?group('Добавляй порциями по 20 мл',button('left','Налить в рыхлую',{disabled:s.left===60})+button('right','Налить в уплотнённую',{disabled:s.right===60})):'')
             +next('wait','Подождать 2 минуты')};
@@ -267,7 +271,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({case:0,mapped:0}),
       view(s) {
         const cases=['Клещ на коже оленя','Микроорганизмы в пищеварительной системе коровы'];
-        return {scene:bench('Два места обитания',plate(cases[s.case],`field-host field-host-${s.case}`)
+        return {scene:bench('Два места обитания',drawn.relationship(s.case)+`<p class="field-atlas-caption">${cases[s.case]} · учебная иллюстрация ситуации.</p>`
           + metrics(['Обитатель',s.case?'Получает пищу и подходящую среду':'Получает питание'],['Хозяин',s.case?'Лучше использует пищу благодаря работе микроорганизмов':'Теряет кровь и испытывает раздражение'])
           + list(cases.flatMap((name,i)=>s.mapped&(1<<i)?[name+' · связь определена']:[]))),
           controls:s.mapped===3?question('О чём следует спросить при анализе связи?', ['Похожи ли организмы внешне','Кто получает пользу и кто испытывает вред','Как назвать более крупный организм'])
@@ -291,7 +295,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       view(s) {
         const year=['Обычная весна','Холодная весна'][s.year];
         const event=s.records[s.year].length;
-        return {scene:bench('Календарь наблюдений',`<div class="field-seasons">${seasonDates.map((dates,i)=>panel(i?'Холодная весна':'Обычная весна',
+        return {scene:bench('Календарь наблюдений',drawn.phenology(s.records)+`<div class="field-seasons">${seasonDates.map((dates,i)=>panel(i?'Холодная весна':'Обычная весна',
           list(dates.map((date,j)=>`${seasonSamples[j]}<small>${s.records[i][j]??'Дата ещё не внесена'}</small>`)))).join('')}</div>`),
           controls:s.mask===3?question('Какое событие сдвинулось на большее число дней?', ['Распустились почки','Сильнее всего сдвинулось появление стрижей','Все три события сдвинулись одинаково'])
           : setting('year','Лист календаря',['Обычная','Холодная'],s.year)
@@ -319,7 +323,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       steps:['Ярусы','Изменение сцены','Вывод'],
       initial:()=>({card:0, fitted:0, tree:true, tested:false}),
       view(s) {
-        return {scene:bench('Ярусы леса',`<div class="field-strata">${strata.map((name,i)=>`<div><strong>${name}</strong><span>${s.fitted&(1<<i)?(i===0&&!s.tree?'Дупло исчезло':neighbors[i]):'Связь ещё не добавлена'}</span></div>`).join('')}</div>`),
+        return {scene:bench('Ярусы леса',drawn.strata(s.fitted,s.tree)+`<div class="field-strata">${strata.map((name,i)=>`<div><strong>${name}</strong><span>${s.fitted&(1<<i)?(i===0&&!s.tree?'Дупло исчезло':neighbors[i]):'Связь ещё не добавлена'}</span></div>`).join('')}</div>`),
           controls:s.tested?question('Какая связь изменилась сразу после удаления дерева?', ['Малина перестала цвести','Синица потеряла дупло','Шмели исчезли из всего леса'])
           : s.fitted===7?next('tree','Убрать старое дерево в модели')
           : setting('card','Карточка связи',neighbors,s.card)+setting('stratum','В какой ярус поместить карточку?',strata)};
@@ -342,7 +346,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({from:0, edges:[], mode:0, seen:0}),
       view(s) {
         const names=['Трава','Кузнечик','Лягушка','Грибы','Остатки листьев'];
-        return {scene:bench('Пищевая сеть луга',`<div class="field-network">${names.map((name,i)=>button('node',name,{value:i,pressed:i===s.from,disabled:s.edges.length===3})).join('')}</div>`
+        return {scene:bench('Пищевая сеть луга',drawn.network(s.from,s.edges,s.mode)+`<div class="field-network">${names.map((name,i)=>button('node',name,{value:i,pressed:i===s.from,disabled:s.edges.length===3})).join('')}</div>`
           + list(s.edges.map(edge=>`${names[Math.floor(edge/5)]} → ${names[edge%5]}`))
           + (s.edges.length===3?metrics(['Что движется',s.mode?'Вещества':'Энергия'],['Маршрут',s.mode?'Остатки → разлагатели → вещества в среде → растения':'Свет → трава → кузнечик → лягушка. Часть энергии рассеивается.']):tags('Звеньев в сети: '+s.edges.length+' из 3'))),
           controls:s.seen===3?question('В чём различие двух маршрутов?', ['Энергия проходит потоком, вещества возвращаются в круговорот','И вещества, и энергия возвращаются к Солнцу','Вещества исчезают на первом звене'])
@@ -374,7 +378,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({visit:0, seen:0, found:0}),
       view(s) {
         const current=samples[s.found];
-        return {scene:bench('Карта и полевые записи',mapCells(communities.map(row=>row[0]),1<<s.visit,'visit')
+        return {scene:bench('Карта и полевые записи',drawn.terrain(s.visit,2,false)+mapCells(communities.map(row=>row[0]),1<<s.visit,'visit')
           + metrics(['Карточка участка',communities[s.visit].join(' · ')])
           + (current&&s.seen===15?metrics([`Неизвестный участок ${s.found+1}`,current[0]],['Условия',current[1]]):tags('Осмотрено: '+[1,2,4,8].filter(i=>s.seen&i).length+' из 4'))),
           controls:s.found===2?question('По чему можно надёжнее различить сообщества?', ['По одному цвету на фотографии','По совместному набору условий и обитателей','По номеру площадки'])
@@ -401,7 +405,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({crop:0, flowers:false, soil:65, history:[]}),
       view(s) {
         const total=s.history.reduce((sum,row)=>sum+row.yield,0);
-        return {scene:bench('Грядка и журнал урожая',`<div class="field-garden">${crops.map((name,i)=>`<div class="${s.crop===i?'is-selected':''}">${plant(.6+i*.09)}<span>${name}</span></div>`).join('')}</div>`
+        return {scene:bench('Грядка и журнал урожая',`<div class="field-garden">${crops.map((name,i)=>`<div class="${s.crop===i?'is-selected':''}">${drawn.crop(i,s.crop===i,s.flowers&&s.crop===i)}<span>${name}</span></div>`).join('')}</div>`
           + metrics(['Состояние почвы в модели',s.soil+' из 100'],['Урожай',total+' корзин'],['Цветочная полоса',s.flowers?'Есть':'Нет'])
           + list(s.history.map((row,i)=>`Сезон ${i+1} · ${crops[row.crop]} · ${row.yield} корзин · ${row.flowers?'Есть место для опылителей':'Без цветочной полосы'}`))),
           controls:s.history.length===3 ? (total>=20&&s.soil>=52&&s.history.some(row=>row.flowers)
@@ -431,7 +435,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       initial:()=>({target:0, layer:0, opened:0}),
       view(s) {
         const r=world[s.target] || world[2];
-        return {scene:bench('Условная карта климатического маршрута',`<div class="field-globe globe-${s.layer}">${earth}<i style="--target:${Math.min(2,s.target)}"></i></div>`
+        return {scene:bench('Условная карта климатического маршрута',`<div class="field-climate-device"><div class="field-globe globe-${s.layer}">${earth}<i style="--target:${Math.min(2,s.target)}"></i></div><div class="field-instrument"><b>${s.layer?'Годовые осадки':'Средняя температура'}</b><strong>${s.layer?r[2]+' мм':degrees(r[1])}</strong><meter aria-label="${s.layer?'Годовые осадки':'Средняя годовая температура'}" min="${s.layer?0:-20}" max="${s.layer?2500:35}" value="${s.layer?r[2]:r[1]}"></meter><small>${s.layer?'0–2500 мм':'–20…+35 °C'}</small></div></div>`
           + metrics(['Точка',Math.min(3,s.target+1)+' из 3'],['Слой',s.layer?'Годовые осадки':'Средняя годовая температура'],['Показание',s.layer?r[2]+' мм':degrees(r[1])],['Полевое описание',r[3]])
           + list(world.slice(0,s.target).map(zone=>zone[0]))),
           controls:s.target===3?question('На чём основано сравнение природных зон?', ['Только на температуре в момент визита','Только на размере растений','На многолетних условиях климата и характерных сообществах'])
@@ -459,13 +463,10 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       steps:['Маршрут','Ливень','Решение'],
       initial:()=>({route:0, tests:0, saved:false}),
       view(s) {
-        const paths=['M3 32 Q45 47 95 39','M3 65 Q45 88 95 74','M3 48 Q45 12 95 61'];
         const [name,water,habitat]=plans[s.route];
-        const runoff=['M24 39L31 36M77 42L67 29','M25 67L25 56M80 76L79 59','M28 34L38 53M82 42L62 56'];
         const tested=Boolean(s.tests&(1<<s.route));
-        return {scene:bench('Карта ручья и трёх дорожных трасс',`<div class="field-road"><svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true">
-            <path class="field-stream" d="M0 23 Q23 58 48 32 T100 28"/><path class="field-road-line" d="${paths[s.route]}"/>
-            ${tested?`<path class="field-runoff" d="${runoff[s.route]}"/>`:''}</svg><span>${name}</span></div>`
+        return {scene:bench('Карта ручья и трёх дорожных трасс',drawn.landscape('road',s.route,tested)
+          + `<p class="field-atlas-caption">${name} · ${tested?'синие стрелки показывают сток после ливня':'пунктир отмечает выбранную трассу'}.</p>`
           + (tested?metrics(['После ливня',water],['Места обитания',habitat]):tags('Ливень ещё не запущен для этого маршрута'))
           + list(plans.flatMap((row,i)=>s.tests&(1<<i)?[`${row[0]} · ${row[1]} · ${row[2]}`]:[]))),
           controls:s.saved?question('Почему этот путь дал меньший эффект?', ['Дождь перестал идти','Трава задерживает часть стока, и дорога не разрезает путь между лесом и прудом','Дорога уничтожает русло'])
@@ -489,7 +490,7 @@ window.BiologyPractice.register(({button, group, options, question, next, readou
       steps:['Следы и записи','Граница охраны','Проверка'],
       initial:()=>({season:0, seen:0, mask:0, confirmed:false}),
       view(s) {
-        return {scene:bench('План охраняемой территории',mapCells(reserve,s.mask)
+        return {scene:bench('План охраняемой территории',drawn.landscape('reserve',s.mask,false)+mapCells(reserve.map((name,i)=>`${i+1}. ${name}`),s.mask)
           + metrics(['Сезон',s.season?'Осень':'Весна'],['Наблюдения',s.season?'На лугу животные кормятся. Следы ведут по лесному переходу.':'В гнездовье выводят птенцов. Взрослые перемещаются к кормовому лугу.'],
             ['Защищено',[1,2,4,8].filter(i=>s.mask&i).length+' из 3'])),
           controls:s.confirmed?question('Почему в плане нужен лесной переход?', ['Чтобы связать места, которыми животные пользуются в разные сезоны','Чтобы все животные оставались на одном участке','Потому что отдельные участки всегда соединены сами собой'])

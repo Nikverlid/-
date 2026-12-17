@@ -1,0 +1,20 @@
+/* Practicum surfaces for language work. These are not course covers. */
+.lang-brief{display:grid;grid-template-columns:1fr minmax(100px,.7fr);gap:14px;align-items:center;margin:0 0 16px;padding:14px;border:1px solid #c1d5c7;border-radius:16px;background:linear-gradient(133deg,#f9f4e3,#eaf5e9);color:#254537}
+.lang-brief img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:1px solid #b1c9b9;box-shadow:0 6px 12px #334d4526}
+.lang-brief h3,.lang-brief p{margin-block:0 .4rem}.lang-brief p:last-child{margin:0}.lang-tag{color:#34664f;font-size:.74rem;letter-spacing:.11em;text-transform:uppercase;font-weight:840}
+.lang-paper{padding:14px clamp(12px,3vw,20px);margin:14px 0;background:linear-gradient(135deg,#fffdfa,#f7f1df);border:1px solid #d5c9a9;border-radius:12px;box-shadow:0 6px 14px #34512d14;color:#344a3c}
+.lang-paper .lang-tag{display:block;color:#70501c;margin-bottom:.45rem}.lang-paper p{margin:0}.lang-paper .lang-copy{font:1.04rem/1.76 Georgia,serif;overflow-wrap:anywhere}
+.lang-paper strong{color:#204f3a;text-decoration:underline double;text-underline-offset:.2em}.lang-paper mark{color:#214333;background:#dfebbe;padding:.12em .25em;border-radius:.28em}.lang-paper ins{background:#d9ecda;text-decoration:none;padding:.13em .2em;border-radius:.2em}.lang-paper del{color:#832f44;background:#ffe6ea;padding:.09em .2em;border-radius:.2em}
+.lang-board{display:grid;gap:12px}.lang-lane{border:1px solid #c6d6c6;background:#f8faf2;border-radius:14px;padding:11px}.lang-lane h3{margin:.12rem 0 .45rem}.lang-lane .lang-paper:last-child{margin-bottom:0}
+.lang-progress{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .9rem}.lang-progress span{padding:3px 9px;border-radius:999px;background:#edf4e9;border:1px solid #bfd4c2;color:#335d48;font-size:.82rem;font-weight:650}.lang-progress span[data-state="ok"]{background:#d7ebd8;border-color:#94ba9b}.lang-progress span[data-state="error"]{background:#fff1e0;border-color:#c8965c;color:#693f22}
+.lang-evidence{display:flex;gap:.35rem;flex-wrap:wrap;margin:12px 0}.lang-evidence button{color:#304a3a;background:#fffdf4;text-align:left}.lang-evidence button[aria-pressed=true]{color:#284834;background:#e1efd5;border-color:#79a581}.lang-caption{font-size:.83rem;color:#436458}
+.lang-player{padding:12px;border:1px solid #bfd1c0;border-radius:14px;background:linear-gradient(130deg,#e7f2e7,#fbf6e5);color:#214733;margin:.6rem 0;display:grid;gap:9px}
+.lang-player audio{display:block;margin:0}.lang-player canvas{display:block;width:100%;height:53px;border-radius:8px;background:#f8fbf2}.lang-player label{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.lang-player .row{align-items:center;gap:6px}.lang-player button{font-size:.86rem}
+.lang-progress-label{font-size:.84rem;margin:.2rem 0}.lang-reply{font-size:.82rem;font-weight:760;color:#315b48;display:block;margin-bottom:.3rem}
+@media(max-width:470px){.lang-brief{grid-template-columns:1fr minmax(83px,.6fr);gap:9px;padding:9px}.lang-paper{padding:10px}.lang-brief img{aspect-ratio:1}.lang-paper .lang-copy{font-size:1rem}.lang-player{padding:8px}}
+.embedded section.active-part>.cap,.embedded section.active-part>h2{display:none}
+.embedded section.active-part .layout{margin-top:0}
+.lang-board:has(.lang-lane){grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));margin:.65rem 0 1rem}
+.lang-board>.lang-progress{grid-column:1/-1;margin-bottom:0}
+.lang-lane p:last-child{margin-bottom:0}
+.lang-player [aria-pressed=true]{color:#fff;background:#316f51}

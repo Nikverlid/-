@@ -95,9 +95,10 @@ window.addEventListener('DOMContentLoaded',()=>{const portal=window.SchoolPortal
 function mountLab(j){
  const p=course[j];activeHistory=j;
  const bar=el('div',null,'row'), view=el('section'), mode=p.old%3;
+ const H=window.HumanitiesPractice;
  const alternate=['Свяжи пары','Архив и вывод','Схема связей'][mode];
  const read=el('p',null,'meter');read.setAttribute('role','status');
- labContent.replaceChildren(el('p',p.brief,'muted'),bar,read,view);
+ labContent.replaceChildren(el('p',p.brief,'hm-brief'),bar,read,view);
  let ordered=p.events.map((_,i)=>i).reverse(), selected=null, matched=new Set, records=p.matches.map(()=>null), stage=0, shown=false;
  function status(){const n=progress.labs[j]||0;read.textContent=(n&1?'✓':'○')+' Лента · '+(n&2?'✓':'○')+' '+alternate;}
  function pass(x){progress.labs[j]=(progress.labs[j]||0)|x;save();status();}
@@ -106,9 +107,13 @@ function mountLab(j){
  go(0);
  function timeline(){
  const conceptual=p.events[0][1]===0;
- const list=el('ol',null,'order-board'), fb=el('p',null,'feedback'), row=el('div',null,'row');fb.setAttribute('role','status');
- view.append(el('h3',conceptual?'Восстанови причинную цепочку':'Восстанови последовательность'),el('p',conceptual?'Из первого изменения должно следовать второе, а из второго — итог.':'Перенеси более ранние события выше. Если годы совпадут, учитывай порядок внутри года.','muted'),list,row,fb);
+ const chart=el('div'), list=el('ol',null,'order-board'), fb=el('p',null,'feedback'), row=el('div',null,'row');fb.setAttribute('role','status');
+ view.append(el('h3',conceptual?'Восстанови причинную цепочку':'Восстанови последовательность'),el('p',conceptual?'Из первого изменения должно следовать второе, а из второго — итог.':'Перенеси более ранние события выше. Если годы совпадут, учитывай порядок внутри года.','muted'),chart,list,row,fb);
  function draw(focusIndex,dir){
+  const spacing=406/ordered.length;
+  const marks=ordered.map((v,i)=>{const x=12+spacing*(i+.5), focus=focusIndex===i, headline=p.events[v][0].split(/[,.] /)[0], names=headline.split(/\s+/), cap=Math.max(9,Math.floor((spacing-10)/7.6));let rows=[''];for(const word of names){const last=rows.length-1, joined=(rows[last]+' '+word).trim();if(joined.length<=cap){rows[last]=joined;continue}if(!rows[last]){rows[last]=word.slice(0,cap-1)+'…';if(last===1)break;rows.push('');continue;}if(last===1){rows[last]=rows[last].slice(0,cap-1)+'…';break;}rows.push(word.length>cap?word.slice(0,cap-1)+'…':word);}rows=rows.filter(Boolean);const tile='<rect x="'+(x-spacing/2+4)+'" y="12" width="'+(spacing-8)+'" height="73" rx="8" fill="'+(focus?'#ffebc4':'#f9f7e7')+'" stroke="'+(focus?'#b87833':'#9ab59d')+'"/><path d="M'+(x-spacing/2+13)+' 30h'+(spacing-26)+'" stroke="#b5c7ac" stroke-width="1"/>';
+  return tile+H.icon(v%3===0?'note':v%3===1?'folder':'pin',x-6,13,.50)+rows.map((r,k)=>H.label(x,48+13*k,r)).join('')+'<path d="M'+x+' 85v19" stroke="#87a38b" stroke-dasharray="3 3"/>'+H.stamp(x,109,String(i+1),focus,shown)+H.label(x,144,shown&&!conceptual?String(p.events[v][1]):'Этап '+(i+1));}).join('');
+  chart.replaceChildren(H.figure('Лента задания',H.svg('hist-time',430,155,'Лента задания', '<path d="M22 112H409" stroke="#719a81" stroke-width="8" opacity=".22"/><path d="M22 109H409" stroke="#638c72" stroke-width="2.5"/>'+marks),shown?'Цепочка подтверждена; карточки остались в выбранном порядке.':'Переставляй карточки стрелками. Лента меняется вместе с порядком.'));
   list.replaceChildren();ordered.forEach((v,i)=>{const [event,year]=p.events[v];const item=el('li',null,'order-tile'), controls=el('div',null,'row');
    const name=event+(shown&&!conceptual?' · '+year:'');
    item.append(el('span',String(i+1),'num'),el('strong',name));
@@ -121,18 +126,20 @@ function mountLab(j){
  }
  const rolesOrder=[2,0,1];
  function wire(){
-   const fb=el('p',null,'feedback'), grid=el('div',null,'pair-board'), left=el('div'),right=el('div');fb.setAttribute('role','status');
-   view.append(el('h3','Соедини понятие и его роль'),el('p','Выбери карточку слева, затем подходящую справа. Верные пары закрепляются.','muted'),grid,fb);grid.append(left,right);
-   function draw(){left.replaceChildren();right.replaceChildren();p.matches.forEach(([name],i)=>{const b=btn(name,()=>{selected=i;draw();right.querySelector('button:not(:disabled)')?.focus();},'active');b.disabled=matched.has(i);b.setAttribute('aria-pressed',String(selected===i));left.append(b)});
+   const fb=el('p',null,'feedback'), grid=el('div',null,'pair-board'), left=el('div',null,'hm-pair-card'),right=el('div',null,'hm-pair-card'),links=el('div');fb.setAttribute('role','status');
+   view.append(el('h3','Соедини понятие и его роль'),el('p','Выбери карточку слева, затем подходящую справа. Верные пары закрепляются.','muted'),links,grid,fb);grid.append(left,right);
+   function draw(){left.replaceChildren(el('p','Карточки','hm-title'));right.replaceChildren(el('p','Объяснения','hm-title'));const paths=p.matches.map((a,i)=>{const x=85+130*i;return '<path d="M'+x+' 27V73" stroke="'+(matched.has(i)?'#2a7d54':'#abc3a9')+'" stroke-width="'+(matched.has(i)?5:2)+'" stroke-dasharray="'+(matched.has(i)?'0':'3 5')+'"/>'+H.stamp(x,24,String(i+1),selected===i,matched.has(i))+H.stamp(x,75,matched.has(i)?'✓':'·',false,matched.has(i));}).join('');links.replaceChildren(H.figure('Доска найденных пар',H.svg('hist-pairs',430,105,'Доска найденных пар',paths),'Подтверждённые связи: '+matched.size+' из '+p.matches.length));p.matches.forEach(([name],i)=>{const b=btn(name,()=>{selected=i;draw();right.querySelector('button:not(:disabled)')?.focus();},'active');b.disabled=matched.has(i);b.setAttribute('aria-pressed',String(selected===i));left.append(b)});
    rolesOrder.forEach(i=>{const b=btn(p.matches[i][1],()=>{if(selected==null){fb.textContent='Сначала выбери карточку слева.';return;}if(selected!==i){fb.textContent='Эта связь не подходит. Подумай, к какому понятию относится роль.';fb.classList.remove('good');return;}matched.add(i);selected=null;draw();left.querySelector('button:not(:disabled)')?.focus();fb.classList.add('good');fb.textContent='Связей найдено: '+matched.size+' из 3.';if(matched.size===3)pass(2);});b.disabled=matched.has(i);right.append(b);});}
    draw();
  }
  function catalog(){
-   const form=el('form',null,'archive-task'), fb=el('p',null,'feedback'), xs=[];
-   fb.setAttribute('role','status');view.append(el('h3','Опиши, о чём говорит источник'),el('p','Выбери для каждой карточки подходящее объяснение. Сверяй тип источника и то, что им действительно можно подтвердить.','muted'),form);
+   const form=el('form',null,'archive-task'), fb=el('p',null,'feedback'), xs=[], desk=el('div');
+   fb.setAttribute('role','status');view.append(el('h3','Опиши, о чём говорит источник'),el('p','Выбери для каждой карточки подходящее объяснение. Сверяй тип источника и то, что им действительно можно подтвердить.','muted'),desk,form);
    p.matches.forEach(([name],i)=>{const l=el('label',name+': '),s=el('select');const opt=el('option','Выбери объяснение');opt.value='';s.append(opt);
-    rolesOrder.forEach(k=>{const e=el('option',p.matches[k][1]);e.value=String(k);s.append(e);});s.value=records[i]===null?'':String(records[i]);s.onchange=()=>records[i]=s.value===''?null:Number(s.value);l.append(s);form.append(l);xs.push(s);
+    rolesOrder.forEach(k=>{const e=el('option',p.matches[k][1]);e.value=String(k);s.append(e);});s.value=records[i]===null?'':String(records[i]);s.onchange=()=>{records[i]=s.value===''?null:Number(s.value);drawDesk()};l.append(s);form.append(l);xs.push(s);
    });
+   function drawDesk(){const cards=p.matches.map((_,i)=>{const x=46+120*i;return '<rect x="'+x+'" y="19" width="98" height="62" rx="8" fill="#faf7e5" stroke="#98b89b"/>'+H.icon('folder',x+37,25)+H.label(x+49,71,'Лист '+(i+1))+H.stamp(x+89,25,records[i]==null?'·':'✓',records[i]!=null);}).join('');desk.replaceChildren(H.figure('Архивный стол',H.svg('hist-archive',430,106,'Архивный стол',cards),'Подписи заполнены: '+records.filter(v=>v!==null).length+' из '+records.length+'. Отметка подтверждает выбор, не правильность.'));}
+   drawDesk();
    const b=btn('Проверить карточки',null,'primary');b.type='submit';form.append(b,fb);
    form.onsubmit=e=>{e.preventDefault();const ok=xs.filter((s,i)=>s.value===String(i)).length;fb.classList.toggle('good',ok===3);fb.textContent=ok===3?'✓ Все три связи обоснованы.':'Верных связей: '+ok+' из 3. Сверь непонятные роли с параграфом.';if(ok===3)pass(2);};
  }
@@ -143,7 +150,11 @@ function mountLab(j){
    function draw(){
     const geo=p.old===5?[['Китай',245,73],['Индия',150,120],['Япония',338,69]]:p.old===17?[['Айгун',160,70],['Пекин',190,133],['Транссиб',292,62]]:[['А',74,119],['Б',197,51],['В',320,105]];
     const [a,b,c]=geo, act=geo[active];const coords=(x)=>x[1]+' '+x[2];
-    d.innerHTML=`<svg viewBox="0 0 400 167" role="img" aria-label="Схема трёх подписанных точек"><path d="M22 104Q75 29 141 49T224 43T375 63L358 143H69Z" fill="#dbe7d4"/><path d="M${coords(a)}L${coords(b)}L${coords(c)} M${coords(a)}L${coords(c)}" fill="none" stroke="#90ab89" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${act[1]}" cy="${act[2]}" r="17" fill="#cfe3cb"/>${geo.map(([name,x,y],k)=>`<circle cx="${x}" cy="${y}" r="8" fill="${matched.has(k)?'#2a7350':k===active?'#a16a38':'#72977d'}"/><text x="${x}" y="${y-15}" text-anchor="middle" fill="#254035" font-family="system-ui" font-size="12">${name}</text>`).join('')}</svg>`;
+    const geoKnown=[5,17].includes(p.old),bg=geoKnown?'<path d="M19 97Q61 48 128 42L203 29 260 40 310 25 391 49 372 120 318 155 252 126 222 162 169 143 84 157 39 134Z" fill="#b9d1ad" stroke="#719d84"/>'+H.river('M17 130Q89 92 133 119T213 93T318 122T395 91')+H.compass(372,143):'<rect x="28" y="34" width="344" height="111" rx="20" fill="#dbe7d4" stroke="#a9c5aa"/>';
+    const lines='<path d="M'+coords(a)+'L'+coords(b)+'L'+coords(c)+' M'+coords(a)+'L'+coords(c)+'" fill="none" stroke="#71977c" stroke-width="2" stroke-dasharray="5 5"/>';
+    const pins=geo.map(([name,x,y],k)=>H.stamp(x,y,String.fromCharCode(1040+k),k===active,matched.has(k))+H.label(x,y-24,name)).join('');
+    d.replaceChildren(H.figure('Схема связей',H.svg('hist-map',400,173,'Схема трёх точек',bg+lines+pins),geoKnown?'Условное размещение. Линии показывают связи, не границы или точные маршруты.':'Концептуальная схема. Буквы обозначают карточки ниже, а не место на карте.'));
+
     choose.replaceChildren();p.matches.forEach(([name],i)=>{const b=btn((matched.has(i)?'✓ ':String.fromCharCode(1040+i)+' · ')+name,()=>{active=i;selected=i;draw();stage.querySelector('button')?.focus();},'active');b.setAttribute('aria-pressed',String(active===i));choose.append(b);});
     stage.replaceChildren(el('h3',p.matches[active][0]));if(matched.has(active)){stage.append(el('p','✓ '+p.matches[active][1]));return;}rolesOrder.forEach(i=>stage.append(btn(p.matches[i][1],()=>{if(i!==active){note.classList.remove('good');note.textContent='Проверь, к какой точке относится эта характеристика.';return;}matched.add(active);note.classList.add('good');note.textContent='Разобрано точек: '+matched.size+' из 3.';draw();choose.children[active].focus();if(matched.size===3)pass(2);},'btn')));
    }
