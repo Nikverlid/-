@@ -76,9 +76,9 @@ function route(focus){const hash=location.hash;const match=hash.match(/^#lesson-
  else if(focus){window.scrollTo(0,0);main.querySelector('h1').focus({preventScroll:true});}
  }
 }
-function briefing(j){const p=course[j];labTitle.textContent=p.lab;labContent.replaceChildren(el('p','Что исследуем','tag'),el('p',p.brief),el('p','Модель можно повторять сколько угодно. Она не меняет отметки и данные аккаунта.','muted'));
+function briefing(j){const p=course[j];labTitle.textContent=p.lab;labContent.replaceChildren(el('p','Что исследуем','tag'),el('p',p.brief));
  labContent.append(btn('Начать практикум',()=>{
-  try{const req=dialog.requestFullscreen?.();if(req)req.catch(()=>{});}catch{}
+
   mountLab(j);
  },'primary'));if(!dialog.open)dialog.showModal();}
 function closeLab(){const meeting=activeMath;activeMath=-1;activeFrame=null;if(document.fullscreenElement===dialog&&document.exitFullscreen){const p=document.exitFullscreen();p?.catch(()=>{});}if(dialog.open)dialog.close();if(meeting>=0&&location.hash==='#lesson-'+(meeting+1)){renderLesson(meeting,false);main.querySelector('.mission button')?.focus();}}

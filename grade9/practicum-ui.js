@@ -1,12 +1,28 @@
+/* Practice opens as a single task, never as a floating window over the chapter. */
 (() => {
  const dialog=document.querySelector('#lab-dialog'), header=dialog?.querySelector('.dialog-head'), close=header?.querySelector('button');
  if(!dialog||!header||!close)return;
- const actions=document.createElement('div'), fit=document.createElement('button');
- actions.className='practice-dialog-actions';
- close.before(actions);actions.append(fit,close);
- fit.type='button';fit.className='practice-fit';fit.setAttribute('aria-pressed','false');
- const label=(open)=>{fit.setAttribute('aria-pressed',String(open));fit.setAttribute('aria-label',open?'Свернуть практикум':'Развернуть практикум');fit.title=fit.getAttribute('aria-label');fit.textContent=open?'↙':'↗'};
- label(false);
- fit.addEventListener('click',()=>label(dialog.classList.toggle('practice-expanded')));
- dialog.addEventListener('close',()=>{dialog.classList.remove('practice-expanded');label(false);});
+ dialog.classList.add('practice-expanded');
+ close.title='Вернуться к параграфу';
+ close.textContent='К параграфу';
+ close.setAttribute('aria-label','Закрыть практикум и вернуться к параграфу');
+ const content=dialog.querySelector('.dialog-inner');
+ function polishBriefing(){
+  const label=content?.firstElementChild;
+  if(label?.classList.contains('tag')!==true || label.textContent.trim()!=='Что исследуем')return;
+  const panel=document.createElement('section'), copy=document.createElement('div');
+  panel.className='practice-opening';copy.className='practice-opening-copy';
+  const picture=document.querySelector('.editorial-course .lesson-cover img.course-art');
+  const parts=[...content.children];content.replaceChildren(panel);copy.append(...parts);panel.append(copy);
+  if(picture){
+   const img=picture.cloneNode(false);delete img.dataset.shadowed;
+   img.loading='eager';img.alt='';
+   panel.append(img);
+  }
+ }
+ if(content)new MutationObserver(polishBriefing).observe(content,{childList:true});
+ const sync=()=>document.body.classList.toggle('practice-active',dialog.open);
+ new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
+ dialog.addEventListener('close',sync);
+ sync();
 })();

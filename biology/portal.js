@@ -185,7 +185,7 @@
   window.addEventListener('hashchange', renderGameGate);
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) leaveGameFullscreen(); });
-  window.addEventListener('keydown', event => { if (event.key === 'Escape' && !document.fullscreenElement) leaveGameFullscreen(); });
+  window.addEventListener('keydown', event => { if (event.key === 'Escape' && activeGameScreen?.classList.contains('game-expanded')) activeGameScreen.querySelector('[data-game-exit]')?.click(); });
   enter();
 
   function renderGameGate() {
@@ -289,21 +289,16 @@
         ? { id: null, classroom: true, rosterApi: api, classes: dash?.classes || [] }
         : { ...assignment, playerName: user.name };
       back.hidden=true;
-      play.innerHTML=`<div class="game-screen" data-game="${game}"><header class="game-toolbar"><strong>${esc(name)}</strong><div><button class="account-button" type="button" data-fullscreen aria-pressed="false">На весь экран</button><button class="account-button" type="button" data-game-exit>← К выбору</button></div></header><div class="game-screen-body" tabindex="-1"></div></div>`;
+      play.innerHTML=`<div class="game-screen" data-game="${game}"><header class="game-toolbar"><strong>${esc(name)}</strong><div><button class="account-button" type="button" data-fullscreen aria-pressed="false" hidden>На весь экран</button><button class="account-button" type="button" data-game-exit>← К выбору</button></div></header><div class="game-screen-body" tabindex="-1"></div></div>`;
       const screen=play.querySelector('.game-screen'),gameRoot=play.querySelector('.game-screen-body');activeGameScreen=screen;
       screen.querySelector('[data-game-exit]').onclick=()=>{menu();content.querySelector('[data-activity="text"]')?.focus();};
       const fullscreen = screen.querySelector('[data-fullscreen]');
-      async function expandGame() {
+      function expandGame() {
         screen.classList.add('game-expanded');
         document.body.classList.add('has-expanded-game');
         fullscreen.textContent = 'Свернуть';
         fullscreen.setAttribute('aria-pressed', 'true');
         gameRoot.focus({preventScroll:true});
-        try {
-          await screen.requestFullscreen?.({navigationUI:'hide'});
-        } catch {
-          // The expanded layout also works when the browser denies fullscreen.
-        }
       }
       fullscreen.onclick = () => {
         if (screen.classList.contains('game-expanded')) leaveGameFullscreen();
@@ -352,17 +347,12 @@
       };
       if (game === 'practice') {
         window.BiologyPractice.mount(topic, gameRoot);
-        if (briefed) expandGame();
-        else {
-          gameRoot.focus({preventScroll:true});
-          gameRoot.scrollIntoView({block:'start'});
-        }
+        expandGame();
         return;
       }
       const methods={truth:'statementGame',crossword:'crosswordGame',own:'ownGame',wheel:'wheelGame',microscope:'microscopeGame'};
       window.BIOLOGY_GAMES[methods[game]](topic, gameRoot, homework, finish, {startImmediately: briefed});
-      if (briefed) expandGame();
-      else fullscreen.focus({preventScroll:true});
+      expandGame();
     }
     hub.querySelectorAll('[data-activity]:not([data-activity="text"])').forEach(button => {
       button.addEventListener('click', () => launchActivity(button));

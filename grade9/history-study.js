@@ -78,9 +78,9 @@ function route(focus){const hash=location.hash;const match=hash.match(/^#lesson-
  else if(focus){window.scrollTo(0,0);main.querySelector('h1').focus({preventScroll:true});}
  }
 }
-function briefing(j){const p=course[j];labTitle.textContent=p.lab;labContent.replaceChildren(el('p','Что исследуем','tag'),el('p',p.brief),el('p','Обе части можно повторять. Результат сохраняется только в этом браузере.','muted'));
+function briefing(j){const p=course[j];labTitle.textContent=p.lab;labContent.replaceChildren(el('p','Что исследуем','tag'),el('p',p.brief),el('p','Результат сохранится в браузере.','muted'));
  labContent.append(btn('Начать практикум',()=>{
-  try{const req=dialog.requestFullscreen?.();if(req)req.catch(()=>{});}catch{}
+
   mountLab(j);
  },'primary'));if(!dialog.open)dialog.showModal();}
 function closeLab(){const meeting=activeHistory;activeHistory=-1;if(document.fullscreenElement===dialog&&document.exitFullscreen){const p=document.exitFullscreen();p?.catch(()=>{});}if(dialog.open)dialog.close();if(meeting>=0&&location.hash==='#lesson-'+(meeting+1)){renderLesson(meeting,false);main.querySelector('.mission button')?.focus();}}
