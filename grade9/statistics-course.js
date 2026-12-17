@@ -27,7 +27,7 @@ function renderHome(){
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'));
  if(progress.last)buttons.append(link('Продолжить §'+progress.last,'#lesson-'+progress.last,'btn'));
  const n=course.filter((_,i)=>complete(i)).length;
- intro.append(el('p','Математика · Школьный курс','tag'),h,el('p','От чтения реальных данных до закономерностей в случайных опытах. В каждом параграфе есть объяснение, разобранный пример, своя интерактивная работа и задания для самопроверки.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=window.courseArt('statistics',null,true);hero.append(intro,cover);main.append(hero);
+ intro.append(h,el('p','От чтения реальных данных до закономерностей в случайных опытах. В каждом параграфе есть объяснение, разобранный пример, своя интерактивная работа и задания для самопроверки.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=window.courseArt('statistics',null,true);hero.append(intro,cover);main.append(hero);
  const list=el('section'),toolbar=el('div',null,'toolbar'), introH=el('h2','Оглавление');list.id='topics';introH.tabIndex=-1;
  const input=el('input');input.type='search';input.id='topic-search';input.placeholder='Например, медиана или Бернулли';const l=el('label','Найти параграф');l.htmlFor=input.id;
  const nav=el('div',null,'row');const status=el('p',null,'muted'), out=el('div');

@@ -16,27 +16,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function via(s){location.hash=s;}
 
 
-function art(j){
- const p=course[j]??course[0], k=p.old, g=p.g-1, palettes=[['#e1ead9','#3a664e','#97ad84'],['#e5e9d8','#526e57','#8fa789'],['#ebecdd','#5b674d','#a1b198'],['#e9eee1','#486d58','#93b3a0']];
- const [bg,ink,pale]=palettes[g], ln=(d,c=ink,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`, dot=(x,y,r,c=ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,box=(x,y,w,h,c=ink,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
- const building=(x,y,w,h)=>box(x,y,w,h,pale)+[1,2,3].map(i=>box(x+w*i/4-3,y+10,6,h-15,ink)).join('')+ln('M'+(x-8)+' '+y+'l'+(w/2+8)+' -23 '+(w/2+8)+' 23 Z');
- const paper=(alt=false)=>box(83,24,195,90,'#fffdf5',8)+ln('M106 46h141 M106 59h132 M106 73h107 M106 86h97',pale,2)+(alt?ln('M210 91q13-19 19-1t17-4',ink,2):dot(242,87,12,'#9b7955'));
- const network=()=>ln('M60 92L137 53L197 94L290 51M137 53L233 39M197 94L291 93',pale,3)+[[60,92],[137,53],[197,94],[290,51],[233,39],[291,93]].map(([x,y],i)=>dot(x,y,i%2?7:5,ink)).join('');
- let view;
- if(k===0)view=box(67,63,93,42,pale)+box(175,56,95,49,pale)+box(89,30,17,60)+box(204,26,17,65)+ln('M66 64l26-18 25 18 26-18 24 18M166 58l30-19 27 19 28-19 26 19')+[87,119,150,194,228,251].map(x=>box(x,77,12,16,ink)).join('');
- else if([1,9,20].includes(k))view=building(104,51,150,55)+ln('M89 110h182 M78 115h205',ink,2);
- else if([2,4,11,16,19,21].includes(k))view=paper(k%2===0);
- else if([3,5,7,17].includes(k))view=ln('M48 75l35-27 21 9 37-19 55 21 37-25 43 20 33-11 M70 91l46-17 42 21 54-18 43 20 47-18',pale,3)+network();
- else if([6,8,10].includes(k))view=network()+ln('M40 107H324 M40 112H324',pale,1);
- else if(k===12)view=ln('M38 102H326 M49 110H315')+box(97,64,69,34,pale)+box(173,57,79,40)+box(218,40,16,24)+box(186,47,19,12,pale)+[104,149,186,225].map(x=>dot(x,98,9)).join('');
- else if(k===13)view=box(96,22,165,94,pale,8)+box(108,33,141,72,'#fffdf5')+ln('M117 88l38-29 33 25 33-35 22 22')+dot(142,53,9,'#b49561');
- else if(k===14)view=building(67,61,83,44)+building(191,61,103,44)+ln('M152 83h38',pale);
- else if(k===15)view=box(82,31,188,77,'#fffdf5',6)+Array.from({length:6},(_,i)=>ln('M91 '+(42+i*10)+'H263 M'+(105+i*29)+' 36V104',pale,1)).join('')+ln('M104 85l36-20 36 11 36-25 36 3');
- else if(k===18)view=building(101,59,103,46)+box(222,69,53,36,pale)+ln('M68 109h223');
- else view=paper();
- const badge=`<text x="311" y="114" text-anchor="middle" fill="${ink}" font-family="system-ui" font-size="12" font-weight="800">${j+1}</text>`;
- return `<svg viewBox="0 0 360 135" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${box(0,0,360,135,bg,0)}<path d="M0 117Q92 82 182 117T360 107V135H0Z" fill="#ffffff38"/>${Array.from({length:32},(_,i)=>dot(14+i*37%332,8+i*23%120,1.3,'#ffffff8e')).join('')}${view}${badge}</svg>`;
-}
+function art(j,eager=false){return window.courseArt('history',j+1,eager);}
 const choose=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
 const fmt=(x,n=3)=>Number(x.toFixed(n)).toLocaleString('ru-RU',{useGrouping:false});
 const pct=(x)=>fmt(x*100,1)+'%';
@@ -51,7 +31,7 @@ function renderHome(){
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'),link('Открытые архивы','#archives','btn'));
  if(progress.last)buttons.append(link('Продолжить §'+progress.last,'#lesson-'+progress.last,'btn'));
  const n=course.filter((_,i)=>complete(i)).length;
- const parts=el('div',null,'houseways');parts.append(link('Всеобщая история','#section-1','btn'),link('История России','#section-3','btn'));intro.append(el('p','История · Школьный курс','tag'),h,el('p','Два курса XIX и начала XX века в одном оглавлении. Сопоставляй решения, карты и источники, выстраивай хронологию и проверяй выводы.'),parts,buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
+ const parts=el('div',null,'houseways');parts.append(link('Всеобщая история','#section-1','btn'),link('История России','#section-3','btn'));intro.append(h,el('p','Два курса XIX и начала XX века в одном оглавлении. Сопоставляй решения, карты и источники, выстраивай хронологию и проверяй выводы.'),parts,buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=window.courseArt('history',null,true);hero.append(intro,cover);main.append(hero);
  const list=el('section'),toolbar=el('div',null,'toolbar'), introH=el('h2','Оглавление');list.id='topics';introH.tabIndex=-1;
  const input=el('input');input.type='search';input.id='topic-search';input.placeholder='Например, реформы, парламент или Берлин';const l=el('label','Найти параграф');l.htmlFor=input.id;
  const nav=el('div',null,'row');const status=el('p',null,'muted'), out=el('div');
@@ -71,7 +51,7 @@ function renderLesson(j,focus){
  const layout=el('div',null,'layout'), aside=el('aside',null,'contents'), list=el('details'), summary=el('summary','Оглавление параграфов'), nav=el('nav');
  list.open=!(typeof matchMedia==='function'&&matchMedia('(max-width: 600px)').matches);nav.setAttribute('aria-label','Параграфы ВиС');
  course.forEach((q,i)=>{const a=link('§ '+(i+1)+'. '+q.t+(complete(i)?' ✓':''),'#lesson-'+(i+1));if(i===j)a.setAttribute('aria-current','page');nav.append(a);});list.append(summary,nav);aside.append(list);
- const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j);
+ const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j,true);
  const h=el('h1',p.t);h.tabIndex=-1;heading.append(el('p',chapters[p.g-1]+' · § '+(j+1),'tag'),h,el('p',p.d,'muted'));cover.append(heading,ill);
  const copy=el('div',null,'lesson-copy');copy.append(el('h2','Разбираем тему'));p.body.forEach(x=>copy.append(el('p',x)));
  if(p.url)copy.append(link('Открыть архивный источник →',p.url,'source'));

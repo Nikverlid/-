@@ -17,19 +17,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function via(s){location.hash=s;}
 
 
-function art(j){
- const p=course[j]??course[0], k=p.mode,[bg,ink,pale]=[['#e3ebd8','#4b7458','#a7ba94'],['#e1ebdf','#547e6c','#9bb9a5'],['#edecda','#776f4d','#b6ad81'],['#eadfda','#8b5a56','#bd9687']][p.g-1];
- const ln=(d,c=ink,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`,dot=(x,y,n,c=ink)=>`<circle cx="${x}" cy="${y}" r="${n}" fill="${c}"/>`,rec=(x,y,w,h,c=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${c}"/>`;
- const txt=(x,y,s,size=25)=>`<text x="${x}" y="${y}" fill="${ink}" text-anchor="middle" font-family="Georgia,serif" font-size="${size}" font-weight="700">${s}</text>`;
- let mark;
- if(j===15||j===16||j===17){mark=rec(83,27,188,77,'#fffdf7')+ln('M121 61h119 M127 78h96',pale,2)+txt(102,58,'«',28)+txt(249,83,'»',28)+(j===16?ln('M127 100Q163 119 199 100',ink,2):'');}
- else if(j===18){mark=rec(103,21,145,91,'#fffdf7')+ln('M119 43h107 M119 58h97 M119 75h82 M119 92h66',pale,2)+ln('M232 102l61-69 7 6-60 68Z','#aa7757',3)+ln('M145 58l37 0',ink,3);}
- else if(j===19){mark=[0,1,2].map(n=>rec(84+16*n,19+33*n,173-9*n,26,'#fffdf7')+dot(99+16*n,32+33*n,5)+ln('M'+(114+16*n)+' '+(32+33*n)+'h92',pale,2)).join('');}
- else if(j===11||j===12||j===13){mark=rec(53,34,112,65,'#fffdf7')+rec(205,34,112,65,'#fffdf7')+ln('M69 62h81 M222 62h79 M69 78h45 M222 78h52',pale,2)+txt(185,74,[',',':','—'][j-11],35);}
- else if(p.g===2||j===9||j===10||j===14){mark=ln(j===10?'M81 63L176 45 280 84':'M64 76L166 49 267 76',pale,3)+[rec(50,63,64,28,'#fffdf7'),rec(139,36,64,28,'#fffdf7'),rec(227,63,64,28,'#fffdf7')].join('')+txt(83,83,'[ ]')+txt(171,56,'( )')+txt(259,83,'( )')+dot(199,99,3);}
- else {mark=rec(81,27,203,79,'#fffdf7')+ln('M105 49h153 M105 78h124',pale,2)+ln('M110 57h35 M168 57h63 M111 87h51',ink,2)+txt(211,77,j===0?'∅':j===1?'↔':'и',24);}
- return `<svg viewBox="0 0 360 135" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${rec(0,0,360,135,bg)}<path d="M0 114Q102 85 168 118T360 109V135H0Z" fill="#ffffff38"/>${Array.from({length:28},(_,s)=>dot(14+s*41%328,12+s*23%110,1.4,'#ffffff8e')).join('')}${mark}</svg>`;
-}
+function art(j,eager=false){return window.courseArt('russian',j+1,eager);}
 const choose=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
 const fmt=(x,n=3)=>Number(x.toFixed(n)).toLocaleString('ru-RU',{useGrouping:false});
 const pct=(x)=>fmt(x*100,1)+'%';
@@ -44,7 +32,7 @@ function renderHome(){
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'),link('К заданиям редактора','#section-4','btn'));
  if(progress.last)buttons.append(link('Продолжить §'+progress.last,'#lesson-'+progress.last,'btn'));
  const n=course.filter((_,i)=>complete(i)).length;
- intro.append(el('p','Русский язык · Школьный курс','tag'),h,el('p','От грамматической основы до редакторской правки. Открывай параграфы, собирай схемы предложений, расставляй знаки и восстанавливай связный текст.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
+ intro.append(h,el('p','От грамматической основы до редакторской правки. Открывай параграфы, собирай схемы предложений, расставляй знаки и восстанавливай связный текст.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=window.courseArt('russian',null,true);hero.append(intro,cover);main.append(hero);
  const list=el('section'),toolbar=el('div',null,'toolbar'), introH=el('h2','Оглавление');list.id='topics';introH.tabIndex=-1;
  const input=el('input');input.type='search';input.id='topic-search';input.placeholder='Например, два придаточных или двоеточие';const l=el('label','Найти параграф');l.htmlFor=input.id;
  const nav=el('div',null,'row');const status=el('p',null,'muted'), out=el('div');
@@ -64,7 +52,7 @@ function renderLesson(j,focus){
  const layout=el('div',null,'layout'), aside=el('aside',null,'contents'), list=el('details'), summary=el('summary','Оглавление параграфов'), nav=el('nav');
  list.open=!(typeof matchMedia==='function'&&matchMedia('(max-width: 600px)').matches);nav.setAttribute('aria-label','Параграфы ВиС');
  course.forEach((q,i)=>{const a=link('§ '+(i+1)+'. '+q.t+(complete(i)?' ✓':''),'#lesson-'+(i+1));if(i===j)a.setAttribute('aria-current','page');nav.append(a);});list.append(summary,nav);aside.append(list);
- const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j);
+ const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j,true);
  const h=el('h1',p.t);h.tabIndex=-1;heading.append(el('p',chapters[p.g-1]+' · § '+(j+1),'tag'),h,el('p',p.d,'muted'));cover.append(heading,ill);
  const copy=el('div',null,'lesson-copy');copy.append(el('h2','Разбираем тему'));p.body.forEach(x=>copy.append(el('p',x)));
  if(j===0)copy.append(link('Федеральная программа по русскому языку, 9 класс','https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_russkij-yazyk_5-9.pdf#page=23','source'));

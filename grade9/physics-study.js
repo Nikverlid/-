@@ -13,32 +13,7 @@ function link(text,href,c){const a=el('a',text,c);a.href=href;return a;}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function via(s){location.hash=s;}
 
-function art(j){
- const g=(course[j]?.g??1)-1;
- const colors=[['#d9ece2','#2f7563','#7cbaaa'],['#e3ebd7','#537948','#9eb985'],['#e6e9f4','#58678b','#8c9fc4'],['#f5ecd8','#9b6b32','#cba971'],['#e3ede8','#446d5b','#89a99a'],['#e7ebd8','#627547','#a6b27f']];
- const [bg,ink,pale]=colors[g];const ln=(d,c=ink,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
- const cir=(x,y,r,c=ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`; const rect=(x,y,w,h,c=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${c}"/>`;
- let mark;
- const wave=offset=>ln('M30 '+offset+' Q65 '+(offset-53)+' 105 '+offset+' T180 '+offset+' T255 '+offset+' T330 '+offset);
- if(j===0)mark=ln('M43 83H316 M86 76V90 M161 76V90 M241 76V90 M305 76V90')+cir(86,83,7)+cir(241,83,7,pale)+ln('M86 56H240l-11-8m11 8l-11 8');
- else if(j===2)mark=ln('M96 21V111M70 111H282M164 36V95m-7-9 7 9 7-9')+cir(164,32,12,pale)+cir(164,97,12);
- else if(j===3)mark=`<circle cx="180" cy="68" r="44" fill="none" stroke="${pale}" stroke-width="3"/>`+cir(180,68,5)+cir(208,33,8)+ln('M208 33L180 68m1-14-1 14 13-4m15-31 31 26m-13-1 13 1-4-12');
- else if(j===4||j===6) mark=rect(86,52,70,37)+rect(201,56,66,33,pale)+ln('M42 101H315 M94 31h52m-7-6 7 6-7 6 M223 31h-43m7-6-7 6 7 6')+[100,143,214,254].map(x=>cir(x,91,9,bg)).join('');
- else if(j===5)mark=ln('M65 72H296M145 105l36-35 36 35Z')+rect(88,53,35,18)+rect(245,44,31,26,pale);
- else if(j===7)mark=ln('M56 104 Q100 104 117 68T187 37Q224 37 245 68T309 105')+cir(185,30,8)+cir(117,61,7,pale)+cir(247,62,7,pale);
- else if(j===8||j===23)mark=rect(125,17,110,12)+ln('M180 28L138 93 M180 28l37 65',pale)+cir(138,93,13)+cir(217,93,13,pale)+ln('M136 114Q182 128 224 112');
- else if(j===9)mark=ln('M47 109H311M56 115V23M71 105C115 104 151 98 169 73S198 32 224 64S252 99 300 102');
- else if(g===1)mark=wave(67)+wave(90)+ln('M82 34H226m-11-8 11 8-11 8');
- else if(g===2)mark=j===12?rect(55,46,99,44,pale)+rect(55,46,49,44)+[200,218,236,254].map(x=>`<ellipse cx="${x}" cy="68" rx="14" ry="33" fill="none" stroke="${ink}" stroke-width="3"/>`).join(''):wave(66)+ln('M31 85H322',pale);
- else if(j===17)mark=cir(159,52,30,'#ce8575')+cir(199,52,30,'#74aa84')+cir(180,82,30,'#83a3cf')+cir(180,62,11,'#eae6d5');
- else if(g===3)mark=ln(j===14?'M63 16L179 76L292 16 M47 76H312':'M54 19L180 67L290 106 M36 67H321')+ln('M180 11V122',pale,2)+(j===16?`<ellipse cx="180" cy="67" rx="15" ry="56" fill="none" stroke="${ink}" stroke-width="3"/>`:'');
- else if(j===18)mark=rect(53,38,254,58,pale)+[68,92,145,192,210,267,287].map((x,i)=>ln('M'+x+' 44V90',i%2?'#845a5d':ink,3)).join('');
- else if(j===20)mark=ln('M47 110H318M52 108V20M53 25Q134 95 306 105')+[0,1,2,3].map(i=>cir(57+i*73,26+(1-2**(-i))*83,5)).join('');
- else if(g===4)mark=[-49,49].map(x=>`<ellipse cx="179" cy="68" rx="98" ry="27" transform="rotate(${x} 179 68)" fill="none" stroke="${pale}" stroke-width="2"/>`).join('')+cir(173,63,10)+cir(186,70,9,pale)+cir(224,94,5);
- else if(g===5)mark=rect(56,44,247,52,pale)+Array.from({length:15},(_,i)=>ln('M'+(65+i*16)+' 48v'+(i%5===0?36:20),ink,2)).join('');
- else mark=ln('M51 97H310 M68 103V29')+ln('M68 97L287 41',ink,4)+rect(136,66,67,23,pale)+cir(151,89,6)+cir(191,89,6);
- return `<svg viewBox="0 0 360 135" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="360" height="135" fill="${bg}"/><path d="M0 119Q108 84 187 118T360 107V135H0Z" fill="#ffffff38"/>${Array.from({length:32},(_,i)=>cir(16+i*39%330,8+i*23%120,1.3,'#ffffff8e')).join('')}${mark}</svg>`;
-}
+function art(j,eager=false){return window.courseArt('physics',j+1,eager);}
 const choose=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
 const fmt=(x,n=3)=>Number(x.toFixed(n)).toLocaleString('ru-RU',{useGrouping:false});
 const pct=(x)=>fmt(x*100,1)+'%';
@@ -53,7 +28,7 @@ function renderHome(){
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'),link('Все лаборатории','course.html#labs','btn'));
  if(progress.last)buttons.append(link('Продолжить §'+progress.last,'#lesson-'+progress.last,'btn'));
  const n=course.filter((_,i)=>complete(i)).length;
- intro.append(el('p','Физика · Школьный курс','tag'),h,el('p','От тележки и маятника до линз и спектра. В каждом параграфе есть объяснение, пример, наглядная установка и два задания.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
+ intro.append(h,el('p','От тележки и маятника до линз и спектра. В каждом параграфе есть объяснение, пример, наглядная установка и два задания.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=window.courseArt('physics',null,true);hero.append(intro,cover);main.append(hero);
  const list=el('section'),toolbar=el('div',null,'toolbar'), introH=el('h2','Оглавление');list.id='topics';introH.tabIndex=-1;
  const input=el('input');input.type='search';input.id='topic-search';input.placeholder='Например, маятник или тяготение';const l=el('label','Найти параграф');l.htmlFor=input.id;
  const nav=el('div',null,'row');const status=el('p',null,'muted'), out=el('div');
@@ -73,7 +48,7 @@ function renderLesson(j,focus){
  const layout=el('div',null,'layout'), aside=el('aside',null,'contents'), list=el('details'), summary=el('summary','Оглавление параграфов'), nav=el('nav');
  list.open=!(typeof matchMedia==='function'&&matchMedia('(max-width: 600px)').matches);nav.setAttribute('aria-label','Параграфы ВиС');
  course.forEach((q,i)=>{const a=link('§ '+(i+1)+'. '+q.t+(complete(i)?' ✓':''),'#lesson-'+(i+1));if(i===j)a.setAttribute('aria-current','page');nav.append(a);});list.append(summary,nav);aside.append(list);
- const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j);
+ const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j,true);
  const h=el('h1',p.t);h.tabIndex=-1;heading.append(el('p',chapters[p.g-1]+' · § '+(j+1),'tag'),h,el('p',p.d,'muted'));cover.append(heading,ill);
  const copy=el('div',null,'lesson-copy');copy.append(el('h2','Разбираем тему'));p.body.forEach(x=>copy.append(el('p',x)));
  if(j===0)copy.append(link('Учебник: Перышкин, Гутник, Иванов, Петрова','https://media.prosv.ru/content/item/14771/','source'));

@@ -48,7 +48,7 @@
       const choosingBiology = hasBiologyChoice && subject === 'biology';
       link.href = choosingBiology ? (nestedBiology ? '../biology/classes.html' : './biology/classes.html') : paths[subject];
       link.textContent = labels[subject];
-      if ((!choosingBiology && subject === active) || (choosingBiology && active === 'biology-classes')) link.setAttribute('aria-current', 'page');
+      if (subject === active && !choosingBiology || choosingBiology && active === 'biology-classes') link.setAttribute('aria-current', 'page');
       else if (choosingBiology && (active === 'biology' || active === 'biology9')) link.setAttribute('aria-current', 'location');
       return link;
     });

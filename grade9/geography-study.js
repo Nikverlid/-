@@ -17,20 +17,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function via(s){location.hash=s;}
 
 
-function art(j){
- const p=course[j]??course[0], k=p.mode, color=[['#dbead8','#3f745e','#9ab796'],['#e1edeb','#3a716f','#8db4a8'],['#e6efdc','#507e49','#a0bb83'],['#e8eee1','#456654','#88a38a']][p.g-1];const [bg,ink,pale]=color;
- const ln=(d,c=ink,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`, dot=(x,y,r,c=ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,rec=(x,y,w,h,c=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/>`;
- let mark;
- const net=()=>ln('M45 87L130 75L193 32L235 70L315 54M130 75L197 108L235 70',ink,2)+[[45,87],[130,75],[193,32],[235,70],[197,108],[315,54]].map(([x,y],i)=>dot(x,y,5+i%2)).join('');
- if(k==='region'){let pos=[[87,55],[139,36],[136,81],[178,82],[111,102],[217,66],[264,59],[314,51]],p0=pos[p.region??3];mark=`<path d="M37 69L59 69 102 37 132 48 165 27 191 50 231 43 269 59 305 31 339 42 326 73 291 86 269 109 217 98 181 110 147 101 126 116 92 109 57 97Z" fill="${pale}"/>`+ln('M51 74Q123 46 174 72T302 59',ink,1)+pos.map(([x,y])=>dot(x,y,4)).join('')+dot(p0[0],p0[1],9,'#b28242');}
- else if(k==='vrp'||k==='tour')mark=ln('M51 112H320 M55 18V116',pale,2)+[30,50,45,75,60,92].map((h,i)=>rec(70+42*i,112-h,30,h,i===3?ink:pale)).join('');
- else if(k==='energy')mark=ln('M30 98Q89 55 131 93T235 89T330 81',pale,12)+ln('M98 42L111 95M224 47L218 97')+ln('M240 33l-20 27h17l-15 24',ink,4)+rec(117,51,70,42,pale);
- else if(k==='metal'||k==='machine'||k==='forest')mark=rec(74,61,91,47,pale)+rec(196,57,90,51,pale)+rec(94,35,13,39)+rec(238,24,17,45)+ln('M75 64l91-24 0 24M196 60l88-28v28')+[91,123,207,264].map(x=>rec(x,76,15,12)).join('');
- else if(k==='eco'||k==='farm')mark=ln('M26 112Q98 55 173 83T337 101',pale,12)+ln('M70 96L104 29L138 96M175 89l47-55 40 55')+ln('M196 65l26-31 18 24',pale,6)+dot(295,39,13,'#c6a567');
- else if(k==='route'||k==='shipment'||k==='trade')mark=net()+rec(56,96,60,12,pale)+rec(246,76,73,11,pale);
- else mark=net();
- return `<svg viewBox="0 0 360 135" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${rec(0,0,360,135,bg)}<path d="M0 114Q102 85 168 118T360 109V135H0Z" fill="#ffffff38"/>${Array.from({length:28},(_,s)=>dot(14+s*41%328,12+s*23%110,1.4,'#ffffff8e')).join('')}${mark}</svg>`;
-}
+function art(j,eager=false){return window.courseArt('geography',j+1,eager);}
 const choose=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
 const fmt=(x,n=3)=>Number(x.toFixed(n)).toLocaleString('ru-RU',{useGrouping:false});
 const pct=(x)=>fmt(x*100,1)+'%';
@@ -45,7 +32,7 @@ function renderHome(){
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'),link('К разделу районов','#section-3','btn'));
  if(progress.last)buttons.append(link('Продолжить §'+progress.last,'#lesson-'+progress.last,'btn'));
  const n=course.filter((_,i)=>complete(i)).length;
- intro.append(el('p','География · Школьный курс','tag'),h,el('p','Почему производство, города и маршруты расположены именно здесь? Открывай параграфы, сравнивай районы на карте-схеме и решай задачи в экспедиции.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
+ intro.append(h,el('p','Почему производство, города и маршруты расположены именно здесь? Открывай параграфы, сравнивай районы на карте-схеме и решай задачи в экспедиции.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=window.courseArt('geography',null,true);hero.append(intro,cover);main.append(hero);
  const list=el('section'),toolbar=el('div',null,'toolbar'), introH=el('h2','Оглавление');list.id='topics';introH.tabIndex=-1;
  const input=el('input');input.type='search';input.id='topic-search';input.placeholder='Например, Волга, ВРП или транспорт';const l=el('label','Найти параграф');l.htmlFor=input.id;
  const nav=el('div',null,'row');const status=el('p',null,'muted'), out=el('div');
@@ -65,7 +52,7 @@ function renderLesson(j,focus){
  const layout=el('div',null,'layout'), aside=el('aside',null,'contents'), list=el('details'), summary=el('summary','Оглавление параграфов'), nav=el('nav');
  list.open=!(typeof matchMedia==='function'&&matchMedia('(max-width: 600px)').matches);nav.setAttribute('aria-label','Параграфы ВиС');
  course.forEach((q,i)=>{const a=link('§ '+(i+1)+'. '+q.t+(complete(i)?' ✓':''),'#lesson-'+(i+1));if(i===j)a.setAttribute('aria-current','page');nav.append(a);});list.append(summary,nav);aside.append(list);
- const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j);
+ const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j,true);
  const h=el('h1',p.t);h.tabIndex=-1;heading.append(el('p',chapters[p.g-1]+' · § '+(j+1),'tag'),h,el('p',p.d,'muted'));cover.append(heading,ill);
  const copy=el('div',null,'lesson-copy');copy.append(el('h2','Разбираем тему'));p.body.forEach(x=>copy.append(el('p',x)));
  if(p.url)copy.append(link('Содержание географии 9 класса · федеральная программа',p.url,'source'));
