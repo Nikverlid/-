@@ -22,10 +22,9 @@ const fmt=(x,n=3)=>Number(x.toFixed(n)).toLocaleString('ru-RU',{useGrouping:fals
 const pct=(x)=>fmt(x*100,1)+'%';
 const approx=(s)=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');if(/^[-+]?\d+(?:\.\d+)?%$/.test(s))return Number(s.slice(0,-1))/100;if(/^[-+]?\d+\/\d+$/.test(s)){const [a,b]=s.split('/').map(Number);return b?a/b:NaN;}return /^[-+]?\d+(?:\.\d+)?$/.test(s)?Number(s):NaN;};
 
-function crumbs(ending){const p=el('div',null,'path');p.append(link('Школьный портал','../'),el('span','›'),link('Предметы','subjects.html'),el('span','›'),ending?link('Оглавление истории','#course'):el('span','История'));if(ending)p.append(el('span','›'),el('span',ending));return p;}
 function renderHome(){
  document.title='История';
- main.replaceChildren(crumbs());
+ main.replaceChildren();
  const hero=el('section',null,'hero'), intro=el('div'), cover=el('div');
  const h=el('h1','История');h.tabIndex=-1;
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'),link('Открытые архивы','#archives','btn'));
@@ -47,7 +46,7 @@ function renderHome(){
 }
 function renderLesson(j,focus){
  const p=course[j];progress.last=j+1;save();document.title='§ '+(j+1)+'. '+p.t+' · Школьный портал';
- main.replaceChildren(crumbs('§ '+(j+1)));
+ main.replaceChildren();
  const layout=el('div',null,'layout'), aside=el('aside',null,'contents'), list=el('details'), summary=el('summary','Оглавление параграфов'), nav=el('nav');
  list.open=!(typeof matchMedia==='function'&&matchMedia('(max-width: 600px)').matches);nav.setAttribute('aria-label','Параграфы ВиС');
  course.forEach((q,i)=>{const a=link('§ '+(i+1)+'. '+q.t+(complete(i)?' ✓':''),'#lesson-'+(i+1));if(i===j)a.setAttribute('aria-current','page');nav.append(a);});list.append(summary,nav);aside.append(list);

@@ -1,0 +1,6 @@
+.shadowed-illustration{position:relative;display:block;overflow:hidden}
+.shadowed-illustration>img{display:block;width:100%;margin:0}
+.shadowed-illustration>.shadow-facial-overlay{display:block!important;position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none;overflow:hidden;aspect-ratio:auto}
+.hero .shadowed-illustration>img,.card>.shadowed-illustration>img,.cover>.shadowed-illustration>img,.lesson-cover .shadowed-illustration>img,.shadowed-illustration.story-image>img{width:100%;height:100%;aspect-ratio:inherit;object-fit:cover;border:0;border-radius:inherit;box-shadow:none}
+.mast>.shadowed-illustration>img{width:100%;height:100%;aspect-ratio:inherit;object-fit:cover}
+.shadowed-illustration.class-art>img{width:100%;height:100%;aspect-ratio:inherit;object-fit:cover}
