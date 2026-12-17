@@ -44,16 +44,16 @@ const fmt=(x,n=3)=>Number(x.toFixed(n)).toLocaleString('ru-RU',{useGrouping:fals
 const pct=(x)=>fmt(x*100,1)+'%';
 const approx=(s)=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');if(/^[-+]?\d+(?:\.\d+)?%$/.test(s))return Number(s.slice(0,-1))/100;if(/^[-+]?\d+\/\d+$/.test(s)){const [a,b]=s.split('/').map(Number);return b?a/b:NaN;}return /^[-+]?\d+(?:\.\d+)?$/.test(s)?Number(s):NaN;};
 const program='https://edsoo.ru/wp-content/uploads/2025/06/05_frp_matematika-5-9-klassy_baza_17062025_itog-na-sajt.pdf#page=93';
-function crumbs(ending){const p=el('div',null,'path');p.append(link('Школьный портал','../'),el('span','›'),link('9 класс','subjects.html'),el('span','›'),ending?link('Оглавление физики','#course'):el('span','Физика'));if(ending)p.append(el('span','›'),el('span',ending));return p;}
+function crumbs(ending){const p=el('div',null,'path');p.append(link('Школьный портал','../'),el('span','›'),link('Предметы','subjects.html'),el('span','›'),ending?link('Оглавление физики','#course'):el('span','Физика'));if(ending)p.append(el('span','›'),el('span',ending));return p;}
 function renderHome(){
- document.title='Физика · Школьный портал';
+ document.title='Физика';
  main.replaceChildren(crumbs());
  const hero=el('section',null,'hero'), intro=el('div'), cover=el('div');
  const h=el('h1','Физика');h.tabIndex=-1;
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'),link('Все лаборатории','course.html#labs','btn'));
  if(progress.last)buttons.append(link('Продолжить §'+progress.last,'#lesson-'+progress.last,'btn'));
  const n=course.filter((_,i)=>complete(i)).length;
- intro.append(el('p','Физика · 9 класс','tag'),h,el('p','От тележки и маятника до линз и спектра. В каждом параграфе есть объяснение, пример, наглядная установка и два задания.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
+ intro.append(el('p','Физика · Школьный курс','tag'),h,el('p','От тележки и маятника до линз и спектра. В каждом параграфе есть объяснение, пример, наглядная установка и два задания.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
  const list=el('section'),toolbar=el('div',null,'toolbar'), introH=el('h2','Оглавление');list.id='topics';introH.tabIndex=-1;
  const input=el('input');input.type='search';input.id='topic-search';input.placeholder='Например, маятник или тяготение';const l=el('label','Найти параграф');l.htmlFor=input.id;
  const nav=el('div',null,'row');const status=el('p',null,'muted'), out=el('div');

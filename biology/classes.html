@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e6efdf">
+  <title>Биология</title>
+  <link rel="stylesheet" href="../subjects.css?v=1">
+  <link rel="stylesheet" href="./classes.css?v=illustrations">
+  <script defer src="../subjects.js?v=class-choice"></script>
+  <script defer src="./classes.js?v=1"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap header-inner">
+      <div class="subject-switcher">
+        <button class="star" type="button" id="subjectToggle" data-subject="biology-classes" aria-label="Предметы" aria-controls="subjectMenu" aria-expanded="false">✦</button>
+        <nav class="subject-menu" id="subjectMenu" aria-label="Предметы" hidden>
+          <a href="../grade9/subjects.html">Все предметы</a>
+          <a href="../">Литература</a>
+          <a href="./classes.html" aria-current="page">Биология</a>
+        </nav>
+      </div>
+      <a class="brand" href="./classes.html">Биология</a>
+      <a class="all" href="../grade9/subjects.html">Все предметы</a>
+    </div>
+  </header>
+  <main class="wrap" aria-labelledby="heading">
+    <div class="form">
+      <div class="intro">
+        <p class="eyebrow">Выбери класс</p>
+        <h1 id="heading">Биология</h1>
+        <p class="lead">Нажми на номер класса, чтобы открыть его оглавление.</p>
+      </div>
+      <div class="class-options" aria-label="Классы">
+        <a class="class-button" href="./#topics" data-course="biology" aria-label="Биология, 5 класс">
+          <img class="class-art" src="./images/plant-cell.webp" alt="" decoding="async"><span class="number" aria-hidden="true">5</span>
+          <span class="label">Клетка и живые организмы</span>
+        </a>
+        <a class="class-button" href="../grade9/biology.html" data-course="biology9" aria-label="Биология, 9 класс">
+          <img class="class-art" src="../grade9/illustrations/covers/biology.webp" alt="" decoding="async"><span class="number" aria-hidden="true">9</span>
+          <span class="label">Организм человека</span>
+        </a>
+      </div>
+      <p class="empty" role="status" hidden></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -12,43 +12,22 @@ function btn(text,fn,c){const b=el('button',text,c);b.type='button';b.onclick=fn
 function link(text,href,c){const a=el('a',text,c);a.href=href;return a;}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function via(s){location.hash=s;}
-function art(j){
- const palettes=[['#dbead7','#427758','#83a57a','#214e39'],['#edebd2','#826742','#bf9b62','#55442b'],['#dfedec','#357778','#6ca49f','#214d58'],['#e3ead5','#64784b','#a1b364','#3e5532'],['#e9eee1','#456654','#88a38a','#234738']];
- const [bg,a,b,d]=palettes[course[j]?.g-1]??palettes[0];
- const rect=(x,y,w,h,fill,rx=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
- const dot=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
- const label=(x,y,t,f=d)=>`<text x="${x}" y="${y}" font-family="system-ui" font-weight="800" text-anchor="middle" fill="${f}">${t}</text>`;
- const path=(p,c,w=3)=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
- let sketch;
- if(j===0)sketch=[38,71,102,134].map((r,i)=>`<ellipse cx="176" cy="69" rx="${r}" ry="${r*.38}" fill="none" stroke="${b}" stroke-width="1.7"/>`+dot(176+r*.8,69-r*.23,5+i,a)).join('')+dot(176,69,14,'#e3aa59');
- else if(j===1)sketch=[46,78,101,123,167,241,281].map((x,i)=>dot(x,73,i===6?8:6,i===6?'#ad713f':a)).join('')+path('M28 73H309 M123 42V108',d,1)+label(123,36,'медиана');
- else if(j===2)sketch=Array.from({length:12},(_,i)=>rect(93+i%4*51,20+Math.floor(i/4)*34,41,26,i===6?a:b,6)).join('')+label(191,72,'×','#fff');
- else if(j===3)sketch=[0,1,2,3].map((i)=>rect(82+i*48,37,39,58,i%2?a:b,8)+label(101+i*48,73,String(4-i),'#fff')).join('')+path('M114 25Q171 0 229 25',d,2);
- else if(j===4)sketch=Array.from({length:5},(_,r)=>Array.from({length:r+1},(_,k)=>rect(160-r*16+k*32,10+r*23,26,19,r===4&&k===2?a:b,4)+label(173-r*16+k*32,25+r*23,choose(r,k),'#fff')).join('')).join('');
- else if(j===5)sketch=path('M62 65L160 35M62 65L160 100M160 35L275 16M160 35L275 47M160 100L275 82M160 100L275 116',a)+[[62,65],[160,35],[160,100],[275,16],[275,47],[275,82],[275,116]].map(([x,y],i)=>dot(x,y,7,i%2?d:b)).join('');
- else if(j===6)sketch=rect(111,13,137,109,'#f9fcf6',9)+rect(151,42,60,54,b)+Array.from({length:23},(_,i)=>dot(117+(i*29)%124,19+(i*31)%98,2.4,i%3===0?d:a)).join('');
- else if(j===7)sketch=path('M69 88H290M182 88Q197 51 215 88M161 88Q196 21 233 88M138 88Q197 -9 257 88',a,2.4)+dot(197,89,6,d)+rect(187,90,19,23,d);
- else if(j===8)sketch=[16,35,73,93,65,41,15].map((v,i)=>rect(57+i*36,112-v,27,v,i===3?a:b)).join('')+path('M42 114H323',d,1);
- else if(j===9)sketch=[[124,32],[198,52]].map(([x,y],i)=>rect(x,y,53,53,i?a:b,9)+[[10,11],[26,27],[42,43],...(i?[[42,11],[10,43]]:[])].map(([u,v])=>dot(x+u,y+v,4,'#fff')).join('')).join('');
- else if(j===10)sketch=path('M64 100H298M179 22V109',d,2)+[78,131,227,280].map((x,i)=>dot(x,100,i%2===0?6:9,i%2===0?b:a)).join('')+label(179,43,'E(X)');
- else sketch=path('M33 105H324M32 65H324',b,2)+path('M34 22L57 91L82 44L108 84L133 56L156 72L181 59L207 66L234 63L258 67L286 65L322 65',a,3)+dot(322,65,5,d);
- return `<svg viewBox="0 0 360 135" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${rect(0,0,360,135,bg,0)}<path d="M0 120Q105 80 192 127T360 107V135H0Z" fill="#ffffff38"/>${Array.from({length:36},(_,k)=>dot(16+(k*37)%329,9+(k*23)%120,1.3,'#ffffff8e')).join('')}${sketch}</svg>`;
-}
+function art(j,eager=false){return window.courseArt('statistics',j+1,eager);}
 const choose=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
 const fmt=(x,n=3)=>Number(x.toFixed(n)).toLocaleString('ru-RU',{useGrouping:false});
 const pct=(x)=>fmt(x*100,1)+'%';
 const approx=(s)=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');if(/^[-+]?\d+(?:\.\d+)?%$/.test(s))return Number(s.slice(0,-1))/100;if(/^[-+]?\d+\/\d+$/.test(s)){const [a,b]=s.split('/').map(Number);return b?a/b:NaN;}return /^[-+]?\d+(?:\.\d+)?$/.test(s)?Number(s):NaN;};
 const program='https://edsoo.ru/wp-content/uploads/2025/06/05_frp_matematika-5-9-klassy_baza_17062025_itog-na-sajt.pdf#page=93';
-function crumbs(ending){const p=el('div',null,'path');p.append(link('Школьный портал','../'),el('span','›'),link('9 класс','subjects.html'),el('span','›'),ending?link('Оглавление ВиС','#course'):el('span','Вероятность и статистика'));if(ending)p.append(el('span','›'),el('span',ending));return p;}
+function crumbs(ending){const p=el('div',null,'path');p.append(link('Школьный портал','../'),el('span','›'),link('Предметы','subjects.html'),el('span','›'),ending?link('Оглавление ВиС','#course'):el('span','Вероятность и статистика'));if(ending)p.append(el('span','›'),el('span',ending));return p;}
 function renderHome(){
- document.title='Вероятность и статистика · Школьный портал';
+ document.title='Вероятность и статистика';
  main.replaceChildren(crumbs());
  const hero=el('section',null,'hero'), intro=el('div'), cover=el('div');
  const h=el('h1','Вероятность и статистика');h.tabIndex=-1;
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'));
  if(progress.last)buttons.append(link('Продолжить §'+progress.last,'#lesson-'+progress.last,'btn'));
  const n=course.filter((_,i)=>complete(i)).length;
- intro.append(el('p','Математика · 9 класс','tag'),h,el('p','От чтения реальных данных до закономерностей в случайных опытах. В каждом параграфе есть объяснение, разобранный пример, своя интерактивная работа и задания для самопроверки.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
+ intro.append(el('p','Математика · Школьный курс','tag'),h,el('p','От чтения реальных данных до закономерностей в случайных опытах. В каждом параграфе есть объяснение, разобранный пример, своя интерактивная работа и задания для самопроверки.'),buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=window.courseArt('statistics',null,true);hero.append(intro,cover);main.append(hero);
  const list=el('section'),toolbar=el('div',null,'toolbar'), introH=el('h2','Оглавление');list.id='topics';introH.tabIndex=-1;
  const input=el('input');input.type='search';input.id='topic-search';input.placeholder='Например, медиана или Бернулли';const l=el('label','Найти параграф');l.htmlFor=input.id;
  const nav=el('div',null,'row');const status=el('p',null,'muted'), out=el('div');
@@ -68,7 +47,7 @@ function renderLesson(j,focus){
  const layout=el('div',null,'layout'), aside=el('aside',null,'contents'), list=el('details'), summary=el('summary','Оглавление параграфов'), nav=el('nav');
  list.open=!(typeof matchMedia==='function'&&matchMedia('(max-width: 600px)').matches);nav.setAttribute('aria-label','Параграфы ВиС');
  course.forEach((q,i)=>{const a=link('§ '+(i+1)+'. '+q.t+(complete(i)?' ✓':''),'#lesson-'+(i+1));if(i===j)a.setAttribute('aria-current','page');nav.append(a);});list.append(summary,nav);aside.append(list);
- const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j);
+ const article=el('article',null,'paper'), cover=el('div',null,'lesson-cover'), heading=el('div'), ill=el('div');ill.innerHTML=art(j,true);
  const h=el('h1',p.t);h.tabIndex=-1;heading.append(el('p',chapters[p.g-1]+' · § '+(j+1),'tag'),h,el('p',p.d,'muted'));cover.append(heading,ill);
  const copy=el('div',null,'lesson-copy');copy.append(el('h2','Разбираем тему'));p.body.forEach(x=>copy.append(el('p',x)));
  if(j===0)copy.append(link('Источник данных об орбитах: NASA Space Place','https://spaceplace.nasa.gov/years-on-other-planets/en/','source'));

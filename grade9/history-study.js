@@ -42,16 +42,16 @@ const fmt=(x,n=3)=>Number(x.toFixed(n)).toLocaleString('ru-RU',{useGrouping:fals
 const pct=(x)=>fmt(x*100,1)+'%';
 const approx=(s)=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');if(/^[-+]?\d+(?:\.\d+)?%$/.test(s))return Number(s.slice(0,-1))/100;if(/^[-+]?\d+\/\d+$/.test(s)){const [a,b]=s.split('/').map(Number);return b?a/b:NaN;}return /^[-+]?\d+(?:\.\d+)?$/.test(s)?Number(s):NaN;};
 
-function crumbs(ending){const p=el('div',null,'path');p.append(link('Школьный портал','../'),el('span','›'),link('9 класс','subjects.html'),el('span','›'),ending?link('Оглавление истории','#course'):el('span','История'));if(ending)p.append(el('span','›'),el('span',ending));return p;}
+function crumbs(ending){const p=el('div',null,'path');p.append(link('Школьный портал','../'),el('span','›'),link('Предметы','subjects.html'),el('span','›'),ending?link('Оглавление истории','#course'):el('span','История'));if(ending)p.append(el('span','›'),el('span',ending));return p;}
 function renderHome(){
- document.title='История · Школьный портал';
+ document.title='История';
  main.replaceChildren(crumbs());
  const hero=el('section',null,'hero'), intro=el('div'), cover=el('div');
  const h=el('h1','История');h.tabIndex=-1;
  const buttons=el('div',null,'row');buttons.append(link('К параграфам','#topics','btn primary'),link('Открытые архивы','#archives','btn'));
  if(progress.last)buttons.append(link('Продолжить §'+progress.last,'#lesson-'+progress.last,'btn'));
  const n=course.filter((_,i)=>complete(i)).length;
- const parts=el('div',null,'houseways');parts.append(link('Всеобщая история','#section-1','btn'),link('История России','#section-3','btn'));intro.append(el('p','История · 9 класс','tag'),h,el('p','Два курса XIX и начала XX века в одном оглавлении. Сопоставляй решения, карты и источники, выстраивай хронологию и проверяй выводы.'),parts,buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
+ const parts=el('div',null,'houseways');parts.append(link('Всеобщая история','#section-1','btn'),link('История России','#section-3','btn'));intro.append(el('p','История · Школьный курс','tag'),h,el('p','Два курса XIX и начала XX века в одном оглавлении. Сопоставляй решения, карты и источники, выстраивай хронологию и проверяй выводы.'),parts,buttons,el('p','Параграфы: '+n+' из '+course.length+' · Прогресс хранится на этом устройстве.','meter'));cover.innerHTML=art(0);hero.append(intro,cover);main.append(hero);
  const list=el('section'),toolbar=el('div',null,'toolbar'), introH=el('h2','Оглавление');list.id='topics';introH.tabIndex=-1;
  const input=el('input');input.type='search';input.id='topic-search';input.placeholder='Например, реформы, парламент или Берлин';const l=el('label','Найти параграф');l.htmlFor=input.id;
  const nav=el('div',null,'row');const status=el('p',null,'muted'), out=el('div');

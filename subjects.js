@@ -2,6 +2,7 @@
   const button = document.getElementById('subjectToggle');
   const menu = document.getElementById('subjectMenu');
   const active = button.dataset.subject;
+  const nestedBiology = active === 'biology' || active === 'biology-classes';
   const endpoint = 'https://mgoncxhbyqufswuouuja.supabase.co/functions/v1/school-api';
 
   function savedToken() {
@@ -38,20 +39,24 @@
     menu.style.maxHeight = 'min(68vh, 30rem)';
     menu.style.overflowY = 'auto';
     menu.style.overscrollBehavior = 'contain';
-    const labels = { literature: 'Литература', biology: 'Биология', physics9: 'Физика · 9 класс', history9: 'История · 9 класс', geography9: 'География · 9 класс', russian9: 'Русский язык · 9 класс', algebra9: 'Алгебра · 9 класс', geometry9: 'Геометрия · 9 класс', statistics9: 'Вероятность и статистика · 9 класс', social9: 'Обществознание · 9 класс', biology9: 'Биология · 9 класс', english9: 'Английский язык · 9 класс', chemistry9: 'Химия · 9 класс' };
-    const paths = { literature: active === 'biology' ? '../' : './', biology: active === 'biology' ? './' : './biology/', physics9: active === 'biology' ? '../grade9/course.html' : './grade9/course.html', history9: active === 'biology' ? '../grade9/history.html' : './grade9/history.html', geography9: active === 'biology' ? '../grade9/geography.html' : './grade9/geography.html', russian9: active === 'biology' ? '../grade9/russian.html' : './grade9/russian.html', algebra9: active === 'biology' ? '../grade9/algebra.html' : './grade9/algebra.html', geometry9: active === 'biology' ? '../grade9/geometry.html' : './grade9/geometry.html', statistics9: active === 'biology' ? '../grade9/statistics.html' : './grade9/statistics.html', social9: active === 'biology' ? '../grade9/social.html' : './grade9/social.html', biology9: active === 'biology' ? '../grade9/biology.html' : './grade9/biology.html', english9: active === 'biology' ? '../grade9/english.html' : './grade9/english.html', chemistry9: active === 'biology' ? '../grade9/chemistry.html' : './grade9/chemistry.html' };
+    const labels = { literature: 'Литература', biology: 'Биология', physics9: 'Физика', history9: 'История', geography9: 'География', russian9: 'Русский язык', algebra9: 'Алгебра', geometry9: 'Геометрия', statistics9: 'Вероятность и статистика', social9: 'Обществознание', biology9: 'Биология', english9: 'Английский язык', chemistry9: 'Химия' };
+    const paths = { literature: nestedBiology ? '../' : './', biology: nestedBiology ? './' : './biology/', physics9: nestedBiology ? '../grade9/course.html' : './grade9/course.html', history9: nestedBiology ? '../grade9/history.html' : './grade9/history.html', geography9: nestedBiology ? '../grade9/geography.html' : './grade9/geography.html', russian9: nestedBiology ? '../grade9/russian.html' : './grade9/russian.html', algebra9: nestedBiology ? '../grade9/algebra.html' : './grade9/algebra.html', geometry9: nestedBiology ? '../grade9/geometry.html' : './grade9/geometry.html', statistics9: nestedBiology ? '../grade9/statistics.html' : './grade9/statistics.html', social9: nestedBiology ? '../grade9/social.html' : './grade9/social.html', biology9: nestedBiology ? '../grade9/biology.html' : './grade9/biology.html', english9: nestedBiology ? '../grade9/english.html' : './grade9/english.html', chemistry9: nestedBiology ? '../grade9/chemistry.html' : './grade9/chemistry.html' };
     const subjects = available(user);
-    const links = subjects.map(subject => {
+    const hasBiologyChoice = subjects.includes('biology') && subjects.includes('biology9');
+    const links = subjects.filter(subject => !hasBiologyChoice || subject !== 'biology9').map(subject => {
       const link = document.createElement('a');
-      link.href = paths[subject];
+      const choosingBiology = hasBiologyChoice && subject === 'biology';
+      link.href = choosingBiology ? (nestedBiology ? '../biology/classes.html' : './biology/classes.html') : paths[subject];
       link.textContent = labels[subject];
-      if (subject === active) link.setAttribute('aria-current', 'page');
+      if ((!choosingBiology && subject === active) || (choosingBiology && active === 'biology-classes')) link.setAttribute('aria-current', 'page');
+      else if (choosingBiology && (active === 'biology' || active === 'biology9')) link.setAttribute('aria-current', 'location');
       return link;
     });
     if (subjects.includes('physics9')) {
       const catalog = document.createElement('a');
-      catalog.href = active === 'biology' ? '../grade9/subjects.html' : './grade9/subjects.html';
-      catalog.textContent = 'Все предметы · 9 класс';
+      catalog.href = nestedBiology ? '../grade9/subjects.html' : './grade9/subjects.html';
+      catalog.textContent = 'Все предметы';
+      if (active === 'grade9') catalog.setAttribute('aria-current', 'page');
       links.unshift(catalog);
     }
     if (!links.length) {

@@ -6,7 +6,7 @@ function sections(l){return l.body.trim().split(/^## /m).filter(Boolean).map((pa
 function paragraphs(lines){let out='',i=0;while(i<lines.length){const line=lines[i].trim();if(!line){i++;continue;}if(line.startsWith('|')){const rows=[];while(i<lines.length&&lines[i].trim().startsWith('|')){const cells=lines[i++].trim().split('|').slice(1,-1).map(s=>s.trim());if(cells.every(c=>/^:?-+:?$/.test(c)))continue;rows.push(cells);}out+='<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица сравнения"><table><thead><tr>'+rows[0].map(c=>`<th scope="col">${inline(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(c=>`<td>${inline(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';continue;}out+=`<p>${inline(line)}</p>`;i++;}return out;}
 function home() {
   document.title = 'Биология · Школьный портал';
-  main.innerHTML = `<section class="home"><p class="eyebrow">Биология · 5 класс</p><h1>Живая природа</h1><p class="lead">От строения клетки до жизни целого леса. Читай параграфы, проверяй себя в играх и исследуй образцы под виртуальным микроскопом.</p><div class="home-links"><a class="account-primary" href="#topics">Все параграфы</a><a class="account-button" href="#lesson-10">Виртуальный микроскоп</a></div></section>
+  main.innerHTML = `<section class="home"><p class="eyebrow">Биология</p><h1>Живая природа</h1><p class="lead">От строения клетки до жизни целого леса. Читай параграфы, проверяй себя в играх и исследуй образцы под виртуальным микроскопом.</p><div class="home-links"><a class="account-primary" href="#topics">Все параграфы</a><a class="account-button" href="#lesson-10">Виртуальный микроскоп</a></div></section>
     <section class="biology-sections"><h2>Разделы курса</h2><ul>${CHAPTERS.map((chapter, i) => `<li><a href="#chapter-${i}">${escapeHTML(chapter.name)}</a></li>`).join('')}</ul></section>`;
 }
 const updatedLessonArtwork = {
@@ -21,7 +21,7 @@ function lessonArtwork(id) {
 }
 
 function catalog() {
-  document.title = 'Темы · Биология, 5 класс';
+  document.title = 'Темы · Биология';
   const chapters = CHAPTERS.map((chapter, i) => {
     const topics = LESSONS.filter(lesson => lesson.chapter === i).map(lesson => {
       const isCellLesson = lesson.id === 10;
@@ -126,7 +126,7 @@ function showLesson(id) {
             <dl>${lesson.terms.map(([term, definition]) => `<div><dt>${inline(term)}</dt><dd>${inline(definition)}</dd></div>`).join('')}</dl>
           </section>
           <nav class="lesson-next" aria-label="Переход между темами">
-            ${id > 1 ? `<a href="#lesson-${id-1}"><small>Предыдущая тема · § ${id-1}</small>${escapeHTML(LESSONS[id-2].title)}</a>` : '<a href="#topics">Все темы 5 класса</a>'}
+            ${id > 1 ? `<a href="#lesson-${id-1}"><small>Предыдущая тема · § ${id-1}</small>${escapeHTML(LESSONS[id-2].title)}</a>` : '<a href="#topics">Все темы</a>'}
             ${id < LESSONS.length ? `<a href="#lesson-${id+1}"><small>Следующая тема · § ${id+1}</small>${escapeHTML(LESSONS[id].title)}</a>` : '<a href="#topics">Вернуться к темам</a>'}
           </nav>
         </div>
