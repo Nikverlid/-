@@ -1,0 +1,250 @@
+/* Geography game studio. Intentionally isolated from practice and lesson state. */
+function geoGame(l,mode,dlg){
+ 'use strict';
+ const content=geoExpanded.find(item=>item.n===l.n);
+ if(!content) throw new Error('No game data for lesson '+l.n);
+ const titles={truth:'Правда или ложь',jeopardy:'Своя игра',trail:'Тематическая бродилка'};
+ if(!(mode in titles)) throw new Error('Unknown geography game mode');
+ if(dlg.geogameDispose)dlg.geogameDispose();
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const q=(sel,r=dlg)=>r.querySelector(sel);
+ const qa=(sel,r=dlg)=>[...r.querySelectorAll(sel)];
+ const digits=n=>String(n).padStart(2,'0');
+ const shuffled=a=>{const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const icon=(name,size=22)=>{
+  const shapes={
+   close:'<path d="m6 6 12 12M18 6 6 18"/>',back:'<path d="M20 12H5m5-5-5 5 5 5"/>',check:'<path d="m5 12 4 4 10-10"/>',arrow:'<path d="M4 12h15m-5-5 5 5-5 5"/>',restart:'<path d="M3 11a9 9 0 1 1 3 8M3 5v6h6"/>',
+   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+   map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',path:'<circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v5h12v5"/>',
+   star:'<path d="m12 2 3.1 6.3 7 1-5.1 4.9 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-4.9 7-1z"/>',
+   flag:'<path d="M5 22V4m0 1c5-5 9 5 15 0v11c-6 5-10-5-15 0"/>',loc:'<path d="M12 22s7-6.5 7-13A7 7 0 1 0 5 9c0 6 7 13 7 13z"/><circle cx="12" cy="9" r="2"/>'
+  };
+  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+shapes[name]+'</svg>';
+ };
+ const themeList=[
+  ['Колос','Экспедиция зерна','crop','#e2c36d',['Поле и сырьё','Переработка','Рынок и услуги']],
+  ['Роза ветров','Решающий маршрут','sea','#7de5d8',['Внутренний узел','Транспортный коридор','Морские ворота']],
+  ['Мастерская','Запуск производства','cargo','#e9b97d',['Станки и помещение','Материалы и выпуск','Расчёт результата']],
+  ['Штаб','Хозяйственная экспедиция','survey','#aadaad',['Структура и факторы','Связи на карте','Капитал и издержки']],
+  ['Кузбасс','Из пласта на комбинат','coal','#dfb683',['Угольный бассейн','Разрез и шахта','Кокс и потребитель']],
+  ['Нефть','Путь барреля','oil','#eab582',['Месторождение','Транспортировка','Переработка']],
+  ['Газ','Газовый маршрут','gas','#7edee4',['Газоносный пласт','Подготовка газа','Магистраль и потребители']],
+  ['Ток','Включи энергосистему','grid','#b3dcf4',['Источники энергии','Электростанции','Электросеть']],
+  ['Ветер','Энергия без топлива','wind','#ade6d2',['Карта ресурсов','Подходящие площадки','Бережная генерация']],
+  ['Энергия','Диспетчер ТЭК','energy','#f0c67e',['Разведка ресурсов','Производство и передача','Контроль сети']],
+  ['Комбинат','Металлургический узел','ores','#efb784',['Рудная база','Промышленный центр','Грузовые связи']],
+  ['Сталь','Из руды в сталь','steel','#ffac76',['Выплавка','Перевозка заготовки','Прокат']],
+  ['Алюминий','Маршрут цветного металла','alum','#aec9fa',['Руда','Обогащение','Электролиз и металл']],
+  ['Кооперация','Собери завод','factory','#c9dda1',['Специализация','Поставщики','Сборка машины']],
+  ['Магистраль','Машиностроение на рельсах','rail','#f4be71',['Западные узлы','Поволжье и Юг','Уральский центр']]
+ ];
+ const theme=themeList[l.n-1],isTrail=mode==='trail';
+ const artUrl=new URL('./geo-atlas/art/'+digits(l.n)+'.webp',document.baseURI).href;
+ const dots={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+ const dieHTML=n=>'<span class="gg-die" role="img" aria-label="На кубике '+n+'">'+Array.from({length:9},(_,i)=>'<i'+(dots[n].includes(i)?' class="pip"':'')+'></i>').join('')+'</span>';
+ const figure=(k,stage=0)=>{
+  const shell=(body)=>'<svg viewBox="0 0 96 64" aria-hidden="true">'+body+'</svg>';
+  const wheel='fill="#122b2b" stroke="#f4dbae" stroke-width="2.4"';
+  const base='<ellipse cx="46" cy="56" rx="38" ry="5" fill="#061c17" opacity=".37"/>';
+  const light='#fff1bd',white='#eaf6eb',navy='#273c3b';
+  if(k==='rail')return shell(base+'<path d="M8 47V33h21l5-12h25l7 8h14l10 15v7H8z" fill="#d08a50" stroke="'+light+'" stroke-width="2.4"/><path d="M37 24h18v13H33z" fill="#284947"/><path d="M59 37h15m-48 4H11m74 1h-9" stroke="'+light+'" stroke-width="2"/><path d="M13 30h9m-4-3v5" stroke="#d7a268" stroke-width="3"/><circle cx="28" cy="50" r="7" '+wheel+'/><circle cx="64" cy="50" r="7" '+wheel+'/>');
+  if(k==='sea')return shell(base+'<path d="M6 39h83L76 54H25z" fill="#358b85" stroke="'+light+'" stroke-width="2.4"/><path d="M24 39V28h19v11m6 0V22h15v17m5 0V28h10v11" fill="#ecd49a" stroke="#396968" stroke-width="1.5"/><path d="M47 22V10m-3 4h13" stroke="'+white+'" stroke-width="2.2"/><path d="M11 56q8-5 16 0t16 0 16 0 16 0 12 0" fill="none" stroke="#7ee0d2" stroke-width="2.8"/>');
+  if(k==='steel'&&stage===0)return shell(base+'<path d="M20 53V28l12-12h28l11 12v25z" fill="#9d6550" stroke="'+light+'" stroke-width="2.4"/><rect x="29" y="31" width="31" height="22" rx="3" fill="#481e1b"/><path d="M33 53c-3-10 8-11 9-21 1 9 8 7 6 16 4-2 7-4 8-8 3 5 4 9 2 13" fill="#ff985a"/><path d="M29 20V10h8v8m26 6V12h7v16" fill="#859b85" stroke="'+light+'" stroke-width="2"/>');
+  if(k==='steel'&&stage===2)return shell(base+'<rect x="12" y="17" width="64" height="37" rx="4" fill="#44676b" stroke="'+light+'" stroke-width="2.4"/><path d="M17 25h53v20H17z" fill="#263e3b"/><path d="M22 40h45l17 10H37z" fill="#df8750" stroke="'+light+'" stroke-width="1.6"/><path d="M11 54h76m-57-21h27" stroke="'+white+'" stroke-width="3" stroke-linecap="round"/>');
+  if(['oil','gas'].includes(k))return shell(base+'<path d="M9 37h52l7-9h12l9 12v11H9z" fill="'+(k==='oil'?'#a56f48':'#36777b')+'" stroke="'+light+'" stroke-width="2.4"/><rect x="10" y="21" width="55" height="21" rx="10" fill="'+(k==='oil'?'#df9f55':'#8fc6bd')+'" stroke="'+light+'" stroke-width="2"/><path d="M26 23v17m25-17v17" stroke="'+navy+'" stroke-width="2"/><circle cx="24" cy="51" r="7" '+wheel+'/><circle cx="72" cy="51" r="7" '+wheel+'/>');
+  if(k==='wind')return shell(base+'<path d="m46 24-4 29h10l-4-29m-2-2-23 8-10-2 28-10m4 0L42 1l4 4 5 14m-1 0 22 17-11-3-13-9" fill="#cce4cb" stroke="'+white+'" stroke-width="1.8"/><circle cx="46" cy="21" r="4" fill="#e2bd73"/><path d="M25 54h45" stroke="#b3d691" stroke-width="2"/>');
+  if(['grid','energy'].includes(k))return shell(base+'<path d="M26 54V31l9-10h27l12 10v23z" fill="#527b75" stroke="'+light+'" stroke-width="2.4"/><path d="M53 22 35 41h13l-4 13 20-20H51z" fill="#ffdf73"/><path d="M12 52h12m55 0h9M39 21V12h19v9" stroke="'+white+'" stroke-width="2.4"/>');
+  if(k==='survey')return shell(base+'<path d="M13 25 36 14l22 10 24-9v36l-24 8-22-10-23 8z" fill="#e2cf8a" stroke="'+white+'" stroke-width="2.1"/><path d="M36 15v34m22-24v34" stroke="#61836c" stroke-width="2"/><path d="M20 40c14-21 28 12 50-8" fill="none" stroke="#256959" stroke-width="3" stroke-dasharray="4 4"/><circle cx="71" cy="30" r="5" fill="#d07648"/>');
+  if(k==='crop')return shell(base+'<path d="M10 37h57l4-15h12l7 16v13H10z" fill="#a89443" stroke="'+light+'" stroke-width="2.4"/><path d="M13 35q5-18 25-18t25 18z" fill="#efcb75" stroke="'+light+'" stroke-width="2"/><path d="M29 28q4-6 8-5m6 6q3-5 7-4m-29 5 2-4" stroke="#957032" stroke-width="1.5"/><circle cx="28" cy="52" r="7" '+wheel+'/><circle cx="71" cy="52" r="7" '+wheel+'/>');
+  if(k==='alum')return shell(base+'<path d="m9 42 17-16h57l-14 16zm0 0v11h60l14-13V26m-14 16v11" fill="'+['#87929d','#9e9fa8','#b9cecc'][stage]+'" stroke="'+white+'" stroke-width="2.2"/><path d="M27 27v-8l15-9h38l-12 9H27zm41-8v8m12-17v11l-12 6" fill="#bedbd3" stroke="'+white+'" stroke-width="2"/>');
+  if(k==='factory')return shell(base+'<path d="M17 53V33l19-9v9l18-9v9l14-8V11h10v42z" fill="#699581" stroke="'+white+'" stroke-width="2.2"/><path d="M26 42h7m8 0h8m7 0h7" stroke="'+light+'" stroke-width="3"/><path d="M68 20h10" stroke="'+light+'" stroke-width="2"/>');
+  if(['coal','ores','steel'].includes(k)) return shell(base+'<path d="m13 34 8-13 12 5 8-12 13 9 12-4 12 16z" fill="'+(k==='coal'?'#53706b':k==='steel'?'#bc7155':'#b38761')+'" stroke="'+light+'" stroke-width="2"/><path d="M9 34h74l-10 18H20z" fill="#628b79" stroke="'+light+'" stroke-width="2.2"/><circle cx="30" cy="53" r="6" '+wheel+'/><circle cx="62" cy="53" r="6" '+wheel+'/>');
+  return shell(base+'<path d="M12 26h47v25H12zm47 8h16l12 9v8H59z" fill="#b68e64" stroke="'+light+'" stroke-width="2.4"/><path d="m25 22 9-9h13l10 9M65 36h9l7 6H65z" fill="#54867c" stroke="'+white+'" stroke-width="2"/><circle cx="26" cy="52" r="7" '+wheel+'/><circle cx="72" cy="52" r="7" '+wheel+'/>');
+ };
+ const keyMark=isTrail?'path':mode==='truth'?'check':'grid';
+ dlg.innerHTML='<div class="gg-shell" data-mode="'+mode+'" style="--gg-accent:'+theme[3]+';--gg-art:url(\''+safe(artUrl)+'\')">'+
+ '<header class="gg-head"><div class="gg-identity"><span class="gg-headmark">'+icon(keyMark)+'</span><div><div class="gg-eyebrow">ИГРЫ ГЕОГРАФИИ · УРОК '+digits(l.n)+'</div><h2 id="geoGameTitle">'+safe(titles[mode])+'</h2></div></div><button type="button" class="gg-exit">'+icon('close',17)+'К уроку</button></header>'+
+ '<main class="gg-work" tabindex="-1"></main></div>';
+ dlg.setAttribute('aria-labelledby','geoGameTitle');
+ q('.gg-exit').onclick=()=>dlg.close();
+ const work=q('.gg-work');
+ let disposed=false,timers=new Set();
+ const wait=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(!disposed)fn()},ms);timers.add(t);return t};
+ const focus=sel=>wait(()=>q(sel)?.focus({preventScroll:true}),10);
+ const dispose=()=>{disposed=true;timers.forEach(clearTimeout);timers.clear();dlg.removeEventListener('close',onClose)};
+ const onClose=()=>{if(dlg.open)return;dispose()};
+ dlg.geogameDispose=dispose;
+ dlg.addEventListener('close',onClose);
+ const cancelPending=()=>{timers.forEach(clearTimeout);timers.clear()};
+ const shortName=safe(l.title);
+ const commonHero=(label,title,desc)=>'<section class="gg-hero"><div class="gg-hero-copy"><div class="gg-eyebrow">'+label+'</div><h3>'+safe(title)+'</h3><p>'+safe(desc)+'</p></div><div class="gg-crest">'+figure(theme[2])+'</div></section>';
+ const btn=(label,cls='',attrs='',glyph='')=>'<button type="button" class="gg-btn '+cls+'" '+attrs+'>'+safe(label)+(glyph?icon(glyph,17):'')+'</button>';
+ const stat=(label,value,extra='')=>'<div class="gg-stat '+extra+'"><span>'+safe(label)+'</span><strong>'+safe(value)+'</strong></div>';
+ const result=(title,line,letter)=>'<div class="gg-finish"><span class="gg-medal">'+icon(letter,34)+'</span><div class="gg-eyebrow">РАУНД ЗАВЕРШЁН</div><h3>'+safe(title)+'</h3><p>'+safe(line)+'</p>'+btn('Играть ещё','gg-primary','data-gg-reset','restart')+'</div>';
+ const choiceQuestion=(prompt,choices,correct,onAnswer,opts={})=>{
+  const id='ggActiveQuestion';
+  const mount=q('.gg-question');
+  const answers=choices;
+  mount.innerHTML='<div class="gg-eyebrow">'+safe(opts.eyebrow||'ВОПРОС')+'</div><h3 id="'+id+'" tabindex="-1">'+safe(prompt)+'</h3>'+
+  '<div class="gg-choices '+(opts.boolean?'gg-two':'')+'" role="group" aria-labelledby="'+id+'">'+answers.map((answer,i)=>'<button type="button" class="gg-opt" data-gg-answer="'+i+'"><span class="gg-opt-key">'+(opts.boolean?icon(i?'close':'check',21):'АБВГ'[i])+'</span><span>'+safe(answer)+'</span></button>').join('')+'</div><div class="gg-feedback" aria-live="polite"></div><div class="gg-qactions"></div>';
+  if(opts.focus!==false)focus('#'+id);
+  let picked=false;
+  qa('[data-gg-answer]',mount).forEach(b=>b.onclick=()=>{
+   if(picked)return;picked=true;
+   const val=answers[Number(b.dataset.ggAnswer)], ok=String(val)===String(correct);
+   qa('[data-gg-answer]',mount).forEach((a,i)=>{a.disabled=true;if(String(answers[i])===String(correct))a.classList.add('gg-right');else if(a===b)a.classList.add('gg-wrong')});
+   q('.gg-feedback',mount).innerHTML='<div class="'+(ok?'good':'wrong')+'"><strong>'+ (ok?'Верно.':'Не совсем.') +'</strong> '+safe(opts.explain||'')+'</div>';
+   onAnswer(ok,mount);
+  });
+ };
+ const after=(mount,label,next)=>{q('.gg-qactions',mount).innerHTML=btn(label,'gg-primary','data-gg-next','arrow');q('[data-gg-next]',mount).onclick=next;focus('[data-gg-next]')};
+ function showTruth(){
+  const bank=shuffled(content.tf);
+  let step=0,correct=0;
+  work.innerHTML=commonHero('ОПРЕДЕЛИ, ГДЕ ФАКТ',l.title,'Выбери «Правда» или «Ложь» и посмотри объяснение после каждого утверждения.')+
+   '<section class="gg-single"><div class="gg-topstats"></div><div class="gg-question"></div></section>';
+  const draw=()=>{
+   q('.gg-topstats').innerHTML=stat('Утверждение',Math.min(step+1,bank.length)+' / '+bank.length)+stat('Верных ответов',correct)+'<div class="gg-meter" style="--fill:'+step/bank.length*100+'%" aria-hidden="true"></div>';
+   if(step===bank.length){
+    q('.gg-question').innerHTML=result('Проверка пройдена',correct+' верных ответов из '+bank.length+'.','check');
+    q('[data-gg-reset]').onclick=showTruth;focus('[data-gg-reset]');return;
+   }
+   const [statement,valid,explain]=bank[step];
+   choiceQuestion(statement,['Правда','Ложь'],valid?'Правда':'Ложь',(ok,m)=>{
+    if(ok)correct++;
+    q('.gg-topstats .gg-stat:nth-child(2) strong').textContent=correct;
+    after(m,step+1===bank.length?'К результату':'Следующее утверждение',()=>{step++;draw()});
+   },{boolean:true,explain,eyebrow:'УТВЕРЖДЕНИЕ '+digits(step+1),focus:step>0});
+  };
+  draw();
+ }
+ function showJeopardy(){
+  const categories=content.jeopardy, total=categories.reduce((count,row)=>count+row.questions.length,0);
+  let points=0,active=false;
+  const answered=new Map();
+  work.innerHTML=commonHero('ВЫБИРАЙ ТЕМУ И ЦЕНУ',l.title,'Выбери клетку. За верный ответ получишь её стоимость; за ошибку очки не начисляются.')+
+  '<div class="gg-jeoplay"><section class="gg-panel gg-board-panel"><div class="gg-topstats"></div><div class="gg-jeo-board" aria-label="Табло Своя игра"></div></section><section class="gg-question gg-panel"></section></div>';
+  const tier=i=>[100,200,300,400,500][i]||((i+1)*100);
+  const draw=()=>{
+   q('.gg-topstats').innerHTML=stat('Очки',points)+stat('Открыто',answered.size+' / '+total);
+   const maxCols=Math.max(...categories.map(c=>c.questions.length));
+   q('.gg-jeo-board').style.setProperty('--gg-jeo-cols',maxCols);
+   q('.gg-jeo-board').innerHTML=categories.map((c,r)=>'<div class="gg-jeo-row"><div class="gg-cat">'+safe(c.title)+'</div>'+c.questions.map((_,i)=>{
+    const seq=r+':'+i,done=answered.get(seq);
+    return '<button type="button" class="gg-tile '+(done===true?'won':done===false?'lost':'')+'" data-gg-tile="'+seq+'" '+(active||done!==undefined?'disabled':'')+' aria-label="'+safe(c.title+', '+tier(i)+' очков'+(done!==undefined?', сыграно':''))+'">'+(done===true?icon('check',16):done===false?icon('close',16):'')+'<span>'+tier(i)+'</span></button>';
+   }).join('')+'</div>').join('');
+   qa('[data-gg-tile]').forEach(tile=>tile.onclick=()=>open(tile.dataset.ggTile));
+   if(answered.size===total&&!active){
+    q('.gg-question').innerHTML=result('Табло закрыто','Итог: '+points+' очков. Верно решено '+[...answered.values()].filter(Boolean).length+' из '+total+'.','star');
+    q('[data-gg-reset]').onclick=showJeopardy;focus('[data-gg-reset]');
+   }
+  };
+  const open=id=>{
+   if(active||answered.has(id))return;active=true;draw();
+   const [r,i]=id.split(':').map(Number), c=categories[r], [prompt,good,b,d,explain]=c.questions[i], value=tier(i);
+   choiceQuestion(prompt,shuffled([good,b,d]),good,(ok,m)=>{
+    answered.set(id,ok);if(ok)points+=value;draw();
+    after(m,answered.size===total?'Подвести итог':'Вернуться к табло',()=>{
+     active=false;draw();
+     if(answered.size<total){
+      q('.gg-question').innerHTML='<div class="gg-jeo-empty"><span>'+icon('grid',28)+'</span><h3>Выбери следующую клетку</h3><p>Открытый вопрос больше не начисляет очки.</p></div>';
+      focus('.gg-tile:not(:disabled)');
+     }
+    });
+   },{explain,eyebrow:c.title+' · '+value+' ОЧКОВ'});
+   if(matchMedia('(max-width: 760px)').matches)q('.gg-question').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});
+  };
+  q('.gg-question').innerHTML='<div class="gg-jeo-empty"><span>'+icon('grid',28)+'</span><h3>Табло ждёт</h3><p>Выбери любой вопрос: от 100 до '+tier(Math.max(...categories.map(c=>c.questions.length))-1)+' очков.</p></div>';
+  draw();
+ }
+ function showTrail(){
+  cancelPending();
+  const normalized=item=>item[0].normalize('NFC').trim().toLocaleLowerCase('ru').replace(/\s+/g,' ');
+  const unique=[...new Map(content.trail.map(item=>[normalized(item),item])).values()];
+  if(unique.length<16)throw new Error('Trail requires 16 distinct source questions per lesson');
+  const bank=shuffled(unique).slice(0,16), stations=Array.from({length:16},(_,i)=>2+2*i+Math.floor(Math.random()*2));
+  let pos=1,index=0,right=0,die=1,phase='ready';
+  const stage=p=>Math.min(2,Math.floor((p-1)/12));
+  const xy=n=>{const row=Math.floor((n-1)/6),i=(n-1)%6;return [10+(row%2?5-i:i)*16,9+row*16.4]};
+  const mod=theme[2];
+  const rail=mod==='rail'||mod==='coal'||mod==='steel';
+  const pathData=Array.from({length:36},(_,i)=>{const [x,y]=xy(i+1);return (i?'L':'M')+x+' '+y}).join(' ');
+  const pips=cell=>stations.includes(cell);
+  const routeCells=Array.from({length:36},(_,i)=>{
+   const n=i+1,[x,y]=xy(n);
+   return '<div class="gg-cell gg-z'+stage(n)+' '+(pips(n)?'has-q':'')+(n===1?' start':n===36?' finish':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-gg-cell="'+n+'" aria-label="Клетка '+n+(pips(n)?', вопрос':'')+'">'+
+   '<span>'+digits(n)+'</span>'+(n===1?icon('loc',15):n===36?icon('flag',17):pips(n)?'<i>?</i>':'')+'</div>';
+  }).join('');
+  work.innerHTML='<div class="gg-trail-wrap">'+
+  '<div class="gg-trail-head"><div><div class="gg-eyebrow">МАРШРУТ · '+safe(theme[0])+'</div><h3>'+safe(theme[1])+'</h3><p>'+shortName+'</p></div><div class="gg-trailstats" aria-live="polite"></div></div>'+
+  '<div class="gg-trail-layout"><section class="gg-trackpanel" aria-label="Маршрут из 36 клеток"><div class="gg-stagebar">'+theme[4].map((s,i)=>'<span data-gg-stage="'+i+'"><b>0'+(i+1)+'</b>'+safe(s)+'</span>').join('')+'</div>'+
+  '<div class="gg-track" data-terrain="'+mod+'"><div class="gg-land" aria-hidden="true"></div><svg class="gg-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="gg-route-halo" d="'+pathData+'"/>'+
+  (rail?'<path class="gg-sleepers" d="'+pathData+'"/><path class="gg-rails" d="'+pathData+'"/><path class="gg-rail-gap" d="'+pathData+'"/>':'<path class="gg-route-line" d="'+pathData+'"/><path class="gg-route-dash" d="'+pathData+'"/>')+
+  '</svg>'+routeCells+'<div class="gg-mover" style="--x:10%;--y:9%" aria-hidden="true">'+figure(mod)+'</div></div>'+
+  '<div class="gg-legend"><span><i>?</i> Остановка с вопросом</span><span>'+icon('flag',15)+' Финиш</span></div></section>'+
+  '<section class="gg-panel gg-trailside"><div class="gg-rollbox"><div class="gg-dice-place">'+dieHTML(die)+'</div><div><div class="gg-eyebrow">КУБИК МАРШРУТА</div><p class="gg-die-caption">Готов к первому броску</p></div></div>'+
+  '<div class="gg-question"></div><div class="gg-trail-action"></div><p class="gg-track-status" aria-live="polite"></p></section>'+
+  '</div></div>';
+  const mover=q('.gg-mover'),stationPanel=q('.gg-question'),action=q('.gg-trail-action'),status=q('.gg-track-status');
+  const update=()=>{
+   q('.gg-trailstats').innerHTML=stat('Клетка',digits(pos)+' / 36')+stat('Вопросы',index+' / 16')+stat('Ответы',right+' верно');
+   qa('[data-gg-cell]').forEach((cell,i)=>{
+    const n=i+1;cell.classList.toggle('seen',n<pos);cell.classList.toggle('here',n===pos);
+    if(n===pos)cell.setAttribute('aria-current','step');else cell.removeAttribute('aria-current');
+   });
+   qa('[data-gg-stage]').forEach((tag,i)=>tag.classList.toggle('active',i===stage(pos)));
+   const [x,y]=xy(pos);
+   mover.style.setProperty('--x',x+'%');mover.style.setProperty('--y',y+'%');
+   mover.style.setProperty('--heading',mod==='rail'&&Math.floor((pos-1)/6)%2?-1:1);
+   if(mover.dataset.stage!==String(stage(pos))){mover.dataset.stage=stage(pos);mover.innerHTML=figure(mod,stage(pos))}
+   q('.gg-dice-place').innerHTML=dieHTML(die);
+  };
+  const ready=initial=>{
+   phase='ready';
+   stationPanel.innerHTML='<div class="gg-eyebrow">'+(initial?'СТАРТ МАРШРУТА':'СЛЕДУЮЩИЙ ПЕРЕХОД')+'</div><h3>'+safe(theme[4][stage(pos)])+'</h3><p>'+(initial?'Бросай кубик и двигайся по 36 клеткам. Если на пути есть остановка, ты ответишь на вопрос и продолжишь после неё. Всего на маршруте 16 вопросов.':index===16?'Все 16 остановок позади. Теперь доберись до финиша.':'Следующая остановка впереди. Ни один вопрос не перепрыгивается броском.')+'</p>';
+   action.innerHTML=btn('Бросить кубик','gg-primary','data-gg-roll','arrow');
+   q('[data-gg-roll]').onclick=roll;
+   if(!initial)focus('[data-gg-roll]');
+  };
+  const finish=()=>{
+   phase='finished';action.innerHTML='';
+   stationPanel.innerHTML=result('Маршрут пройден',right+' верных ответов из 16. В новом заезде будет другая выборка вопросов.','flag');
+   q('[data-gg-reset]').onclick=showTrail;
+   status.textContent='Финиш: клетка 36 из 36.';
+   focus('[data-gg-reset]');
+  };
+  const ask=()=>{
+   phase='question';action.innerHTML='';
+   const [prompt,good,b,c,explain]=bank[index];
+   status.textContent='Остановка '+(index+1)+' из 16 · клетка '+pos+'.';
+   choiceQuestion(prompt,shuffled([good,b,c]),good,(ok,m)=>{
+    if(ok)right++;index++;update();
+    after(m,'Продолжить маршрут',()=>ready(false));
+   },{explain,eyebrow:'ОСТАНОВКА '+digits(index+1)+' / 16'});
+   if(matchMedia('(max-width: 760px)').matches)stationPanel.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
+  };
+  const roll=()=>{
+   if(phase!=='ready')return;phase='moving';
+   die=1+Math.floor(Math.random()*6);
+   const next=stations[index]??36,dest=Math.min(36,pos+die,next),overshoot=pos+die>dest&&next===dest&&next!==36;
+   const r=q('[data-gg-roll]');r.disabled=true;r.textContent='Движение…';
+   q('.gg-dice-place').classList.add('rolling');
+   q('.gg-die-caption').textContent='Выпало: '+die;
+   status.textContent='Движение до клетки '+dest+(overshoot?' · с остановкой у вопроса':'.');
+   update();
+   const advance=()=>{
+    if(pos<dest){
+     pos++;update();
+     if(!reduced){wait(advance,125);return;}
+     if(pos<dest){advance();return;}
+    }
+    q('.gg-dice-place').classList.remove('rolling');
+    if(pos===36&&index===16)finish();else if(pos===next&&index<16)ask();else ready(false);
+   };
+   wait(advance,reduced?0:150);
+  };
+  update();ready(true);
+ }
+ if(mode==='trail')showTrail();else if(mode==='truth')showTruth();else showJeopardy();
+}

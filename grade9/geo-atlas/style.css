@@ -24,3 +24,104 @@
 @media(prefers-reduced-motion:no-preference){.chapter,.row,.ui-button{transition:background .16s ease,filter .16s ease}}
 .mapJump{display:none}
 @media(max-width:760px){.mapJump{display:inline-flex;position:absolute;bottom:132px;right:10px;background:#fcfcf1;min-height:36px;font-size:11px;padding:4px 7px;border:1px solid #d4dfcc;box-shadow:0 4px 14px #25403218}.mapJump svg{width:13px;height:13px;transform:rotate(90deg)}.geo-label{font-size:9px;letter-spacing:1.04px}}
+
+/* Atlas v2: illustrated lesson cards and the full lesson notebook */
+:root{--accent-notebook:#245b46;--shadow-soft:0 12px 25px #2546380c}
+:focus-visible{outline:2px solid #37775f;outline-offset:3px}
+.section-copy h2:focus{outline:none}
+.atlas-svg,.maparea,.map-point,.geo-label,.maptoolbar,.maplegend{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.map-point:focus-visible circle:first-child{stroke:#26674f}
+.chapter-tone-0{--chapter-accent:#2c6e54;--chapter-faint:#eaf1dd;--chapter-solid:#3b755c}
+.chapter-tone-1{--chapter-accent:#8f5c2c;--chapter-faint:#f5ebd6;--chapter-solid:#88542a}
+.chapter-tone-2{--chapter-accent:#85583e;--chapter-faint:#f2e8de;--chapter-solid:#87543d}
+.chapter-tone-3{--chapter-accent:#356a71;--chapter-faint:#e6eeea;--chapter-solid:#315e66}
+.catalog .sectioncard{padding:18px;border:1px solid #d5dfd0;background:linear-gradient(145deg,#f5f7ea,#edf2e8);box-shadow:var(--shadow-soft)}
+.catalog .sectionhead{padding:0 3px 14px}
+.catalog .lesson-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;gap:12px}
+a.lesson-card{position:relative;display:grid;grid-template-columns:minmax(108px,25%) minmax(0,1fr) 35px;align-items:center;gap:13px;border:1px solid #cdd9c7;background:linear-gradient(115deg,#fcfbf2 32%,var(--chapter-faint));padding:8px 11px 8px 8px;border-radius:15px;min-height:101px;box-shadow:0 4px 10px #395c3609;isolation:isolate;outline-offset:3px}
+a.lesson-card:hover{background:linear-gradient(115deg,#fbfcf4 26%,var(--chapter-faint));border-color:var(--chapter-accent);transform:translateY(-1px)}
+a.lesson-card:active{transform:translateY(0)}
+.lesson-card-art{height:84px;border-radius:9px;overflow:hidden;background:var(--chapter-faint);position:relative}
+.lesson-card-art img{width:100%;height:100%;display:block;object-fit:cover;object-position:67% 54%}
+.lesson-card-art:after{content:'';position:absolute;inset:0;border:1px solid #173b2c26;border-radius:inherit;pointer-events:none}
+.lesson-card-copy{display:grid;gap:4px;min-width:0}
+.lesson-card .num{font-size:9px;letter-spacing:1.04px;color:var(--chapter-accent);font-weight:800}
+.lesson-card .lesson-card-copy>b{font:400 clamp(15px,1.35vw,22px)/1.16 Atlas,Georgia,serif;letter-spacing:-.02em;color:#1b3d31}
+.lesson-card .lesson-card-copy>small{font-size:12px;line-height:1.3;color:#4e675a}
+.card-next{display:grid;place-items:center;width:34px;height:34px;border:1px solid #b8cdbb;background:#fffcf0b5;border-radius:50%;color:var(--chapter-accent)}
+.card-next svg{width:16px;height:16px}
+.hero .heroinner{position:relative}
+.lesson .hero{border:1px solid #2b543c3a;background-position:50% 50%;background-image:linear-gradient(90deg,#0d322bea 0%,#0d322b9d 37%,#0d322b16 82%),var(--hero)}
+.lesson .hero h1{max-width:950px}
+.lesson .hero p{max-width:685px}
+.lesson-rail,.lessonrail{display:grid;gap:12px;align-content:start;min-width:0}
+#readingPane{min-width:0}
+.lessonbody{align-items:start}
+.theory-lead{background:linear-gradient(125deg,#fcfcf3 50%,#e8efdf);border:1px solid #cbd9c8;box-shadow:var(--shadow-soft)}
+.lesson-index{margin:12px 0;padding:16px 19px;border:1px solid #cfddcb;border-radius:15px;background:#edf3e6}
+.lesson-index-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.index-link{justify-content:flex-start;white-space:normal;text-align:left;font-size:12px;color:#315b49;min-height:36px;border:1px solid #ccdccc;border-radius:9px;background:#f8faef;padding:7px 10px}
+.full-theory{display:grid;gap:12px}
+.theory-section{display:grid;grid-template-columns:39px minmax(0,1fr);gap:14px;border:1px solid #d1d9cb;border-left:3px solid var(--chapter-accent);scroll-margin-top:14px;background:linear-gradient(120deg,#fdfcf4 30%,var(--chapter-faint));box-shadow:var(--shadow-soft);padding:19px}
+.section-marker{display:grid;place-items:center;height:39px;width:39px;background:var(--chapter-solid);color:#fff7e6;border-radius:11px;font-size:13px;font-weight:700;letter-spacing:.07em;margin-top:1px}
+.section-copy h2{font-size:clamp(23px,2.4vw,32px);margin:2px 0 10px;overflow-wrap:break-word}
+.section-copy p{font-size:15px;line-height:1.64;max-width:78ch}
+.section-copy p+p{margin-top:9px}
+.section-copy ul{padding-left:22px;margin:10px 0 0;color:#3e5a4f;font-size:14px;line-height:1.55}
+.section-copy li+li{margin-top:5px}
+.table-wrap{max-width:100%;overflow:auto;margin-top:12px;border:1px solid #c9d6c6;border-radius:10px;background:#fbfcf5}
+.table-wrap table{border-collapse:collapse;text-align:left;width:100%;font-size:13px;line-height:1.4;color:#244b39}
+.table-wrap :is(th,td){vertical-align:top;padding:9px;border-bottom:1px solid #d9e3d3}
+.table-wrap th{background:#e2ecdc}.table-wrap tr:last-child td{border-bottom:0}
+.gameAccess{padding:18px 20px;border:1px solid #cddacc;border-radius:15px;background:linear-gradient(140deg,#f2f5e8,#e6efe1);color:#234936}
+.gameAccess h3{margin:6px 0;font-size:26px}
+.gameAccess p{font-size:14px;color:#3c6551;line-height:1.45;margin-bottom:10px}
+.gameSideButton{background:#fafcf3;border:1px solid #c6d9c6;color:#225741}
+.games-cover{background:linear-gradient(135deg,#fcfcf4,#edf3e7)}
+.games-shelf{display:grid;gap:11px;margin-top:16px}
+.game-entry{display:grid;grid-template-columns:54px minmax(0,1fr) 22px;gap:13px;text-align:left;white-space:normal;justify-content:initial;color:#234637;border:1px solid #cbdcc9;border-radius:14px;padding:12px;width:100%;background:#edf4e5;min-height:105px}
+.game-entry.game-jeopardy{background:#f4efdd;border-color:#e4d7b8}
+.game-entry.game-trail{background:#e7f0eb;border-color:#ccddd5}
+.game-icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:#215b44;color:#fff4d8}
+.game-jeopardy .game-icon{background:#855b2f}
+.game-trail .game-icon{background:#31676a}
+.game-icon svg{width:26px;height:26px}
+.game-entry-copy{display:grid;gap:3px}
+.game-entry-copy b{font-size:15px}
+.game-entry-copy>small{font-size:10px;font-weight:750;color:#416d57;letter-spacing:.055em}
+.game-entry-copy>span{font-size:12px;color:#3d6153}
+#gamesTab.active{background:#e0ede0}
+@media(min-width:950px){.lessonrail{position:sticky;top:14px}}
+@media(max-width:850px){.lesson-card .lesson-card-copy>small{font-size:11px}a.lesson-card{grid-template-columns:80px minmax(0,1fr) 27px;gap:8px}.card-next{width:26px;height:26px}}
+@media(max-width:615px){
+ .catalog .sectioncard{padding:10px}
+ .catalog .sectionhead{padding-bottom:9px}
+ .catalog .lesson-cards{grid-template-columns:1fr;gap:8px}
+ a.lesson-card{min-height:86px;padding:6px;grid-template-columns:80px minmax(0,1fr) 28px}
+ .lesson-card-art{height:72px}
+ .lesson-card .lesson-card-copy>b{font-size:17px}
+ .lesson-card .lesson-card-copy>small{font-size:11px}
+ .lesson .hero{background-image:linear-gradient(90deg,#0d322be8,#0d322ba9 63%,#0d322b62),var(--hero)}
+ .lesson .heroinner{padding-bottom:15px}.lesson .hero h1{overflow-wrap:break-word}
+ .tabs{gap:1px}.tabs button{padding-inline:6px;font-size:10px;gap:3px;min-height:42px}
+ .tabs button svg{width:13px;height:13px}
+ .lessonrail,#readingPane{width:100%}
+ .theory-section{grid-template-columns:27px minmax(0,1fr);gap:8px;padding:12px;scroll-margin-top:8px}
+ .section-marker{width:27px;height:28px;border-radius:7px;font-size:10px}
+ .section-copy h2{font-size:21px;line-height:1.2}
+ .section-copy p,.section-copy ul{font-size:13.5px}
+ .lesson-index{padding:12px}.lesson-index-links{grid-template-columns:1fr}
+ .index-link{min-height:35px;font-size:11px}
+ .gameAccess{padding:13px}
+ .gameAccess h3{font-size:23px}
+ .table-wrap table{min-width:330px}
+ .game-entry{grid-template-columns:38px minmax(0,1fr) 16px;gap:7px;padding:9px}
+ .game-icon{width:38px;height:38px;border-radius:10px}.game-icon svg{width:20px;height:20px}
+ .game-entry-copy b{font-size:13px}
+}
+.lesson .tabs{position:sticky;top:0;z-index:5;background:#f4f4e9f5;backdrop-filter:blur(10px);box-shadow:0 6px 12px #26432e05;padding-top:5px}
+.theory-section{scroll-margin-top:70px}
+@media(max-width:615px){.lesson .tabs{padding-top:2px}.theory-section{scroll-margin-top:53px}}
+.lesson-index{display:block}
+@media(max-width:615px){.catalog .hero{min-height:235px}.catalogtools{margin-top:13px}.game-entry{min-height:84px}.games-shelf{gap:7px;margin-top:12px}}
+#geoGameDialog .gg-work:focus{outline:none}

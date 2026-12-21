@@ -14,7 +14,9 @@ const btn=(label,icon='',cls='',attrs='')=>'<button type="button" class="'+cls+'
 const link=(label,href,icon='',cls='')=>'<a class="ui-button '+cls+'" href="'+href+'">'+(icon?I(icon):'')+esc(label)+'</a>';
 const chip=(label,cls='')=>'<span class="chip '+cls+'">'+esc(label)+'</span>';
 const N=n=>String(n).padStart(2,'0');
-const main=$('#main'), dlg=$('#practice'), pd=$('#progressDialog');
+const main=$('#main'), dlg=$('#practice'), pd=$('#progressDialog'), gameDlg=$('#geoGameDialog');
+let gameOpener=null;
+gameDlg.addEventListener('close',()=>{if(gameOpener?.isConnected)gameOpener.focus();gameOpener=null});
 let current=null, group=0, search='', tab='theory', opener=null, cleanupMap=()=>{};
 const key='school.geo9.atlas.lessons.1';
 let progress={last:0,labs:{},checks:{},boards:{}};
@@ -29,19 +31,19 @@ $('#subjectToggle').innerHTML=I('map');
 $('#allSubjects').insertAdjacentHTML('afterbegin',I('grid'));
 $('#contentsLink').insertAdjacentHTML('afterbegin',I('book'));
 save();
-const art=[1,11,6,19,5,5,12,5,17,5,0,6,6,6,18];
-const captions=['Хозяйство и транспорт','Портовый город','Производство','Ресурсы и отрасли','Топливо и энергия','Добыча нефти','Северные районы','Электроэнергетика','Природные условия','Энергетика','Южный Урал','Металлургическое производство','Металлургическое производство','Промышленное производство','Порт и производство'];
+const artStem=n=>'/art/thumb-'+N(n)+'.webp';
+const expanded=n=>typeof geoExpanded!=='undefined'?geoExpanded.find(item=>item.n===n):null;
 function hero(title,sub,label,button='',l=null){
- const artId=l?art[l.n-1]:0;
- return '<section class="hero" '+(artId?'style="--hero:url(../illustrations/geography/'+N(artId)+'.webp)"':'')+'><div class="heroinner"><div class="eyebrow">'+I('loc')+esc(label)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p>'+button+'</div><span class="photoloc">'+I('mount')+esc((artId?captions[l.n-1]:'Южный Урал')+' · иллюстрация')+'</span></section>';
+ const selectedArt=l?'url(./art/'+N(l.n)+'.webp)':'url(./ural.webp)';
+ return '<section class="hero" style="--hero:'+selectedArt+'"><div class="heroinner"><div class="eyebrow">'+I('loc')+esc(label)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p>'+button+'</div></section>';
 }
 const norm=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
 function rows(){
  const g=chapters[group];
  const query=norm(search);
- const list=query?lessons.filter(l=>norm(l.title+' '+l.lead+' '+l.body+' '+l.notes.flat().join(' ')+' '+(atlases[l.type]?.points.map(p=>p[0]).join(' ')||'')).includes(query)):lessons.filter(l=>l.group===group);
+ const list=query?lessons.filter(l=>norm(l.title+' '+l.lead+' '+l.body+' '+l.notes.flat().join(' ')+' '+(expanded(l.n)?.sections.map(x=>x.title).join(' ')||'')+' '+(atlases[l.type]?.points.map(p=>p[0]).join(' ')||'')).includes(query)):lessons.filter(l=>l.group===group);
  $('#lessonList').innerHTML='<div class="sectionhead"><div><div class="eyebrow greenink">'+(query?'ПОИСК':'ГЛАВА '+N(group+1))+'</div><h3>'+esc(query?'Результаты поиска':g[0])+'</h3></div>'+chip(query?'Найдено: '+list.length:'Уроки '+N(g[2])+'–'+N(g[3]))+'</div>'+
- (list.length?'<div class="rowgrid" style="--row-count:'+Math.ceil(list.length/2)+'">'+list.map(l=>'<a href="#urok-'+l.n+'" class="row '+(l.n===progress.last?'picked':'')+'"><span class="num">Урок '+N(l.n)+'</span><b>'+esc(l.title)+'</b>'+(done(l.n)?chip('Пройден','green'):l.n===progress.last?chip('Продолжить','green'):'')+I('arrow')+'</a>').join('')+'</div>':'<p class="empty">Ничего не нашлось. Попробуй «нефть», «сталь» или «газ».</p>');
+ (list.length?'<div class="rowgrid lesson-cards">'+list.map(l=>'<a href="#urok-'+l.n+'" class="row lesson-card chapter-tone-'+l.group+'"><div class="lesson-card-art"><img alt="" src="./geo-atlas'+artStem(l.n)+'" loading="lazy" decoding="async" width="420" height="217"></div><span class="lesson-card-copy"><span class="num">УРОК '+N(l.n)+(done(l.n)?' · ПРОЙДЕН':'')+'</span><b>'+esc(l.title)+'</b><small>'+esc(l.lead)+'</small></span><span class="card-next">'+I('arrow')+'</span></a>').join('')+'</div>':'<p class="empty">Ничего не нашлось. Попробуй «нефть», «сталь» или «газ».</p>');
 }
 function catalog(){
  current=null;document.body.className='catalog';document.title='География · Школьный портал';
@@ -58,22 +60,40 @@ function lesson(l){
  document.body.className='lesson';document.title=l.title+' · География';
  main.innerHTML='<div class="lessonbar">'+link('К оглавлению','#course','back','back')+chip('Глава '+N(l.group+1)+' · '+chapters[l.group][0])+'</div>'+
  hero(l.title,l.lead,'ГЛАВА '+N(l.group+1)+' · УРОК '+N(l.n),'',l)+
- '<div class="tabs" aria-label="Режим урока">'+btn('Теория','book','active','id="theoryTab" aria-pressed="true"')+btn('Практикум','map','','id="practiceTab"')+btn('Проверка','check','','id="checkTab" aria-pressed="false"')+'</div><div class="lessonbody"><div id="readingPane"></div>'+
+ '<div class="tabs" aria-label="Режим урока">'+btn('Теория','book','active','id="theoryTab" aria-pressed="true"')+btn('Практикум','map','','id="practiceTab"')+btn('Проверка','check','','id="checkTab" aria-pressed="false"')+btn('Игры','grid','','id="gamesTab" aria-pressed="false"')+'</div><div class="lessonbody"><div id="readingPane"></div><div class="lessonrail">'+
  '<aside class="practi"><div class="eyebrow">'+I('layer')+' '+(atlases[l.type]?'ИНТЕРАКТИВНЫЙ АТЛАС':'ИНТЕРАКТИВНЫЙ ПРАКТИКУМ')+'</div><h3>'+esc(l.practice[0])+'</h3><p>'+esc(l.practice[1])+'</p>'+
- btn('Открыть практикум','map','solid light','id="openLab"')+'<small class="labdone" id="labDone" '+(progress.labs[l.n]?'':'hidden')+'>✓ Практикум выполнен</small></aside></div>'+
+ btn('Открыть практикум','map','solid light','id="openLab"')+'<small class="labdone" id="labDone" '+(progress.labs[l.n]?'':'hidden')+'>✓ Практикум выполнен</small></aside><aside class="gameAccess"><div class="eyebrow greenink">'+I('grid')+' ЗАКРЕПЛЕНИЕ</div><h3>Три игры по уроку</h3><p>Быстрый раунд, очки за сложность и маршрут из 36 клеток.</p>'+btn('Выбрать игру','grid','gameSideButton','id="gameShortcut"')+'</aside></div></div>'+
  '<nav class="lessonfoot" aria-label="Соседние уроки">'+link(l.n>1?'Урок '+N(l.n-1)+' · Назад':'Оглавление',l.n>1?'#urok-'+(l.n-1):'#course','back','back')+
  link(l.n<lessons.length?'Урок '+N(l.n+1)+' · Дальше':'К оглавлению',l.n<lessons.length?'#urok-'+(l.n+1):'#course','arrow','back')+'</nav>';
  $('#openLab').onclick=$('#practiceTab').onclick=e=>openLab(l,e.currentTarget);
  $('#theoryTab').onclick=()=>showPanel(l,'theory');
  $('#checkTab').onclick=()=>showPanel(l,'check');
+ $('#gamesTab').onclick=$('#gameShortcut').onclick=()=>{showPanel(l,'games');$('#gamesTab').scrollIntoView({block:'nearest'});};
  showPanel(l,tab);
 }
 function showPanel(l,which){
  tab=which;
- for(const t of ['theory','check']){const b=$('#'+t+'Tab');b.classList.toggle('active',t===which);b.setAttribute('aria-pressed',String(t===which))}
+ for(const t of ['theory','check','games']){const b=$('#'+t+'Tab');b.classList.toggle('active',t===which);b.setAttribute('aria-pressed',String(t===which))}
  const p=$('#readingPane');
  if(which==='theory'){
-  p.innerHTML='<section class="reading"><div class="eyebrow greenink">САМОЕ ВАЖНОЕ</div><h2>'+esc(l.h)+'</h2><p>'+esc(l.body)+'</p><div class="flow">'+l.flow.map(([k,d],i)=>(i?I('arrow'):'')+'<div>'+I(['mount','train','plant'][i])+'<b>'+esc(k)+'</b><small>'+esc(d)+'</small></div>').join('')+'</div></section><div class="notes">'+l.notes.map(([k,d])=>'<details><summary>'+esc(k)+'</summary><p>'+esc(d)+'</p></details>').join('')+'</div>';
+  const chapter=expanded(l.n);
+  const sections=chapter?.sections||l.notes.map(([title,text])=>({title,paragraphs:[text]}));
+  p.innerHTML='<section class="reading theory-lead"><div class="eyebrow greenink">САМОЕ ВАЖНОЕ</div><h2>'+esc(l.h)+'</h2><p>'+esc(l.body)+'</p><div class="flow">'+l.flow.map(([k,d],i)=>(i?I('arrow'):'')+'<div>'+I(['mount','train','plant'][i])+'<b>'+esc(k)+'</b><small>'+esc(d)+'</small></div>').join('')+'</div></section>'+
+  '<nav class="lesson-index" aria-label="Содержание урока"><div class="eyebrow greenink">'+I('book')+' СОДЕРЖАНИЕ УРОКА</div><div class="lesson-index-links">'+sections.map((s,i)=>btn(s.title,'','index-link','data-part="'+i+'"')).join('')+'</div></nav>'+
+  '<div class="full-theory chapter-tone-'+l.group+'">'+sections.map((s,i)=>'<section class="reading theory-section" id="part-'+i+'"><div class="section-marker" aria-hidden="true">'+N(i+1)+'</div><div class="section-copy"><h2 tabindex="-1">'+esc(s.title)+'</h2>'+
+   (s.paragraphs||[]).map(t=>'<p>'+esc(t)+'</p>').join('')+(s.bullets?.length?'<ul>'+s.bullets.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+
+   (s.table?.head?.length?'<div class="table-wrap" role="region" aria-label="'+esc(s.title+': таблица')+'" tabindex="0"><table><thead><tr>'+s.table.head.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+s.table.rows.map(row=>'<tr>'+row.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+
+   '</div></section>').join('')+'</div>';
+  $$('.index-link',p).forEach(b=>b.onclick=()=>{const section=$('#part-'+b.dataset.part);section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});$('h2',section).focus({preventScroll:true});});
+ }else if(which==='games'){
+  const d=expanded(l.n);
+  const meta=[
+   ['truth','ПРАВДА ИЛИ ЛОЖЬ','Проверь, где факт, а где ошибка.',(d?.tf?.length||10)+' утверждений','check','01'],
+   ['jeopardy','СВОЯ ИГРА','Выбирай тему и стоимость вопроса.',(d?.jeopardy?.reduce((a,c)=>a+c.questions.length,0)||12)+' вопросов','grid','02'],
+   ['trail','ТЕМАТИЧЕСКАЯ БРОДИЛКА','Веди фишку через этапы урока и отвечай на вопросы по пути.','36 клеток · 16 вопросов за партию','train','03']
+  ];
+  p.innerHTML='<section class="reading games-cover"><div class="eyebrow greenink">ИГРЫ ПО УРОКУ '+N(l.n)+'</div><h2>Закрепи тему в игре</h2><p>Три разных режима. Практикум остаётся отдельной частью урока.</p><div class="games-shelf">'+meta.map(([mode,title,desc,count,icon,n])=>'<button type="button" class="game-entry game-'+mode+'" data-game="'+mode+'"><span class="game-icon">'+I(icon)+'</span><span class="game-entry-copy"><small>РЕЖИМ '+n+'</small><b>'+esc(title)+'</b><span>'+esc(desc)+'</span><small>'+esc(count)+'</small></span>'+I('arrow')+'</button>').join('')+'</div></section>';
+  $$('[data-game]',p).forEach(b=>b.onclick=()=>{gameOpener=b;geoGame(l,b.dataset.game,gameDlg);gameDlg.showModal();gameDlg.querySelector('.gg-work')?.focus({preventScroll:true});});
  }else{
   p.innerHTML='<section class="reading"><div class="eyebrow greenink">ПРОВЕРКА УРОКА</div><h2>Проверь себя</h2><p>Два коротких вопроса. После ответа откроется объяснение.</p><div id="quickQuestions"></div><small id="checkDone" class="labdone" '+(progress.checks[l.n]?.length===l.quiz.length?'':'hidden')+'>✓ Проверка пройдена</small></section>';
   l.quiz.forEach((question,i)=>{
@@ -88,6 +108,7 @@ function showPanel(l,which){
 const legacy={1:2,2:1,4:2,5:5,6:11,7:14};
 function route(focus){
  if(dlg.open)dlg.close();
+ if(gameDlg.open)gameDlg.close();
  const hash=location.hash;
  let m=hash.match(/^#urok-(\d+)$/);
  if(!m){
@@ -288,7 +309,8 @@ function mapLab(l,data){
  });
  const zoom=factor=>{scale=Math.min(2.8,Math.max(.65,scale*factor));paint()};
  $('#zoomIn').onclick=()=>zoom(1.25);$('#zoomOut').onclick=()=>zoom(.8);$('#zoomReset').onclick=()=>{shift=[0,0];scale=1;paint()};
- s.onpointerdown=e=>{if(e.target.closest('.map-point')||e.button!==0)return;drag={x:e.clientX,y:e.clientY,a:shift[0],b:shift[1],moved:false};s.setPointerCapture(e.pointerId)};
+ s.addEventListener('dragstart',e=>e.preventDefault());
+ s.onpointerdown=e=>{if(e.target.closest('.map-point')||e.button!==0)return;const sel=window.getSelection();if(sel?.anchorNode&&s.contains(sel.anchorNode))sel.removeAllRanges();drag={x:e.clientX,y:e.clientY,a:shift[0],b:shift[1],moved:false};s.setPointerCapture(e.pointerId)};
  s.onpointermove=e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=drag.moved||Math.abs(dx)+Math.abs(dy)>4;shift=[drag.a+dx,drag.b+dy];paint()}};
  s.onpointerup=s.onpointercancel=()=>{drag=null};
  $('#mapJump').onclick=()=>$('#mapTask').scrollIntoView({block:'start'});
