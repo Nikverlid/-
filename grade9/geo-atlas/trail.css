@@ -1,0 +1,148 @@
+/* Expedition board: ink surround, tactile terrain and a clean field journal. */
+#geoGameDialog .gg-shell[data-mode="trail"]{
+ --trail-ink:#192a30;--trail-quiet:#53646a;--trail-teal:#0d695c;
+ background:radial-gradient(ellipse at 18% 0%,#faf8ed 0,transparent 58%),linear-gradient(135deg,#e5e9e3,#ecf0e9 55%,#deded0);
+}
+#geoGameDialog [data-mode="trail"] .gg-head{
+ background:#16262c;border-bottom:1px solid #54645f;box-shadow:none;
+}
+#geoGameDialog [data-mode="trail"] .gg-headmark{border-color:#819886;background:#28423d;box-shadow:none;color:#ddedcb}
+#geoGameDialog [data-mode="trail"] .gg-head .gg-eyebrow{color:#c3d6c9}
+#geoGameDialog .gg-trail-wrap{max-width:1330px;margin:auto}
+#geoGameDialog .gg-trail-head{
+ margin:1px 0 15px;padding:4px 0 13px;background:none;border:0;border-bottom:1px solid #9ea99d;border-radius:0;box-shadow:none;
+}
+#geoGameDialog .gg-trail-head .gg-eyebrow{color:#32624f;letter-spacing:2px;font-size:10px}
+#geoGameDialog .gg-trail-head h3{color:var(--trail-ink);font-size:clamp(28px,4vw,47px);letter-spacing:-.052em}
+#geoGameDialog .gg-trail-head p{color:var(--trail-quiet);font-size:13px;font-weight:600}
+#geoGameDialog .gg-trailstats{gap:7px}
+#geoGameDialog .gg-trailstats .gg-stat{
+ border:1px solid #aebcb1!important;border-radius:12px;background:#fbfcf4;min-width:100px;
+ padding:8px 13px;box-shadow:0 2px 3px #16262c0d;
+}
+#geoGameDialog .gg-trailstats .gg-stat>span{color:#44655c;font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+#geoGameDialog .gg-trailstats .gg-stat>strong{color:#1b342e;font-size:20px;margin-top:3px}
+#geoGameDialog .gg-trailstats .gg-stat:last-child{background:#e2eee2}
+#geoGameDialog .gg-trail-layout{gap:15px;grid-template-columns:minmax(0,1fr) clamp(269px,27vw,350px)}
+#geoGameDialog .gg-trackpanel{
+ background:#1b2b30;border:1px solid #13252a;border-radius:16px;box-shadow:0 13px 25px #24372d31,0 1px 3px #071a20a1;
+}
+#geoGameDialog .gg-atlas-meta{
+ min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;
+ text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.55px;color:#eaebd3;
+ background:linear-gradient(90deg,#283d39,#1c2f35);border-bottom:1px solid #899684;
+}
+#geoGameDialog .gg-atlas-meta>span{display:flex;align-items:center;gap:8px}
+#geoGameDialog .gg-atlas-meta .gg-atlas-compass{font-size:19px;color:#debe7f;gap:4px}
+#geoGameDialog .gg-atlas-compass b{font-size:10px;font-weight:800;color:#e3ddc1}
+#geoGameDialog .gg-track{
+ background:#426456;height:clamp(373px,56dvh,640px);
+ box-shadow:inset 0 0 23px #12272569;
+}
+#geoGameDialog .gg-track::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ box-shadow:inset 0 0 24px #101b2680,inset 0 0 0 1px #fff3c54a;
+}
+#geoGameDialog .gg-world{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#geoGameDialog .gg-route{z-index:1}
+#geoGameDialog .gg-route-halo{stroke:#243834e6;stroke-width:11}
+#geoGameDialog .gg-route-line{stroke:#ccb88e;stroke-width:7}
+#geoGameDialog .gg-route-dash{stroke:#fff2c3;stroke-width:1.2;stroke-dasharray:3 7}
+#geoGameDialog .gg-sleepers{stroke:#8b7651;stroke-width:12;stroke-dasharray:2 6}
+#geoGameDialog .gg-rails{stroke:#d9ceaa;stroke-width:6.5}
+#geoGameDialog .gg-rail-gap{stroke:#4e4c3a;stroke-width:3}
+#geoGameDialog .gg-route-done{
+ stroke:#a6e2b9;stroke-width:2;stroke-dasharray:var(--route-progress,0) 100;
+ transition:stroke-dasharray .16s linear;
+}
+#geoGameDialog .gg-cell,#geoGameDialog .gg-cell:is(.gg-z1,.gg-z2){
+ z-index:2;isolation:isolate;width:clamp(35px,4.2vw,58px);height:clamp(28px,3.55vw,43px);border-radius:8px;
+ border:1px solid #e8e0b9;color:#fff4d6;background:linear-gradient(155deg,#3b5752,#233b3b 53%,#263331);
+ box-shadow:0 5px 0 #182925,0 7px 8px #112120b0,inset 0 0 0 2px #12252549,inset 0 2px #fbefd946;
+ font-size:clamp(11px,1.26vw,19px);font-weight:800;letter-spacing:.03em;text-shadow:0 1px 1px #0f2527;
+}
+#geoGameDialog .gg-cell:before{content:"";position:absolute;inset:3px;border:1px solid #e7e0b257;border-radius:4px;pointer-events:none}
+#geoGameDialog .gg-cell.seen:not(.answered-correct,.answered-incorrect){color:#e1e9d8;background:#3e5349;opacity:.83}
+#geoGameDialog .gg-cell:is(.start,.finish){
+ color:#322719;background:linear-gradient(155deg,#fff1bc,#e5b969 62%,#bd8c43);
+ box-shadow:0 5px 0 #775631,0 7px 8px #112120a1,inset 0 0 0 2px #f2d89a;text-shadow:none;
+}
+#geoGameDialog .gg-cell.answered-correct{color:#eaffe6;background:linear-gradient(155deg,#427961,#1c473a);border-color:#c5e0a6}
+#geoGameDialog .gg-cell.answered-incorrect{color:#fff3dd;background:linear-gradient(155deg,#986753,#643f36);border-color:#efbca4}
+#geoGameDialog .gg-cell.here{
+ z-index:3;opacity:1;color:#122d27;background:linear-gradient(155deg,#fffcee,#caedc3 58%,#b4d79b);
+ box-shadow:0 4px 0 #466956,0 0 0 3px #f5ffe7,0 0 19px 6px #b0f3aeaa,inset 0 0 0 2px #e6f4ce;
+ text-shadow:none;border-color:#264c39;
+}
+#geoGameDialog .gg-cell.here :is(span,svg,i){transform:none}
+#geoGameDialog .gg-mover{
+ z-index:4;width:clamp(44px,6.8vw,95px);transform:translate(-50%,calc(-100% - 6px));
+ filter:drop-shadow(0 3px 4px #102521aa) drop-shadow(0 0 5px #f0ffe0a2);
+}
+#geoGameDialog .gg-stagebar{
+ border-top:1px solid #849484;border-bottom:0;gap:1px;padding:0;background:#43564e;
+}
+#geoGameDialog .gg-stagebar span{
+ padding:8px 10px;color:#e7ebd8;background:#23383a!important;border:0;border-radius:0;
+ min-height:42px;font-size:11px;
+}
+#geoGameDialog .gg-stagebar b{background:#526158;color:#fff5d8;border-radius:5px}
+#geoGameDialog .gg-stagebar span.active{
+ color:#fbf0d2;background:#334a40!important;box-shadow:inset 0 -3px #e8c689;
+}
+#geoGameDialog .gg-stagebar span.active b{color:#302918;background:#f1d395}
+#geoGameDialog .gg-stagebar span.passed b{background:#518165;color:#f0ffe9}
+#geoGameDialog .gg-trailside{
+ padding:17px;border-radius:15px;border:1px solid #aab8ad;background:#fbfcf4;
+ box-shadow:0 8px 20px #24372d1e;
+}
+#geoGameDialog .gg-trailside .gg-rollbox{padding-bottom:13px;border-color:#ccd8c9;margin-bottom:16px}
+#geoGameDialog .gg-trailside .gg-eyebrow{color:#3a6055;letter-spacing:1.3px}
+#geoGameDialog .gg-trailside .gg-question h3{color:#203336;font-size:clamp(20px,2.4vw,28px)}
+#geoGameDialog .gg-trailside .gg-question p{color:#53646a;font-size:13px}
+#geoGameDialog .gg-trailside .gg-opt{border-color:#aabfba;background:#f0f5eb}
+#geoGameDialog .gg-trailside .gg-opt:hover:not(:disabled){background:#e6f1e4}
+#geoGameDialog .gg-trailside .gg-opt.gg-right{background:#d7efd8;border-color:#638d66}
+#geoGameDialog .gg-trailside .gg-opt.gg-wrong{background:#fae3d6;border-color:#a97363}
+#geoGameDialog .gg-trail-action button,#geoGameDialog .gg-trailside .gg-qactions button{
+ border:1px solid #275d4e;color:#fbfff1;background:linear-gradient(135deg,#277064,#164b44);
+ box-shadow:inset 0 1px #cce4d347,0 4px 8px #204a3f39;min-height:44px;
+}
+#geoGameDialog .gg-trail-action button:hover:not(:disabled),#geoGameDialog .gg-trailside .gg-qactions button:hover{background:#276658}
+#geoGameDialog .gg-trailside .gg-track-status{margin:0;color:#526960}
+#geoGameDialog .gg-trailside .gg-track-status:not(:empty){margin-top:7px}
+#geoGameDialog .gg-boosts{
+ display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11px;color:#405f56;
+ letter-spacing:.25px;
+}
+#geoGameDialog .gg-boosts b{font-size:11px;color:#25443a}
+#geoGameDialog .gg-trail-rules{padding:10px 0 0;border-top:1px solid #d5dccd;margin-top:13px;font-size:12px;color:#435b52}
+#geoGameDialog .gg-trail-rules summary{cursor:pointer;font-weight:800}
+#geoGameDialog .gg-trail-rules p{margin:7px 0 0}
+@media(min-width:761px) and (max-width:1080px){
+ #geoGameDialog .gg-trail-layout{gap:12px;grid-template-columns:minmax(0,1fr) 264px}
+}
+@media(max-width:760px){
+ #geoGameDialog .gg-trail-head{padding-bottom:9px;gap:8px;margin-bottom:8px}
+ #geoGameDialog .gg-trail-head h3{font-size:clamp(23px,6vw,32px)}
+ #geoGameDialog .gg-trailstats .gg-stat{min-width:0;padding:4px 8px;border-radius:6px}
+ #geoGameDialog .gg-trailstats .gg-stat>span{font-size:9px;letter-spacing:.5px}
+ #geoGameDialog .gg-trailstats .gg-stat>strong{font-size:15px;margin-top:0}
+ #geoGameDialog .gg-trail-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+ #geoGameDialog .gg-trackpanel{border-radius:11px}
+ #geoGameDialog .gg-atlas-meta{min-height:31px;padding:0 9px}
+ #geoGameDialog .gg-track{height:clamp(252px,40dvh,415px)}
+ #geoGameDialog .gg-cell,#geoGameDialog .gg-cell:is(.gg-z1,.gg-z2){width:clamp(27px,8.5vw,47px);height:clamp(22px,6.3vw,36px);border-radius:6px}
+ #geoGameDialog .gg-cell:before{inset:2px;border-radius:3px}
+ #geoGameDialog .gg-cell svg{width:9px;height:9px}
+ #geoGameDialog .gg-mover{width:clamp(36px,11vw,65px);transform:translate(-50%,calc(-100% - 8px))}
+ #geoGameDialog .gg-stagebar span{padding:4px;gap:4px;min-height:37px;font-size:9px}
+ #geoGameDialog .gg-stagebar span b{font-size:8px;padding:3px}
+ #geoGameDialog .gg-trailside{padding:11px;border-radius:11px}
+ #geoGameDialog .gg-trailside .gg-rollbox{padding-bottom:8px;margin-bottom:9px}
+ #geoGameDialog .gg-trailside>.gg-question{order:2}
+ #geoGameDialog .gg-trailside>.gg-trail-action{order:1;margin:0 0 8px}
+ #geoGameDialog .gg-trailside>.gg-track-status{order:3}
+ #geoGameDialog .gg-trailside>.gg-trail-rules{order:4}
+ #geoGameDialog .gg-trailside>.gg-trail-action:empty{margin:0}
+}

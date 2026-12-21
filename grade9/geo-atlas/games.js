@@ -50,8 +50,14 @@ function geoGame(l,mode,dlg){
   const light='#fff1bd',white='#eaf6eb',navy='#273c3b';
   if(k==='rail')return shell(base+'<path d="M8 47V33h21l5-12h25l7 8h14l10 15v7H8z" fill="#d08a50" stroke="'+light+'" stroke-width="2.4"/><path d="M37 24h18v13H33z" fill="#284947"/><path d="M59 37h15m-48 4H11m74 1h-9" stroke="'+light+'" stroke-width="2"/><path d="M13 30h9m-4-3v5" stroke="#d7a268" stroke-width="3"/><circle cx="28" cy="50" r="7" '+wheel+'/><circle cx="64" cy="50" r="7" '+wheel+'/>');
   if(k==='sea')return shell(base+'<path d="M6 39h83L76 54H25z" fill="#358b85" stroke="'+light+'" stroke-width="2.4"/><path d="M24 39V28h19v11m6 0V22h15v17m5 0V28h10v11" fill="#ecd49a" stroke="#396968" stroke-width="1.5"/><path d="M47 22V10m-3 4h13" stroke="'+white+'" stroke-width="2.2"/><path d="M11 56q8-5 16 0t16 0 16 0 16 0 12 0" fill="none" stroke="#7ee0d2" stroke-width="2.8"/>');
-  if(k==='steel'&&stage===0)return shell(base+'<path d="M20 53V28l12-12h28l11 12v25z" fill="#9d6550" stroke="'+light+'" stroke-width="2.4"/><rect x="29" y="31" width="31" height="22" rx="3" fill="#481e1b"/><path d="M33 53c-3-10 8-11 9-21 1 9 8 7 6 16 4-2 7-4 8-8 3 5 4 9 2 13" fill="#ff985a"/><path d="M29 20V10h8v8m26 6V12h7v16" fill="#859b85" stroke="'+light+'" stroke-width="2"/>');
-  if(k==='steel'&&stage===2)return shell(base+'<rect x="12" y="17" width="64" height="37" rx="4" fill="#44676b" stroke="'+light+'" stroke-width="2.4"/><path d="M17 25h53v20H17z" fill="#263e3b"/><path d="M22 40h45l17 10H37z" fill="#df8750" stroke="'+light+'" stroke-width="1.6"/><path d="M11 54h76m-57-21h27" stroke="'+white+'" stroke-width="3" stroke-linecap="round"/>');
+  if(k==='steel'){
+   const loads=[
+    '<path d="m13 34 10-10 8 3 8-11 13 7 9-5 12 16z" fill="#9d6d54" stroke="#eac794" stroke-width="2"/><path d="m28 30 10-6 7 4m9-4 9 2" fill="none" stroke="#ffd798" stroke-width="2"/>',
+    '<path d="M17 33q-7-8 1-13t19 0h24q9 0 9 13z" fill="#d5603f" stroke="#ffd195" stroke-width="2"/><path d="M22 24h41m-41 4h41" stroke="#ffae6c" stroke-width="2" stroke-linecap="round"/>',
+    '<path d="m15 33 11-13h26l7 6 9-6h10l4 4-10 9z" fill="#98b9aa" stroke="#f4efce" stroke-width="2"/><path d="m29 23-7 10m21-10-7 10m17-10-7 10m29-10-8 10" stroke="#536f6d" stroke-width="2"/>'
+   ];
+   return shell(base+loads[stage]+'<path d="M9 34h74l-9 13H18z" fill="#4a6961" stroke="#f4dbae" stroke-width="2"/><path d="M21 39h49M12 47h72l6-3" stroke="#91b3a5" stroke-width="2" stroke-linecap="round"/><circle cx="27" cy="51" r="6" '+wheel+'/><circle cx="63" cy="51" r="6" '+wheel+'/><circle cx="27" cy="51" r="2" fill="#dcb677"/><circle cx="63" cy="51" r="2" fill="#dcb677"/>');
+  }
   if(['oil','gas'].includes(k))return shell(base+'<path d="M9 37h52l7-9h12l9 12v11H9z" fill="'+(k==='oil'?'#a56f48':'#36777b')+'" stroke="'+light+'" stroke-width="2.4"/><rect x="10" y="21" width="55" height="21" rx="10" fill="'+(k==='oil'?'#df9f55':'#8fc6bd')+'" stroke="'+light+'" stroke-width="2"/><path d="M26 23v17m25-17v17" stroke="'+navy+'" stroke-width="2"/><circle cx="24" cy="51" r="7" '+wheel+'/><circle cx="72" cy="51" r="7" '+wheel+'/>');
   if(k==='wind')return shell(base+'<path d="m46 24-4 29h10l-4-29m-2-2-23 8-10-2 28-10m4 0L42 1l4 4 5 14m-1 0 22 17-11-3-13-9" fill="#cce4cb" stroke="'+white+'" stroke-width="1.8"/><circle cx="46" cy="21" r="4" fill="#e2bd73"/><path d="M25 54h45" stroke="#b3d691" stroke-width="2"/>');
   if(['grid','energy'].includes(k))return shell(base+'<path d="M26 54V31l9-10h27l12 10v23z" fill="#527b75" stroke="'+light+'" stroke-width="2.4"/><path d="M53 22 35 41h13l-4 13 20-20H51z" fill="#ffdf73"/><path d="M12 52h12m55 0h9M39 21V12h19v9" stroke="'+white+'" stroke-width="2.4"/>');
@@ -161,88 +167,91 @@ function geoGame(l,mode,dlg){
  function showTrail(){
   cancelPending();
   q('.cc-shared-dice')?.remove();
-  const normalized=item=>item[0].normalize('NFC').trim().toLocaleLowerCase('ru').replace(/\s+/g,' ');
-  const unique=[...new Map(content.trail.map(item=>[normalized(item),item])).values()];
-  if(unique.length<16)throw new Error('Trail requires 16 distinct source questions per lesson');
-  const bank=shuffled(unique).slice(0,16), stations=Array.from({length:16},(_,i)=>2+2*i+Math.floor(Math.random()*2));
+  const normalized=item=>item[0].normalize('NFC').trim().toLocaleLowerCase('ru').replace(/[\p{P}\s]+/gu,' ').trim();
+  const unique=[...new Map([...content.tf.map(([st,ok,ex])=>[st,ok?'Правда':'Ложь',null,null,ex]),...content.jeopardy.flatMap(row=>row.questions),...content.trail].map(item=>[normalized(item),item])).values()];
+  const tiles=36,totalSteps=tiles-1,minQuestions=20;
+  if(unique.length<totalSteps)throw new Error('Trail requires '+totalSteps+' distinct source questions per lesson');
+  const bank=shuffled(unique).slice(0,totalSteps);
+  // One question per landing, including the finish. Capping double steps at
+  // 35−20 guarantees at least 20 landings without forced checkpoints.
+  let boosts=totalSteps-minQuestions;
   let pos=1,index=0,right=0,die=1,phase='ready';
   const answered=new Map();
   const stage=p=>Math.min(2,Math.floor((p-1)/12));
-  const mod=theme[2];
-  const rail=mod==='rail'||mod==='coal'||mod==='steel';
+  const mod=theme[2],rail=['rail','coal','steel'].includes(mod);
   const xy=n=>{
    const row=Math.floor((n-1)/6),i=(n-1)%6,col=row%2?5-i:i;
-   const wave=Math.sin(col*Math.PI/5)*Math.sin((row+1)*1.8+l.n*.57);
-   const shift=Math.sin(row*1.52+l.n*.63)*.85;
-   return [10+col*16+shift,9+row*16.4+wave*(rail?1.05:2.05)];
+   return [9+col*16.4,11+row*15.6];
   };
   const pathData=(()=>{
-   const pts=Array.from({length:36},(_,i)=>xy(i+1));
+   const pts=Array.from({length:tiles},(_,i)=>xy(i+1));
    const along=([x,y],[a,b],length)=>{const t=length/Math.hypot(a-x,b-y);return [x+(a-x)*t,y+(b-y)*t]};
    let d='M'+pts[0].join(' ');
    for(let i=1;i<pts.length-1;i++){
-    const p0=pts[i],c=rail?1.9:2.45;
+    const p0=pts[i],c=3.45;
     d+=' L'+along(p0,pts[i-1],c).join(' ')+' Q'+p0.join(' ')+' '+along(p0,pts[i+1],c).join(' ');
    }
    return d+' L'+pts.at(-1).join(' ');
   })();
-  const pips=cell=>stations.includes(cell);
-  const routeCells=Array.from({length:36},(_,i)=>{
+  const routeCells=Array.from({length:tiles},(_,i)=>{
    const n=i+1,[x,y]=xy(n);
-   return '<div class="gg-cell gg-z'+stage(n)+' '+(pips(n)?'has-q':'')+(n===1?' start':n===36?' finish':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-gg-cell="'+n+'" aria-label="Клетка '+n+(pips(n)?', вопрос':'')+'">'+
-   '<span>'+digits(n)+'</span>'+(n===1?icon('loc',15):n===36?icon('flag',17):pips(n)?'<i>?</i>':'')+'</div>';
+   return '<div class="gg-cell gg-z'+stage(n)+' '+(n===1?' start':n===tiles?' finish':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-gg-cell="'+n+'" aria-label="Клетка '+n+'">'+
+   '<span>'+digits(n)+'</span>'+(n===1?icon('loc',15):n===tiles?icon('flag',17):'')+'</div>';
   }).join('');
   work.innerHTML='<div class="gg-trail-wrap">'+
-  '<div class="gg-trail-head"><div><div class="gg-eyebrow">МАРШРУТ · '+safe(theme[0])+'</div><h3>'+safe(theme[1])+'</h3><p>'+shortName+'</p></div><div class="gg-trailstats" aria-live="polite"></div></div>'+
-  '<div class="gg-trail-layout"><section class="gg-trackpanel" aria-label="Маршрут из 36 клеток"><div class="gg-stagebar">'+theme[4].map((s,i)=>'<span data-gg-stage="'+i+'"><b>0'+(i+1)+'</b>'+safe(s)+'</span>').join('')+'</div>'+
-  '<div class="gg-track" data-terrain="'+mod+'"><div class="gg-land" aria-hidden="true"></div><svg class="gg-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="gg-route-halo" d="'+pathData+'"/>'+
+  '<div class="gg-trail-head"><div class="gg-trail-heading"><div class="gg-eyebrow">ПОЛЕВАЯ КАРТА · '+digits(l.n)+'</div><h3>'+safe(theme[1])+'</h3><p>'+shortName+'</p></div><div class="gg-trailstats" aria-live="polite"></div></div>'+
+  '<div class="gg-trail-layout"><section class="gg-trackpanel" aria-label="Маршрут из 36 клеток">'+
+  '<div class="gg-atlas-meta"><span>'+icon('map',17)+'Карта маршрута</span><span class="gg-atlas-compass">✦ <b>С</b></span></div>'+
+  '<div class="gg-track" data-terrain="'+mod+'">'+geoTrailWorld(mod,l.n)+'<svg class="gg-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="gg-route-halo" d="'+pathData+'"/>'+
   (rail?'<path class="gg-sleepers" d="'+pathData+'"/><path class="gg-rails" d="'+pathData+'"/><path class="gg-rail-gap" d="'+pathData+'"/>':'<path class="gg-route-line" d="'+pathData+'"/><path class="gg-route-dash" d="'+pathData+'"/>')+
-  '</svg>'+routeCells+'<div class="gg-mover" style="--x:10%;--y:9%" aria-hidden="true">'+figure(mod)+'</div></div>'+
-  '<div class="gg-legend"><span><i>?</i> Остановка с вопросом</span><span>'+icon('flag',15)+' Финиш</span></div></section>'+
-  '<section class="gg-panel gg-trailside"><div class="gg-rollbox"><div class="gg-dice-place">'+dieHTML(die)+'</div><div><div class="gg-eyebrow">КУБИК МАРШРУТА</div><p class="gg-die-caption">Готов к первому броску</p></div></div>'+
-  '<div class="gg-question"></div><div class="gg-trail-action"></div><p class="gg-track-status" aria-live="polite"></p></section>'+
+  '<path class="gg-route-done" pathLength="100" d="'+pathData+'"/></svg>'+routeCells+'<div class="gg-mover" style="--x:9%;--y:11%" aria-hidden="true">'+figure(mod)+'</div></div>'+
+  '<div class="gg-stagebar">'+theme[4].map((s,i)=>'<span data-gg-stage="'+i+'"><b>0'+(i+1)+'</b>'+safe(s)+'</span>').join('')+'</div></section>'+
+  '<section class="gg-panel gg-trailside"><div class="gg-rollbox"><div class="gg-dice-place">'+dieHTML(die)+'</div><div><div class="gg-eyebrow">КУБИК</div><p class="gg-die-caption">Готов к первому броску</p></div></div>'+
+  '<div class="gg-question"></div><div class="gg-trail-action"></div><p class="gg-track-status" aria-live="polite"></p>'+
+  '<details class="gg-trail-rules"><summary>Правила игры</summary><p>На каждой клетке, где приземлится фишка, будет новый вопрос. На старте вопроса нет, на финише есть.</p><p>1–3 на кубике: 1 клетка. 4–6: 2 клетки, пока есть ускорения. На партию даётся 15 ускорений, чтобы на маршруте было не меньше 20 вопросов. Ошибка не сбрасывает ход.</p></details></section>'+
   '</div></div>';
-  const mover=q('.gg-mover'),stationPanel=q('.gg-question'),action=q('.gg-trail-action'),status=q('.gg-track-status'),track=q('.gg-track');
+  const mover=q('.gg-mover'),questionPanel=q('.gg-question'),action=q('.gg-trail-action'),status=q('.gg-track-status'),track=q('.gg-track'),line=q('.gg-route-done');
   const update=()=>{
-   q('.gg-trailstats').innerHTML=stat('Клетка',digits(pos)+' / 36')+stat('Вопросы',index+' / 16')+stat('Ответы',right+' верно');
+   q('.gg-trailstats').innerHTML=stat('Клетка',digits(pos)+' / '+tiles)+stat('Ответов',index)+stat('Верно',right);
    qa('[data-gg-cell]').forEach((cell,i)=>{
     const n=i+1,result=answered.get(n);cell.classList.toggle('seen',n<pos);cell.classList.toggle('here',n===pos);
     cell.classList.toggle('answered-correct',result===true);cell.classList.toggle('answered-incorrect',result===false);
-    cell.classList.toggle('next-stop',n===stations[index]&&n>pos);
-    cell.setAttribute('aria-label','Клетка '+n+(result===true?', верный ответ':result===false?', неверный ответ':pips(n)?', вопрос':''));
+    cell.setAttribute('aria-label','Клетка '+n+(result===true?', верный ответ':result===false?', неверный ответ':''));
     if(n===pos)cell.setAttribute('aria-current','step');else cell.removeAttribute('aria-current');
    });
    qa('[data-gg-stage]').forEach((tag,i)=>{tag.classList.toggle('active',i===stage(pos));tag.classList.toggle('passed',i<stage(pos));});
    track.dataset.activeStage=String(stage(pos));
+   line.style.setProperty('--route-progress',(pos-1)/totalSteps*100);
    const [x,y]=xy(pos);
    mover.style.setProperty('--x',x+'%');mover.style.setProperty('--y',y+'%');
-   mover.style.setProperty('--heading',mod==='rail'&&Math.floor((pos-1)/6)%2?-1:1);
+   mover.style.setProperty('--heading',rail&&Math.floor((pos-1)/6)%2?-1:1);
    if(mover.dataset.stage!==String(stage(pos))){mover.dataset.stage=stage(pos);mover.innerHTML=figure(mod,stage(pos))}
    q('.gg-dice-place').innerHTML=dieHTML(die);
   };
   const ready=initial=>{
    phase='ready';
-   stationPanel.innerHTML='<div class="gg-eyebrow">'+(initial?'СТАРТ МАРШРУТА':'СЛЕДУЮЩИЙ ПЕРЕХОД')+'</div><h3>'+safe(theme[4][stage(pos)])+'</h3><p>'+(initial?'Бросай кубик и двигайся по 36 клеткам. Если на пути есть остановка, ты ответишь на вопрос и продолжишь после неё. Всего на маршруте 16 вопросов.':index===16?'Все 16 остановок позади. Теперь доберись до финиша.':'Следующая остановка впереди. Ни один вопрос не перепрыгивается броском.')+'</p>';
-   action.innerHTML=btn('Бросить кубик','gg-primary','data-gg-roll','arrow');
+   questionPanel.innerHTML='<div class="gg-eyebrow">'+(initial?'СТАРТ ЭКСПЕДИЦИИ':'ЭТАП '+digits(stage(pos)+1)+'/03')+'</div><h3>'+safe(initial?'Отправляйся в путь':theme[4][stage(pos)])+'</h3><p>'+(initial?'Брось кубик. Новый вопрос откроется на клетке, куда попадёт фишка. В партии будет не меньше 20 вопросов.':'Брось кубик, чтобы двигаться дальше.')+'</p>';
+   action.innerHTML=btn('Бросить кубик','gg-primary','data-gg-roll','arrow')+'<span class="gg-boosts">Ускорения <b>'+boosts+' / 15</b></span>';
    q('[data-gg-roll]').onclick=roll;
    if(!initial)focus('[data-gg-roll]');
   };
   const finish=()=>{
    phase='finished';action.innerHTML='';
-   stationPanel.innerHTML=result('Маршрут пройден',right+' верных ответов из 16. В новом заезде будет другая выборка вопросов.','flag');
+   questionPanel.innerHTML=result('Маршрут пройден',right+' верных ответов из '+index+'. В новой партии будет другая выборка вопросов.','flag');
    q('[data-gg-reset]').onclick=showTrail;
-   status.textContent='Финиш: клетка 36 из 36.';
+   status.textContent='Финиш: клетка '+tiles+' из '+tiles+'.';
    focus('[data-gg-reset]');
   };
   const ask=()=>{
    phase='question';action.innerHTML='';
    const [prompt,good,b,c,explain]=bank[index];
-   status.textContent='Остановка '+(index+1)+' из 16 · клетка '+pos+'.';
-   choiceQuestion(prompt,shuffled([good,b,c]),good,(ok,m)=>{
+   const boolean=b===null;
+   status.textContent='';
+   choiceQuestion(prompt,boolean?['Правда','Ложь']:shuffled([good,b,c]),good,(ok,m)=>{
     if(ok)right++;answered.set(pos,ok);index++;update();
-    after(m,'Продолжить маршрут',()=>ready(false));
-   },{explain,eyebrow:'ОСТАНОВКА '+digits(index+1)+' / 16'});
-   if(matchMedia('(max-width: 760px)').matches)stationPanel.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
+    after(m,pos===tiles?'К результату':'Следующий ход',()=>{if(pos===tiles)finish();else ready(false)});
+   },{boolean,explain,eyebrow:'КЛЕТКА '+digits(pos)+' · ВОПРОС '+digits(index+1)});
+   if(matchMedia('(max-width: 760px)').matches)questionPanel.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
   };
   // Same full-screen, 1.8 s three-axis roll used on the Literature board.
   // Standard opposite faces sum to seven. The final matrix faces the sampled number.
@@ -254,7 +263,10 @@ function geoGame(l,mode,dlg){
    if(phase!=='ready')return;
    phase='rolling';
    const face=1+Math.floor(Math.random()*6);
-   const next=stations[index]??36,dest=Math.min(36,pos+face,next),overshoot=pos+face>dest&&next===dest&&next!==36;
+   const double=face>=4&&boosts>0&&pos<tiles-1;
+   const dest=pos+(double?2:1);
+   if(double)boosts--;
+   const boostDisplay=q('.gg-boosts b');if(boostDisplay)boostDisplay.textContent=boosts+' / 15';
    const r=q('[data-gg-roll]');r.disabled=true;r.textContent='Кубик вращается…';
    q('.gg-die-caption').textContent='Бросок…';
    status.textContent='';
@@ -264,17 +276,17 @@ function geoGame(l,mode,dlg){
      if(!reduced){wait(advance,205);return;}
      if(pos<dest){advance();return;}
     }
-    if(pos===36&&index===16)finish();else if(pos===next&&index<16)ask();else ready(false);
+    ask();
    };
    const showResult=()=>{
     die=face;
     diceResult.textContent='Выпало '+die;diceResult.classList.add('visible');
-    q('.gg-die-caption').textContent='Выпало: '+die;
+    q('.gg-die-caption').textContent='Выпало '+die+' · '+(double?'2 клетки':'1 клетка');
     update();
    };
    const move=()=>{
     phase='moving';r.textContent='Фишка в пути…';
-    status.textContent='Ход до клетки '+dest+(overshoot?' · с остановкой у вопроса':'.');
+    status.textContent='Ход до клетки '+dest+'.';
     advance();
    };
    if(reduced){showResult();wait(move,0);return;}
