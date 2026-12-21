@@ -1,0 +1,33 @@
+/* Adapted from the Literature board's full-screen roll: identical motion and timing. */
+#geoGameDialog .cc-shared-dice{
+ position:fixed;inset:0;z-index:5000;display:grid;place-items:center;
+ background:rgba(3,29,25,.68);backdrop-filter:blur(8px);opacity:0;visibility:hidden;
+ transition:opacity .25s, visibility 0s .25s;pointer-events:none;overflow:hidden;
+}
+#geoGameDialog .cc-shared-dice.active{opacity:1;visibility:visible;transition:opacity .25s;pointer-events:auto}
+.cc-dice-stage{display:flex;flex-direction:column;align-items:center;gap:46px;perspective:800px;color:#fff;--dice-edge:124px;--dice-depth:61px}
+.cc-dice-cube{width:var(--dice-edge);height:var(--dice-edge);position:relative;transform-style:preserve-3d;transform:rotateX(20deg) rotateY(28deg)}
+.cc-dice-cube.spinning{animation:geoLiteratureRoll 1.8s cubic-bezier(.18,.72,.18,1) forwards}
+.cc-dice-face{
+ position:absolute;inset:-1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+ place-items:center;padding:11px;border:6px solid #fff;border-radius:16px;background:linear-gradient(145deg,#fff 18%,#e7eff0 100%);
+ color:#143f35;box-shadow:inset 0 0 0 3px #cbdadc,inset 10px 10px 18px rgba(255,255,255,.9),inset -12px -12px 20px rgba(7,59,50,.12),0 0 3px 1px #dce7e8;
+ backface-visibility:hidden;
+}
+.cc-dice-face i{display:block;width:60%;aspect-ratio:1;border-radius:50%}
+.cc-dice-face .pip{background:#183f36;box-shadow:inset 0 1px 2px #06281e91,0 1px 1px #fff}
+.cc-dice-face[data-face="1"]{transform:translateZ(var(--dice-depth))}
+.cc-dice-face[data-face="6"]{transform:rotateY(180deg) translateZ(var(--dice-depth))}
+.cc-dice-face[data-face="2"]{transform:rotateY(90deg) translateZ(var(--dice-depth))}
+.cc-dice-face[data-face="5"]{transform:rotateY(-90deg) translateZ(var(--dice-depth))}
+.cc-dice-face[data-face="3"]{transform:rotateX(90deg) translateZ(var(--dice-depth))}
+.cc-dice-face[data-face="4"]{transform:rotateX(-90deg) translateZ(var(--dice-depth))}
+@keyframes geoLiteratureRoll{
+ 0%{transform:rotateX(0) rotateY(0) rotateZ(0) scale(.72)}
+ 65%{transform:rotateX(560deg) rotateY(700deg) rotateZ(170deg) scale(1.12)}
+ 100%{transform:var(--dice-end) scale(1)}
+}
+.cc-dice-result{font:900 clamp(1.25rem,4vw,1.55rem)/1.2 Inter,sans-serif;letter-spacing:.02em;opacity:0;min-height:1.55em;transform:translateY(8px);transition:.2s}
+.cc-dice-result.visible{opacity:1;transform:none}
+@media(max-width:500px),(max-height:480px){.cc-dice-stage{--dice-edge:100px;--dice-depth:49px;gap:32px}.cc-dice-face{padding:8px;border-width:5px}}
+@media(prefers-reduced-motion:reduce){#geoGameDialog .cc-shared-dice,.cc-dice-result{transition:none}.cc-dice-cube.spinning{animation:none;transform:var(--dice-end)}}

@@ -160,16 +160,32 @@ function geoGame(l,mode,dlg){
  }
  function showTrail(){
   cancelPending();
+  q('.cc-shared-dice')?.remove();
   const normalized=item=>item[0].normalize('NFC').trim().toLocaleLowerCase('ru').replace(/\s+/g,' ');
   const unique=[...new Map(content.trail.map(item=>[normalized(item),item])).values()];
   if(unique.length<16)throw new Error('Trail requires 16 distinct source questions per lesson');
   const bank=shuffled(unique).slice(0,16), stations=Array.from({length:16},(_,i)=>2+2*i+Math.floor(Math.random()*2));
   let pos=1,index=0,right=0,die=1,phase='ready';
+  const answered=new Map();
   const stage=p=>Math.min(2,Math.floor((p-1)/12));
-  const xy=n=>{const row=Math.floor((n-1)/6),i=(n-1)%6;return [10+(row%2?5-i:i)*16,9+row*16.4]};
   const mod=theme[2];
   const rail=mod==='rail'||mod==='coal'||mod==='steel';
-  const pathData=Array.from({length:36},(_,i)=>{const [x,y]=xy(i+1);return (i?'L':'M')+x+' '+y}).join(' ');
+  const xy=n=>{
+   const row=Math.floor((n-1)/6),i=(n-1)%6,col=row%2?5-i:i;
+   const wave=Math.sin(col*Math.PI/5)*Math.sin((row+1)*1.8+l.n*.57);
+   const shift=Math.sin(row*1.52+l.n*.63)*.85;
+   return [10+col*16+shift,9+row*16.4+wave*(rail?1.05:2.05)];
+  };
+  const pathData=(()=>{
+   const pts=Array.from({length:36},(_,i)=>xy(i+1));
+   const along=([x,y],[a,b],length)=>{const t=length/Math.hypot(a-x,b-y);return [x+(a-x)*t,y+(b-y)*t]};
+   let d='M'+pts[0].join(' ');
+   for(let i=1;i<pts.length-1;i++){
+    const p0=pts[i],c=rail?1.9:2.45;
+    d+=' L'+along(p0,pts[i-1],c).join(' ')+' Q'+p0.join(' ')+' '+along(p0,pts[i+1],c).join(' ');
+   }
+   return d+' L'+pts.at(-1).join(' ');
+  })();
   const pips=cell=>stations.includes(cell);
   const routeCells=Array.from({length:36},(_,i)=>{
    const n=i+1,[x,y]=xy(n);
@@ -186,14 +202,18 @@ function geoGame(l,mode,dlg){
   '<section class="gg-panel gg-trailside"><div class="gg-rollbox"><div class="gg-dice-place">'+dieHTML(die)+'</div><div><div class="gg-eyebrow">КУБИК МАРШРУТА</div><p class="gg-die-caption">Готов к первому броску</p></div></div>'+
   '<div class="gg-question"></div><div class="gg-trail-action"></div><p class="gg-track-status" aria-live="polite"></p></section>'+
   '</div></div>';
-  const mover=q('.gg-mover'),stationPanel=q('.gg-question'),action=q('.gg-trail-action'),status=q('.gg-track-status');
+  const mover=q('.gg-mover'),stationPanel=q('.gg-question'),action=q('.gg-trail-action'),status=q('.gg-track-status'),track=q('.gg-track');
   const update=()=>{
    q('.gg-trailstats').innerHTML=stat('Клетка',digits(pos)+' / 36')+stat('Вопросы',index+' / 16')+stat('Ответы',right+' верно');
    qa('[data-gg-cell]').forEach((cell,i)=>{
-    const n=i+1;cell.classList.toggle('seen',n<pos);cell.classList.toggle('here',n===pos);
+    const n=i+1,result=answered.get(n);cell.classList.toggle('seen',n<pos);cell.classList.toggle('here',n===pos);
+    cell.classList.toggle('answered-correct',result===true);cell.classList.toggle('answered-incorrect',result===false);
+    cell.classList.toggle('next-stop',n===stations[index]&&n>pos);
+    cell.setAttribute('aria-label','Клетка '+n+(result===true?', верный ответ':result===false?', неверный ответ':pips(n)?', вопрос':''));
     if(n===pos)cell.setAttribute('aria-current','step');else cell.removeAttribute('aria-current');
    });
-   qa('[data-gg-stage]').forEach((tag,i)=>tag.classList.toggle('active',i===stage(pos)));
+   qa('[data-gg-stage]').forEach((tag,i)=>{tag.classList.toggle('active',i===stage(pos));tag.classList.toggle('passed',i<stage(pos));});
+   track.dataset.activeStage=String(stage(pos));
    const [x,y]=xy(pos);
    mover.style.setProperty('--x',x+'%');mover.style.setProperty('--y',y+'%');
    mover.style.setProperty('--heading',mod==='rail'&&Math.floor((pos-1)/6)%2?-1:1);
@@ -219,30 +239,50 @@ function geoGame(l,mode,dlg){
    const [prompt,good,b,c,explain]=bank[index];
    status.textContent='Остановка '+(index+1)+' из 16 · клетка '+pos+'.';
    choiceQuestion(prompt,shuffled([good,b,c]),good,(ok,m)=>{
-    if(ok)right++;index++;update();
+    if(ok)right++;answered.set(pos,ok);index++;update();
     after(m,'Продолжить маршрут',()=>ready(false));
    },{explain,eyebrow:'ОСТАНОВКА '+digits(index+1)+' / 16'});
    if(matchMedia('(max-width: 760px)').matches)stationPanel.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
   };
+  // Same full-screen, 1.8 s three-axis roll used on the Literature board.
+  // Standard opposite faces sum to seven. The final matrix faces the sampled number.
+  const rollEnds={1:'rotateX(720deg) rotateY(720deg)',2:'rotateX(720deg) rotateY(630deg)',3:'rotateX(630deg) rotateY(720deg)',4:'rotateX(810deg) rotateY(720deg)',5:'rotateX(720deg) rotateY(810deg)',6:'rotateX(720deg) rotateY(540deg)'};
+  const shell=q('.gg-shell');
+  shell.insertAdjacentHTML('beforeend','<div class="cc-shared-dice" aria-hidden="true"><div class="cc-dice-stage"><div class="cc-dice-cube" aria-hidden="true">'+Array.from({length:6},(_,i)=>'<div class="cc-dice-face" data-face="'+(i+1)+'">'+Array.from({length:9},(_,j)=>'<i'+(dots[i+1].includes(j)?' class="pip"':'')+'></i>').join('')+'</div>').join('')+'</div><div class="cc-dice-result" aria-live="polite"></div></div></div>');
+  const overlay=q('.cc-shared-dice'), cube=q('.cc-dice-cube'), diceResult=q('.cc-dice-result');
   const roll=()=>{
-   if(phase!=='ready')return;phase='moving';
-   die=1+Math.floor(Math.random()*6);
-   const next=stations[index]??36,dest=Math.min(36,pos+die,next),overshoot=pos+die>dest&&next===dest&&next!==36;
-   const r=q('[data-gg-roll]');r.disabled=true;r.textContent='Движение…';
-   q('.gg-dice-place').classList.add('rolling');
-   q('.gg-die-caption').textContent='Выпало: '+die;
-   status.textContent='Движение до клетки '+dest+(overshoot?' · с остановкой у вопроса':'.');
-   update();
+   if(phase!=='ready')return;
+   phase='rolling';
+   const face=1+Math.floor(Math.random()*6);
+   const next=stations[index]??36,dest=Math.min(36,pos+face,next),overshoot=pos+face>dest&&next===dest&&next!==36;
+   const r=q('[data-gg-roll]');r.disabled=true;r.textContent='Кубик вращается…';
+   q('.gg-die-caption').textContent='Бросок…';
+   status.textContent='';
    const advance=()=>{
     if(pos<dest){
      pos++;update();
-     if(!reduced){wait(advance,125);return;}
+     if(!reduced){wait(advance,205);return;}
      if(pos<dest){advance();return;}
     }
-    q('.gg-dice-place').classList.remove('rolling');
     if(pos===36&&index===16)finish();else if(pos===next&&index<16)ask();else ready(false);
    };
-   wait(advance,reduced?0:150);
+   const showResult=()=>{
+    die=face;
+    diceResult.textContent='Выпало '+die;diceResult.classList.add('visible');
+    q('.gg-die-caption').textContent='Выпало: '+die;
+    update();
+   };
+   const move=()=>{
+    phase='moving';r.textContent='Фишка в пути…';
+    status.textContent='Ход до клетки '+dest+(overshoot?' · с остановкой у вопроса':'.');
+    advance();
+   };
+   if(reduced){showResult();wait(move,0);return;}
+   diceResult.textContent='';diceResult.classList.remove('visible');cube.classList.remove('spinning');
+   cube.style.setProperty('--dice-end',rollEnds[face]);
+   overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');
+   void cube.offsetWidth;cube.classList.add('spinning');
+   wait(()=>{showResult();wait(()=>{overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');wait(move,260);},720);},1830);
   };
   update();ready(true);
  }
