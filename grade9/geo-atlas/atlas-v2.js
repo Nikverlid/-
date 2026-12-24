@@ -351,7 +351,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
     const compact=w<650;
     const geoNames=[
       ['Северная Америка','Сев. Америка',-108,41],['Южная Америка','Юж. Америка',-59,-20],
-      ['Евразия','Евразия',78,37],['Африка','Африка',18,13],['Австралия','Австралия',134,-22],
+      ['Евразия','Евразия',78,37],['Африка','Африка',18,13],['Австралия','Австралия',134,compact?-34:-22],
       ['Антарктида','Антарктида',17,-78],['Гренландия','',-42,75]
     ];
     ctx.textAlign='center';ctx.textBaseline='middle';
@@ -361,7 +361,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
       const [x,y]=sxy(...project(lon,lat));ctx.strokeStyle='#f6f0da';ctx.lineWidth=3;ctx.strokeText(t,x,y);ctx.fillStyle='#234537';ctx.fillText(t,x,y);
     }
     ctx.font=compact?'700 9px Inter,sans-serif':'750 11px Inter,sans-serif';
-    for(const [t,lat,dy] of [['Северный полюс',90,-12],['Южный полюс',-90,12]]){
+    for(const [t,lat,dy] of [['Северный полюс',90,compact?12:-12],['Южный полюс',-90,12]]){
       const [x,y]=sxy(...project(0,lat));ctx.strokeStyle='#e7f2ef';ctx.lineWidth=3;ctx.strokeText(t,x,y+dy);ctx.fillStyle='#26546a';ctx.fillText(t,x,y+dy);
     }
     ctx.textBaseline='alphabetic';
