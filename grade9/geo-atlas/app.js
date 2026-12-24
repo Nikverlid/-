@@ -103,12 +103,14 @@ function reviewBadge(n=0){
  return '<span class="geo-review-count" data-review-count="'+n+'" '+(count?'':'hidden')+'>'+count+'</span>';
 }
 function toolsShelf(){
+ const exp=globalThis.geoExpeditionRead?.();
+ const expText=exp?.step===3?'Посмотреть итог':exp?.supplier||exp?.step>0?'Продолжить маршрут':'Рельсы для нового участка';
  const tile=(id,title,sub,icon,href,extra='')=>{
   const tag=href?'a':'button';return '<'+tag+' class="geo-tool" id="'+id+'" '+(href?'href="'+href+'"':'type="button"')+'><i>'+I(icon)+'</i><span><b>'+title+'</b><small>'+sub+'</small></span>'+extra+I('arrow')+'</'+tag+'>';
  };
  return '<section class="geo-tools" aria-labelledby="geoToolsTitle"><h2 id="geoToolsTitle">Атлас и тренировка</h2><div class="geo-tools-grid">'+
  tile('browseAtlas','Атлас','Города и тематические слои','map')+tile('courseBlind','Карта вслепую','Найди объект без подписей','loc','#karta-vslepuyu')+
- tile('courseExpedition','Экспедиция','Свяжи уроки в одной задаче','train','#ekspediciya')+tile('courseReview','Работа над ошибками','Только то, что не получилось','reset','#povtorit',reviewBadge())+'</div></section>';
+ tile('courseExpedition','Экспедиция',expText,'train','#ekspediciya')+tile('courseReview','Работа над ошибками','Только то, что не получилось','reset','#povtorit',reviewBadge())+'</div></section>';
 }
 addEventListener('geo-review-change',()=>{for(const node of $$('[data-review-count]')){const n=Number(node.dataset.reviewCount), count=globalThis.geoReview.items().filter(a=>!n||a.lesson===n).length;node.textContent=count;node.hidden=!count;}});
 function lesson(l){
