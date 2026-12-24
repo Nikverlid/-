@@ -75,3 +75,16 @@
 .steel-map .av2-footer{margin:5px 3px 0;padding-top:4px}
 .steel-lab .steel-site{text-align:left}
 @media(max-width:540px){.steel-tile .steel-icon{width:31px;margin:0}}
+@media(max-width:540px){
+ .steel-layer-button{white-space:normal;overflow-wrap:anywhere;line-height:1.13}
+}
+@media(max-width:365px){
+ .steel-lesson-page .tabs button{flex:1 1 0;min-width:0;padding-inline:1px;justify-content:center}
+ .steel-lesson-page .tabs button svg{display:none}
+ .steel-lesson-page #practice .studiohead{gap:7px}
+ .steel-lesson-page #practice .studiohead .brand{min-width:0;gap:6px;flex:1;white-space:normal}
+ .steel-lesson-page #practice .studiohead .brand>span:last-child{white-space:normal;font-size:15px}
+ .steel-lesson-page #practice .studiohead .brand small{font-size:7px;letter-spacing:.07em}
+ .steel-lesson-page #practice .studiohead .exitlab{flex:none;padding-inline:7px}
+ .steel-layer-button{font-size:.70rem}
+}
