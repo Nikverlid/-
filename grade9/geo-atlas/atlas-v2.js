@@ -53,14 +53,18 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  layers=Array.isArray(layers)?layers.filter(l=>l&&l.title):[];
  function normalizeLayers(list){return list.map(l=>({...l,points:(l.points||[]).filter(p=>Array.isArray(p)&&Number.isFinite(Number(p[1]))&&Number.isFinite(Number(p[2]))).map(p=>[p[0],...project(Number(p[1]),Number(p[2])),p[3]||'',p[4]||null]),lines:(l.lines||[]).filter(a=>Array.isArray(a.points)).map(a=>({...a,points:a.points.filter(p=>p&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))).map(p=>project(Number(p[0]),Number(p[1])))}))}));}
  let overlays=normalizeLayers(layers);
+ const quiz=typeof opts.onMapPick==='function';
+ let quizFrame=opts.quizFrame;
  const controller=new AbortController(), {signal}=controller;
  const on=(e,k,f,c)=>e.addEventListener(k,f,{...c,signal});
  const host=EL('section',opts.compact?'av2 av2-compact':opts.editorial?'av2 av2-editorial':'av2'), header=EL('div','av2-head'), titleBlock=EL('div');
  const kicker=EL('div','av2-kicker','ШКОЛЬНЫЙ АТЛАС / ГЕОГРАФИЯ');
  titleBlock.append(kicker,EL('h2','',letterTitle(lesson)));header.append(titleBlock);
  const pair=EL('div','av2-pair'), view=EL('div','av2-map'), canvas=EL('canvas','av2-canvas'), zoomBox=EL('div','av2-zoom');
- canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Карта России. Стрелки перемещают карту, плюс и минус меняют масштаб. Города можно найти через поиск.');
+ canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',quiz?'Карта без подписей. Стрелки двигают карту, Enter ставит метку по центру.':'Карта России. Стрелки перемещают карту, плюс и минус меняют масштаб. Города можно найти через поиск.');
  view.append(canvas);
+ if(quiz){host.classList.add('av2-quiz');const reticle=EL('span','av2-reticle','+');reticle.setAttribute('aria-hidden','true');view.append(reticle);}
+
  const helper=EL('div','av2-compass','С ▲');helper.setAttribute('aria-hidden','true');view.append(helper);
  const search=EL('div','av2-search'), wrap=EL('div','av2-field'), input=EL('input');
  input.type='search';input.placeholder='Найти город или посёлок';input.autocomplete='off';input.setAttribute('aria-label','Найти город или посёлок');
@@ -75,7 +79,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  const aside=EL('details','av2-aside');aside.open=true;aside.append(EL('summary','',opts.editorial?'Настройки карты':'Слои атласа'));
  const side=EL('div','av2-side');side.append(EL('p','av2-desc','Основа сохраняется при переключении темы. Увеличь карту, чтобы увидеть больше населённых пунктов.'));
  const flagDefs=[['regions','Субъекты и названия'],['cities','Города и посёлки'],['water','Реки, озёра и водохранилища'],['relief','Тонированный рельеф']];
- const flags={regions:true,cities:true,water:true,relief:true};
+ const flags={regions:true,cities:!quiz,water:true,relief:true};
  for(const [k,t] of flagDefs){
   const row=EL('label','av2-row'), cb=EL('input');cb.type='checkbox';cb.checked=true;cb.setAttribute('role','switch');
   row.append(EL('span','',t),cb);side.append(row);on(cb,'change',()=>{flags[k]=cb.checked;request();});
@@ -143,13 +147,19 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   }
   if(e.key==='Enter'){e.preventDefault();chooseCity(resultList[resultIndex]);}
  });
- on(host,'keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();input.focus();}else if(e.key==='Escape'&&selected){select(null);request();}});
+ on(host,'keydown',e=>{if(!quiz&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();input.focus();}else if(e.key==='Escape'&&selected){select(null);request();}});
  function allPoints(){return overlays.flatMap(l=>l.points.map(p=>[p[1],p[2]]).concat(l.lines.flatMap(a=>a.points)));}
  function fit(a){
   const [x0,y0,x1,y1]=a;
   return {x:(x0+x1)/2,y:(y0+y1)/2,s:Math.max(.16,Math.min(w/(x1-x0),h/(y1-y0)))};
  }
  function initial(){
+  if(quiz&&Array.isArray(quizFrame)&&quizFrame.length===4){
+    const [west,south,east,north]=quizFrame;
+    const projected=[[west,south],[west,north],[east,south],[east,north],[(west+east)/2,south],[(west+east)/2,north]].map(a=>project(...a));
+    const xs=projected.map(a=>a[0]),ys=projected.map(a=>a[1]);
+    return fit([Math.min(...xs)-12,Math.min(...ys)-12,Math.max(...xs)+12,Math.max(...ys)+12]);
+  }
   const allpoints=allPoints();
   if(opts.center&&Number.isFinite(opts.center[0])&&Number.isFinite(opts.center[1])){const [x,y]=project(...opts.center);return{x,y,s:opts.zoom||2.4};}
   if(opts.fit!==false&&allpoints.length){
@@ -167,6 +177,12 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  function request(){if(!dead&&!raf)raf=requestAnimationFrame(draw);}
  function sproject(x,y){return[(x-current.x)*current.s+w/2,(y-current.y)*current.s+h/2];}
  function inverse(x,y){return[(x-w/2)/current.s+current.x,(y-h/2)/current.s+current.y];}
+ function quizPick(x,y){
+  if(!current||!geometry)return;
+  const [a,b]=inverse(x,y), dx=a-520,dy=b+100;
+  const lat=95-Math.hypot(dx,dy)/12, lon=85+Math.atan2(dx,dy)*180/Math.PI/.83;
+  if(lat>=-90&&lat<=90)opts.onMapPick([((lon+540)%360)-180,lat]);
+ }
  function zoom(f,x=w/2,y=h/2){
   if(!current)return;const [px,py]=inverse(x,y),ns=clip(current.s*f,.22,32);
   current.x=px-(x-w/2)/ns;current.y=py-(y-h/2)/ns;current.s=ns;limit();request();
@@ -186,13 +202,15 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  on(canvas,'pointerup',e=>{
   if(!tracks.has(e.pointerId))return;tracks.delete(e.pointerId);
   if(moved>7||tracks.size)return;
+  if(quiz){quizPick(...xy(e));return;}
   const [x,y]=xy(e), pool=markerScreen.concat(hits);
   const a=pool.map(p=>[p,Math.hypot(x-p.sx,y-p.sy)]).filter(r=>r[1]<r[0].r).sort((a,b)=>a[1]-b[1])[0];
   if(a){if(a[0].type==='lesson'&&opts.onPoint){opts.onPoint({id:a[0].meta?.id??a[0].name,name:a[0].name,detail:a[0].detail});if(opts.showPointInfo===true)select(a[0]);}else select(a[0]);}else select(null);request();
  });
  on(canvas,'keydown',e=>{
    if(!current)return;
-   const move=45/current.s;
+   if(quiz&&(e.key==='Enter'||e.key===' ')){e.preventDefault();quizPick(w/2,h/2);return;}
+   const move=(e.shiftKey?14:45)/current.s;
    if(e.key==='+'||e.key==='=')zoom(1.2);else if(e.key==='-')zoom(1/1.2);
    else if(e.key==='ArrowUp')current.y-=move;
    else if(e.key==='ArrowDown')current.y+=move;
@@ -246,12 +264,13 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   if(theme)for(const l of theme.lines){
     if(l.points.length<2)continue;
     ctx.beginPath();l.points.forEach((p,i)=>{const [x,y]=sxy(...p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+    if(l.closed){ctx.closePath();if(l.fill){ctx.fillStyle=l.fill;ctx.fill();}}
     ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=(l.width||3.1)+3.9;ctx.strokeStyle=paper;ctx.globalAlpha=l.opacity??1;ctx.stroke();
     ctx.strokeStyle=l.color||accent;ctx.lineWidth=l.width||3.1;ctx.setLineDash(Array.isArray(l.dash)?l.dash:[7,5]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
   }
   const occupied=[];
   function label(name,x,y,type,align='start'){
-    if(!name)return false;
+    if(!name||(quiz&&type!=='marker'))return false;
     const fonts={major:'700 13px Inter,system-ui,sans-serif',city:'11px Inter,system-ui,sans-serif',region:'700 11px Inter,system-ui,sans-serif',river:'italic 10px Inter,system-ui,sans-serif',marker:'700 13px Inter,system-ui,sans-serif'};
     ctx.font=fonts[type];const ww=ctx.measureText(name).width,xx=align==='center'?x-ww/2:x, yy=y-11;
     if(!onscreen(xx,yy,5)||!onscreen(xx+ww,y,5)||occupied.some(([a,b,c,d])=>xx<c+3&&xx+ww>a-3&&yy<d+2&&y>b-2))return false;
@@ -312,6 +331,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   if(options.refit)current=initial();
   setNote();request();
  };
+ if(quiz)dispose.setQuizFrame=function(box){quizFrame=box;if(current&&w>2){current=initial();request();}};
  root._atlasV2=dispose;
  return dispose;
 };
