@@ -1,0 +1,36 @@
+.ring-shell{width:min(calc(100% - 24px),1280px);margin:12px auto 24px;color:#23483b}
+.ring-banner{border:1px solid #6b8a73;border-radius:14px;padding:clamp(12px,2.4vw,27px);background:linear-gradient(92deg,#153b30f5,#234d3ee9 65%,#21453795),url('./art/28.webp') center 52%/cover;color:#fffbec}
+.ring-banner h2{color:inherit;margin:5px 0 7px;font:700 clamp(1.6rem,4vw,2.7rem)/1.04 Georgia,serif}
+.ring-banner p,.ring-panel p{margin:4px 0 8px;line-height:1.45;font-size:.91rem}
+.ring-kicker,.ring-panel-kicker{font-size:.70rem;font-weight:800;letter-spacing:.1em;color:#ffe4a3}
+.ring-panel-kicker{color:#436753}
+.ring-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+.ring-rail span{min-width:0;border:1px solid #d3ddce;border-radius:8px;background:#f9fbf2;padding:8px;color:#486857;font-weight:750;font-size:.79rem}
+.ring-rail .current{background:#285746;color:#fff}
+.ring-rail .past{background:#dcebdd}
+.ring-grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);grid-template-areas:'map steps';gap:9px;align-items:start}
+.ring-panel,.ring-field{min-width:0;background:#fcfcf3;border:1px solid #c9d5c6;border-radius:12px;padding:clamp(8px,1.5vw,16px)}
+.ring-panel{grid-area:steps}.ring-field{grid-area:map}
+.ring-panel h3,.ring-field h3{margin:4px 0 7px;font:700 clamp(1.15rem,2.2vw,1.52rem)/1.12 Georgia,serif}
+.ring-map .av2{padding:0;background:none;border:0;box-shadow:none;height:auto}
+.ring-map .av2-pair{display:block}.ring-map :is(.av2-head,.av2-aside,.av2-search,.av2-mini){display:none}
+.ring-map .av2-map{height:clamp(330px,49dvh,515px);min-height:0}
+.ring-map .av2-legend{max-width:85%}
+.ring-map-note{font-size:.73rem;line-height:1.38;color:#496759;margin:8px 0 0}
+.ring-tip,.ring-feedback{color:#315d4a;background:#edf3e6;padding:8px;border-radius:7px}
+.ring-feedback:empty{display:none}
+.ring-feedback.wrong{background:#f8eadd;color:#723c23}
+.ring-feedback.ok{background:#e5efdc;color:#295538}
+.ring-a11y{font-size:.8rem;margin-top:8px}.ring-a11y summary{cursor:pointer;font-weight:750}.ring-a11y button{display:inline-block;margin:4px}
+.ring-button,.ring-plan{min-height:42px;border:1px solid #b1c3af;background:#f7faf1;border-radius:8px;color:#244d3b;white-space:normal;text-align:left;font:inherit;padding:8px;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+.ring-plans{display:grid;gap:6px;margin:8px 0}
+.ring-plan b,.ring-plan span{display:block}.ring-plan span{font-size:.81rem;margin-top:4px;line-height:1.35;color:#3d5d4c}
+.ring-plan[aria-pressed=true]{background:#e3efdf;border-color:#42765a}
+.ring-primary{background:#245943;color:#fff;border-color:#245943;font-weight:750}
+.case-layout .case-option{white-space:normal;grid-template-columns:auto minmax(0,1fr)}.case-option>span{min-width:0}
+@media(max-width:725px){
+ .ring-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'steps' 'map'}
+ .ring-map .av2-map{height:clamp(270px,42dvh,400px)}
+ .ring-shell{width:calc(100% - 14px);margin-top:7px}
+ .ring-rail span{padding:5px;font-size:.71rem}
+}

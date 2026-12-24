@@ -30,6 +30,8 @@ let current=null, group=0, search='', tab='theory', opener=null, cleanupMap=()=>
 const key='school.geo9.atlas.lessons.1';
 let progress={last:0,labs:{},checks:{},boards:{}};
 try{const p=JSON.parse(localStorage.getItem(key));if(p&&typeof p==='object'){progress={last:Number.isInteger(p.last)&&lessons[p.last-1]?p.last:0,labs:p.labs||{},checks:p.checks||{},boards:p.boards||{}}}}catch{}
+// The previous activity allowed a result without map work. Preserve every other grade and lesson.
+if(progress.labs[28]&&progress.labs[28]!=='golden-ring-v1')delete progress.labs[28];
 const done=n=>Boolean(progress.labs[n]&&progress.checks[n]?.length===lessons[n-1].quiz.length);
 const total=()=>lessons.filter(l=>done(l.n)).length;
 function save(){
@@ -324,14 +326,15 @@ function questionUI(box,q,seed,{solved=false,onRight=()=>{},review=null}={}){
   feed.className='feedback good';feed.textContent='✓ '+q.why;onRight();
  };
 }
-function complete(l){progress.labs[l.n]=true;save();showCompletion(l);const n=$('#labDone');if(n)n.hidden=false}
+function complete(l){progress.labs[l.n]=l.n===28?'golden-ring-v1':true;save();showCompletion(l);const n=$('#labDone');if(n)n.hidden=false}
 function openLab(l,from){
  opener=from;
+ const ring=l.n===28&&typeof globalThis.geoRingPractice==='function';
  const atlas=atlases[l.type], board=boards[l.type], agro=l.n===22&&typeof globalThis.geoAgroPractice==='function', steel=l.n===12&&typeof globalThis.geoSteelPractice==='function', transport=l.n===26&&typeof globalThis.geoTransportPractice==='function';
  dlg.innerHTML='<div class="studio"><div class="studiohead"><div class="brand"><span class="logo">'+I(atlas?'map':board?'grid':'layer')+'</span><span id="practiceTitle">'+esc(steel?'Комбинат на карте':agro?'Агроклиматическая экспедиция':transport?'Грузовой диспетчер':l.practice[0])+'<small>ПОЛНОЭКРАННЫЙ ПРАКТИКУМ · УРОК '+N(l.n)+'</small></span></div>'+btn('К уроку','close','exitlab','id="exitLab"')+'</div><div id="work"></div></div>';
  $('#exitLab').onclick=()=>dlg.close();
  dlg.showModal();
- if(agro)cleanupMap=globalThis.geoAgroPractice($('#work'),l,{onComplete:()=>complete(l),openPrevious:()=>{cleanupMap();cleanupMap=()=>{};$('#practiceTitle').firstChild.textContent='Молочное хозяйство';caseLab(l,atlas);$('#work').scrollTop=0;$('#exitLab').focus();}})||(()=>{});else if(steel)cleanupMap=globalThis.geoSteelPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(transport)cleanupMap=globalThis.geoTransportPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(l.dossier)caseLab(l,atlas);else if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
+ if(ring)cleanupMap=globalThis.geoRingPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(l.n===28){$('#work').textContent='Не удалось загрузить практикум. Обнови страницу.';}else if(agro)cleanupMap=globalThis.geoAgroPractice($('#work'),l,{onComplete:()=>complete(l),openPrevious:()=>{cleanupMap();cleanupMap=()=>{};$('#practiceTitle').firstChild.textContent='Молочное хозяйство';caseLab(l,atlas);$('#work').scrollTop=0;$('#exitLab').focus();}})||(()=>{});else if(steel)cleanupMap=globalThis.geoSteelPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(transport)cleanupMap=globalThis.geoTransportPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(l.dossier)caseLab(l,atlas);else if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
 }
 dlg.addEventListener('close',()=>{cleanupMap();cleanupMap=()=>{};if(opener?.isConnected)opener.focus();opener=null;});
 function taskSteps(l,container,{noIntro=false}={}){
@@ -377,7 +380,9 @@ function caseLab(l,atlas){
   if(ok)complete(l);
  };
  const openMap=$('#caseMap');
- if(openMap)openMap.onclick=()=>{mapLab(l,atlas);const b=document.createElement('button');b.type='button';b.className='case-return';b.textContent='К разбору решений';b.onclick=()=>caseLab(l,atlas);$('.studiohead',dlg).insertBefore(b,$('#exitLab'));b.focus();};
+ if(openMap)openMap.onclick=()=>{openCourseAtlas(l,openMap);};
+ /* Atlas is a reference in the other case studies, not a second completion path. */
+
  $('.case-return',dlg)?.remove();draw();
 }
 function stepLab(l){
@@ -444,7 +449,7 @@ function openCourseAtlas(l,from){
   '<label class="course-atlas-menu"><span>Урок</span><select id="atlasLessonSelect">'+lessons.map(x=>'<option value="'+x.n+'" '+(x.n===l.n?'selected':'')+'>'+N(x.n)+' · '+esc(x.title)+'</option>').join('')+'</select></label>'+
   btn('Закрыть','close','exitlab','id="atlasClose"')+'</div><div class="course-atlas-body" id="courseAtlasMount"></div></div>';
  const select=$('#atlasLessonSelect'),host=$('#courseAtlasMount');
- const show=(a)=>{atlasDisposer();host.replaceChildren();atlasDisposer=mountCourseMap(host,a,{editorial:true})||(()=>{});};
+ const show=(a)=>{atlasDisposer();host.replaceChildren();atlasDisposer=mountCourseMap(host,a,{editorial:true,...(a.n===28?{fitActive:true}:{})})||(()=>{});};
  select.onchange=()=>{const a=lessons[Number(select.value)-1];if(a)show(a);};
  $('#atlasClose').onclick=()=>atlasDialog.close();
  atlasDialog.showModal();show(l);

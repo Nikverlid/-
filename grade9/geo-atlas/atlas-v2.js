@@ -79,7 +79,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  const aside=EL('details','av2-aside');aside.open=true;aside.append(EL('summary','',opts.editorial?'Настройки карты':'Слои атласа'));
  const side=EL('div','av2-side');side.append(EL('p','av2-desc','Основа сохраняется при переключении темы. Увеличь карту, чтобы увидеть больше населённых пунктов.'));
  const flagDefs=[['regions','Субъекты и названия'],['cities','Города и посёлки'],['water','Реки, озёра и водохранилища'],['relief','Тонированный рельеф']];
- const flags={regions:true,cities:!quiz,water:true,relief:true};
+ const flags={regions:true,cities:!quiz&&!opts.guided,water:true,relief:true};
  for(const [k,t] of flagDefs){
   const row=EL('label','av2-row'), cb=EL('input');cb.type='checkbox';cb.checked=true;cb.setAttribute('role','switch');
   row.append(EL('span','',t),cb);side.append(row);on(cb,'change',()=>{flags[k]=cb.checked;request();});
@@ -89,7 +89,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  const controls=[], radioID='geoatlas'+Math.random().toString(36).slice(2);
  let active=opts.initialLayer===null||opts.initialLayer===-1?-1:clip(opts.initialLayer??0,-1,overlays.length-1);
  let selected=null,data=null,geometry=null,projection=null,w=1,h=1,current=null,raf=0,dead=false,firstResize=true,markerScreen=[],hits=[],resultList=[],resultIndex=0;
- function choose(i){active=i;if(selected?.type==='lesson')select(null);setNote();request();opts.onOverlayIndexChange?.(i);}
+ function choose(i){active=i;if(selected?.type==='lesson')select(null);if(opts.fitActive)current=initial();setNote();request();opts.onOverlayIndexChange?.(i);}
  const themes=EL('div','av2-themes');themes.setAttribute('role','radiogroup');themes.setAttribute('aria-label','Тематический слой');if(opts.editorial)bar.append(badge,themes);else side.append(themes);
  function renderThemes(){
   controls.length=0;themes.replaceChildren();
@@ -148,7 +148,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   if(e.key==='Enter'){e.preventDefault();chooseCity(resultList[resultIndex]);}
  });
  on(host,'keydown',e=>{if(!quiz&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();input.focus();}else if(e.key==='Escape'&&selected){select(null);request();}});
- function allPoints(){return overlays.flatMap(l=>l.points.map(p=>[p[1],p[2]]).concat(l.lines.flatMap(a=>a.points)));}
+ function allPoints(){return (opts.fitActive&&overlays[active]?[overlays[active]]:overlays).flatMap(l=>l.points.map(p=>[p[1],p[2]]).concat(l.lines.flatMap(a=>a.points)));}
  function fit(a){
   const [x0,y0,x1,y1]=a;
   return {x:(x0+x1)/2,y:(y0+y1)/2,s:Math.max(.16,Math.min(w/(x1-x0),h/(y1-y0)))};
@@ -164,7 +164,8 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   if(opts.center&&Number.isFinite(opts.center[0])&&Number.isFinite(opts.center[1])){const [x,y]=project(...opts.center);return{x,y,s:opts.zoom||2.4};}
   if(opts.fit!==false&&allpoints.length){
     const xs=allpoints.map(p=>p[0]),ys=allpoints.map(p=>p[1]);
-    return fit([Math.min(...xs)-47,Math.min(...ys)-42,Math.max(...xs)+47,Math.max(...ys)+42]);
+    const [xp,yp]=opts.fitActive?[12,11]:[47,42];
+    return fit([Math.min(...xs)-xp,Math.min(...ys)-yp,Math.max(...xs)+xp,Math.max(...ys)+yp]);
   }
   return fit([25,-10,1010,490]);
  }
@@ -274,7 +275,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
     const fonts={major:'700 13px Inter,system-ui,sans-serif',city:'11px Inter,system-ui,sans-serif',region:'700 11px Inter,system-ui,sans-serif',river:'italic 10px Inter,system-ui,sans-serif',marker:'700 13px Inter,system-ui,sans-serif'};
     ctx.font=fonts[type];const ww=ctx.measureText(name).width,xx=align==='center'?x-ww/2:x, yy=y-11;
     if(!onscreen(xx,yy,5)||!onscreen(xx+ww,y,5)||occupied.some(([a,b,c,d])=>xx<c+3&&xx+ww>a-3&&yy<d+2&&y>b-2))return false;
-    if((yy<60&&xx<Math.min(350,w*.75))||(y>h-115&&xx+ww>w-150)||(xx>w-62&&yy<220))return false;
+    if((!opts.guided&&((yy<60&&xx<Math.min(350,w*.75))||(y>h-115&&xx+ww>w-150)))||(xx>w-56&&yy<220))return false;
     occupied.push([xx,yy,xx+ww,y]);ctx.lineWidth=3;ctx.strokeStyle=paper;ctx.textAlign=align;ctx.lineJoin='round';ctx.strokeText(name,x,y);
     ctx.fillStyle=type==='marker'?accent:type==='river'?'#3e7180':type==='region'?'#476452':ink;
     ctx.fillText(name,x,y);return true;
