@@ -500,7 +500,7 @@ function mountCourseMap(host,l,options={}){
   host.innerHTML='<p class="atlas-retry">Не удалось загрузить атлас. Обнови страницу и попробуй снова.</p>';
   return ()=>{};
  }
- return globalThis.geoAtlasV2(host,l,mapLayers(l),options);
+ return globalThis.geoAtlasV2(host,l,mapLayers(l),{...((l.n>=31&&l.n<=36)?{fitActive:true}:{}),...options});
 }
 const dedicatedMapLabs={12:'Комбинат на карте',22:'Агроклиматическая экспедиция',26:'Грузовой диспетчер',28:'Туристический маршрут'};
 function atlasTaskTray(l,{expanded=false,forceCase=false,onPractice}={}){

@@ -14,11 +14,11 @@ function getScript(f){
 function load(){
  if(window.geoAtlasV2Data) return Promise.resolve(window.geoAtlasV2Data);
  if(!pending) pending=(async()=>{
-  if(!window.geoAtlasV2Manifest)await getScript('atlas-v2-data.js');
+  if(!window.geoAtlasV2Manifest)await getScript('atlas-v2-data.js?v=coast2');
   const m=window.geoAtlasV2Manifest;if(!m?.chunks)throw Error('Атлас не загрузился');
   const cache=window.geoAtlasV2Chunks||(window.geoAtlasV2Chunks={});
   await Promise.all(m.chunks.map(f=>cache[f]?null:getScript(f)));
-  const d={land:m.land,grid:m.grid,cities:[],regions:[],rivers:[],lakes:[]};
+  const d={land:m.land,coast:m.coast||m.land,grid:m.grid,cities:[],regions:[],rivers:[],lakes:[]};
   for(const f of m.chunks){
    const key=f.split('-')[2];
    if(!Array.isArray(cache[f]))throw Error('Неполные данные карты');
@@ -30,7 +30,7 @@ function load(){
  return pending;
 }
 function project(lon,lat){
- if(lon< -150)lon+=360;
+ if(lon< -25)lon+=360;
  const r=95-lat,a=(lon-85)*Math.PI/180*.83;
  return [520+12*r*Math.sin(a),-100+12*r*Math.cos(a)];
 }
@@ -49,7 +49,7 @@ const bounds=[-185,-50,1250,537];
 const clip=(n,a,b)=>Math.max(a,Math.min(b,n));
 let relief;
 function getRelief(onload){
- if(!relief){relief=new Image();relief.src=uri('hypsometric-6m.webp');}
+ if(!relief){relief=new Image();relief.src=uri('hypsometric-wrap.webp');}
  if(!relief.complete)relief.addEventListener('load',onload,{once:true});
  return relief;
 }
@@ -238,7 +238,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   if(dead)return;data=d;
   if(!prepared){
     const paths=a=>a.map((v,i)=>[...v.slice(0,-1),new Path2D(v.at(-1)),i]);
-    prepared={land:new Path2D(d.land),grid:new Path2D(d.grid),regions:paths(d.regions),rivers:paths(d.rivers),lakes:paths(d.lakes)};
+    prepared={land:new Path2D(d.land),coast:new Path2D(d.coast),grid:new Path2D(d.grid),regions:paths(d.regions),rivers:paths(d.rivers),lakes:paths(d.lakes)};
   }
   geometry=prepared;status.hidden=true;getRelief(request);if(input.value)searchDraw();request();
  }).catch(e=>{if(!dead)status.textContent=e.message;});
@@ -261,7 +261,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
       ctx.fillStyle=a[1]==='RUS'?(flags.regions?colors[a[9]%colors.length]:'#e3e5c7'):'#ece8d1';ctx.fill(a[8],'evenodd');
     }
   }
-  ctx.strokeStyle='#638d865e';ctx.lineWidth=.68/scale;ctx.stroke(geometry.land);
+  ctx.strokeStyle='#638d865e';ctx.lineWidth=.68/scale;ctx.stroke(geometry.coast);
   if(flags.regions){
     ctx.strokeStyle=useHeight?'#547565a1':'#7e9b86';ctx.lineWidth=(scale>3?.85:.58)/scale;
     for(const a of geometry.regions)if(vis(a)&&a[1]==='RUS')ctx.stroke(a[8]);
@@ -299,6 +299,11 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
     markerScreen.push({name:p[0],x:p[1],y:p[2],sx:x,sy:y,r:19,type:'lesson',detail:p[3],meta:p[4]});
     ctx.beginPath();ctx.arc(x,y,p[4]?.radius||6,0,7);ctx.lineWidth=2;ctx.strokeStyle=paper;ctx.fillStyle=p[4]?.color||accent;ctx.fill();ctx.stroke();
     label(p[0],x+9,y-7,'marker')||label(p[0],x+9,y+16,'marker');
+  }
+  if(!quiz&&scale<1.25){
+    for(const [name,lon,lat] of [['Северная Америка',-127,64],['Гренландия',-42,73]]){
+      const xy=sxy(...project(lon,lat));label(name,xy[0],xy[1],'region','center');
+    }
   }
   let labels=0;
   if(flags.cities){
