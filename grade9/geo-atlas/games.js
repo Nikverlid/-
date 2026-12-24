@@ -39,7 +39,7 @@ function geoGame(l,mode,dlg){
   ['Кооперация','Собери завод','factory','#c9dda1',['Специализация','Поставщики','Сборка машины']],
   ['Магистраль','Машиностроение на рельсах','rail','#f4be71',['Западные узлы','Поволжье и Юг','Уральский центр']]
  ];
- const theme=l.geoTheme||themeList[l.n-1],isTrail=mode==='trail';
+ const theme=l.geoTheme||themeList[l.n-1],isTrail=mode==='trail',steel=isTrail&&l.n===12&&globalThis.geoSteelBoard;
  const artUrl=new URL('./geo-atlas/art/'+digits(l.n)+'.webp',document.baseURI).href;
  const figure=(k,stage=0)=>{
   const shell=(body)=>'<svg viewBox="0 0 96 64" aria-hidden="true">'+body+'</svg>';
@@ -68,7 +68,7 @@ function geoGame(l,mode,dlg){
  };
  const keyMark=isTrail?'path':mode==='truth'?'check':'grid';
  dlg.innerHTML='<div class="gg-shell" data-mode="'+mode+'" style="--gg-accent:'+theme[3]+';--gg-art:url(\''+safe(artUrl)+'\')">'+
- '<header class="gg-head"><div class="gg-identity"><span class="gg-headmark">'+icon(keyMark)+'</span><div><div class="gg-eyebrow">ИГРЫ ГЕОГРАФИИ · УРОК '+digits(l.n)+'</div><h2 id="geoGameTitle">'+safe(titles[mode])+'</h2></div></div><button type="button" class="gg-exit">'+icon('close',17)+'К уроку</button></header>'+
+ '<header class="gg-head"><div class="gg-identity"><span class="gg-headmark">'+icon(keyMark)+'</span><div><div class="gg-eyebrow">ИГРЫ ГЕОГРАФИИ · УРОК '+digits(l.n)+'</div><h2 id="geoGameTitle">'+safe(steel?'От руды до рельса':titles[mode])+'</h2></div></div><button type="button" class="gg-exit">'+icon('close',17)+'К уроку</button></header>'+
  '<main class="gg-work" tabindex="-1"></main></div>';
  dlg.setAttribute('aria-labelledby','geoGameTitle');
  q('.gg-exit').onclick=()=>dlg.close();
@@ -178,10 +178,12 @@ function geoGame(l,mode,dlg){
   const boostLimit=selected?.maxBoost??totalSteps-minQuestions;
   let boosts=boostLimit;
   let pos=1,index=0,right=0,phase='ready';
-  const answered=new Map();
-  const stage=p=>Math.min(2,Math.floor((p-1)/12));
+  const answered=new Map(), misses=[], steelDeck=steel?steel.deck.map(shuffled):null;
+  let announcedStage=0;
+  const stage=p=>steel?steel.stage(p):Math.min(2,Math.floor((p-1)/12));
   const mod=selected?.terrain??theme[2],rail=plan?plan.mode==='rail':['rail','coal','steel','transport'].includes(mod), tokenKind=plan?.mode==='road'?'cargo':mod;
   const xy=n=>{
+   if(steel)return steel.xy(n);
    if(pilot)return pilot.route(n,plan.mode);
    const row=Math.floor((n-1)/6),i=(n-1)%6,col=row%2?5-i:i;
    return [9+col*16.4,11+row*15.6];
@@ -196,7 +198,8 @@ function geoGame(l,mode,dlg){
    }
    return d+' L'+pts.at(-1).join(' ');
   })();
-  const stages=selected?.stages??theme[4];
+  const stages=steel?steel.regions.map(r=>r.name):selected?.stages??theme[4];
+  if(steel)q('.gg-shell').classList.add('gg-steel-shell');
   const blockedPath=plan?.season==='winter'?'M9 29C28 24 30 55 48 53S71 43 90 61':'';
   const controls=pilot?'<section class="gg-transport-scenario" aria-label="Сценарий перевозки"><div class="gg-season"><span>Сезон</span><div role="group" aria-label="Сезон перевозки">'+Object.entries(pilot.seasons).map(([v,label])=>btn(label,'gg-route-choice','data-g-season="'+v+'" aria-pressed="'+(v===plan.season)+'"')).join('')+'</div></div>'+
    '<div class="gg-transport-pick"><span>Транспорт</span><div role="group" aria-label="Вид транспорта">'+Object.values(pilot.modes).map(m=>btn(m.title+(plan.blocked.includes(m.id)?' · закрыта':''),'gg-route-choice','data-g-mode="'+m.id+'" aria-pressed="'+(m.id===plan.mode)+'" '+(plan.blocked.includes(m.id)?'disabled':''))).join('')+'</div></div>'+
@@ -206,17 +209,17 @@ function geoGame(l,mode,dlg){
    return '<div class="gg-cell gg-z'+stage(n)+' '+(n===1?' start':n===tiles?' finish':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-gg-cell="'+n+'" aria-label="Клетка '+n+'">'+
    '<span>'+digits(n)+'</span>'+(n===1?icon('loc',15):n===tiles?icon('flag',17):'')+'</div>';
   }).join('');
-  work.innerHTML='<div class="gg-trail-wrap'+(pilot?' gg-transport-board':'')+'" data-gg-board-view'+(pilot?' data-season="'+plan.season+'" data-transit="'+plan.mode+'" style="--transport-color:'+selected.color+'"':'')+'>'+
-  '<div class="gg-trail-head"><div class="gg-trail-heading"><div class="gg-eyebrow">ПОЛЕВАЯ КАРТА · '+digits(l.n)+'</div><h3>'+safe(theme[1])+'</h3><p>'+shortName+'</p></div><div class="gg-trailstats" aria-live="polite"></div></div>'+
-  controls+'<div class="gg-trail-layout"><section class="gg-trackpanel" aria-label="Маршрут из 36 клеток">'+
-  '<div class="gg-atlas-meta"><span>'+icon('map',17)+(pilot?'Схема маршрута · '+safe(plan.seasonTitle)+' · '+safe(selected.title):'Карта маршрута')+'</span><span class="gg-atlas-compass">✦ <b>С</b></span></div>'+
-  '<div class="gg-track" data-terrain="'+mod+'">'+geoTrailWorld(mod,l.n)+'<svg class="gg-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+(blockedPath?'<path class="gg-blocked-river" d="'+blockedPath+'"/>':'')+'<path class="gg-route-halo" d="'+pathData+'"/>'+
+  work.innerHTML='<div class="gg-trail-wrap'+(pilot?' gg-transport-board':steel?' gg-steel-board':'')+'" data-gg-board-view'+(pilot?' data-season="'+plan.season+'" data-transit="'+plan.mode+'" style="--transport-color:'+selected.color+'"':'')+'>'+
+  '<div class="gg-trail-head"><div class="gg-trail-heading"><div class="gg-eyebrow">'+(steel?'ПРОИЗВОДСТВЕННАЯ ИГРА':'ПОЛЕВАЯ КАРТА')+' · '+digits(l.n)+'</div><h3>'+safe(steel?'Партия № 12':theme[1])+'</h3><p>'+(steel?'Доставь руду, выплавь металл и изготовь рельс.':shortName)+'</p></div><div class="gg-trailstats" aria-live="polite"></div></div>'+
+  controls+(steel?'<div class="gg-steel-deck"><span>В ПРОИЗВОДСТВЕ</span><strong data-steel-load>Железная руда</strong><small data-steel-description></small></div>':'')+'<div class="gg-trail-layout"><section class="gg-trackpanel" aria-label="Маршрут из 36 клеток">'+
+  '<div class="gg-atlas-meta"><span>'+icon('map',17)+(pilot?'Схема маршрута · '+safe(plan.seasonTitle)+' · '+safe(selected.title):(steel?'Производственный маршрут':'Карта маршрута'))+'</span><span class="gg-atlas-compass">✦ <b>С</b></span></div>'+
+  '<div class="gg-track" data-terrain="'+mod+'">'+(steel?'<div class="gg-steel-world" aria-hidden="true"></div>'+steel.regions.map((r,i)=>'<div aria-hidden="true" class="gg-steel-map-label gg-steel-map-label-'+i+'"><b>0'+(i+1)+'</b>'+safe(r.name)+'</div>').join(''):geoTrailWorld(mod,l.n))+'<svg class="gg-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+(blockedPath?'<path class="gg-blocked-river" d="'+blockedPath+'"/>':'')+'<path class="gg-route-halo" d="'+pathData+'"/>'+
   (rail?'<path class="gg-sleepers" d="'+pathData+'"/><path class="gg-rails" d="'+pathData+'"/><path class="gg-rail-gap" d="'+pathData+'"/>':'<path class="gg-route-line" d="'+pathData+'"/><path class="gg-route-dash" d="'+pathData+'"/>')+
-  '<path class="gg-route-done" pathLength="100" d="'+pathData+'"/></svg>'+routeCells+'<div class="gg-mover" style="--x:9%;--y:11%" aria-hidden="true">'+figure(tokenKind)+'</div></div>'+
-  '<div class="gg-stagebar">'+stages.map((s,i)=>'<span data-gg-stage="'+i+'"><b>0'+(i+1)+'</b>'+safe(s)+'</span>').join('')+'</div></section>'+
-  '</div><div class="gg-board-rail"><div class="gg-board-guide"><b>Экспедиция</b><p class="gg-track-status" aria-live="polite"></p></div><div class="gg-trail-action"></div></div>'+
+  '<path class="gg-route-done" pathLength="100" d="'+pathData+'"/></svg>'+routeCells+'<div class="gg-mover" style="--x:9%;--y:11%" aria-hidden="true">'+(steel?steel.token(0):figure(tokenKind))+'</div></div>'+
+  '<div class="gg-stagebar">'+stages.map((s,i)=>'<span data-gg-stage="'+i+'"><b>0'+(i+1)+'</b>'+(steel?'<em class="gg-steel-stage-name">'+safe(s)+'</em><em class="gg-steel-stage-narrow">'+['Карьер','Домна','Сталь','Прокат'][i]+'</em><small>'+safe(steel.regions[i].material)+'</small>':safe(s))+'</span>').join('')+'</div></section>'+
+  '</div><div class="gg-board-rail"><div class="gg-board-guide"><b>'+(steel?'Производственный журнал':'Экспедиция')+'</b><p class="gg-track-status" aria-live="polite"></p></div><div class="gg-trail-action"></div></div>'+
   '<details class="gg-trail-rules"><summary>Правила игры</summary><p>На каждой клетке, куда попадает фишка, открывается новый вопрос. На старте вопроса нет, на финише есть.</p><p>1–3 на кубике: 1 клетка. 4–6: 2 клетки, пока есть ускорения. На партию даётся '+boostLimit+' ускорений, чтобы на маршруте было не меньше 20 вопросов. Ошибка не сбрасывает ход.</p></details></div>'+
-  '<section class="gg-trail-full-question" data-gg-question-view hidden aria-label="Полноэкранный вопрос"><div class="gg-trail-question-hero"><div class="gg-eyebrow">'+shortName+'</div><p data-gg-qstep></p></div><div class="gg-trail-question-copy gg-question"></div></section>';
+  '<section class="gg-trail-full-question" data-gg-question-view hidden aria-label="Полноэкранный вопрос"><div class="gg-trail-question-hero"><div class="gg-eyebrow" data-gg-trail-chapter>'+shortName+'</div><p data-gg-qstep></p></div><div class="gg-trail-question-copy gg-question"></div></section>';
   const shell=q('.gg-shell'), board=q('[data-gg-board-view]'), qview=q('[data-gg-question-view]');
   const mover=q('.gg-mover'),questionPanel=q('.gg-question'),action=q('.gg-trail-action'),status=q('.gg-track-status'),track=q('.gg-track'),line=q('.gg-route-done');
   const view=question=>{
@@ -237,34 +240,64 @@ function geoGame(l,mode,dlg){
    });
    qa('[data-gg-stage]').forEach((tag,i)=>{tag.classList.toggle('active',i===stage(pos));tag.classList.toggle('passed',i<stage(pos));});
    track.dataset.activeStage=String(stage(pos));
+   if(steel){
+    const r=steel.regions[stage(pos)];
+    q('[data-steel-load]').textContent=pos===tiles&&answered.has(pos)?'Готовый рельс':r.material;
+    q('[data-steel-description]').textContent=r.learn;
+    q('.gg-steel-deck').style.setProperty('--steel-stage',r.color);
+   }
    line.style.setProperty('--route-progress',(pos-1)/totalSteps*100);
    const [x,y]=xy(pos);
    mover.style.setProperty('--x',x+'%');mover.style.setProperty('--y',y+'%');
    mover.style.setProperty('--heading',rail&&Math.floor((pos-1)/6)%2?-1:1);
-   if(mover.dataset.stage!==String(stage(pos))){mover.dataset.stage=stage(pos);mover.innerHTML=figure(tokenKind,stage(pos))}
+   if(mover.dataset.stage!==String(stage(pos))){mover.dataset.stage=stage(pos);mover.innerHTML=steel?steel.token(stage(pos)):figure(tokenKind,stage(pos))}
 
   };
   const ready=initial=>{
    phase='ready';view(false);
-   status.textContent=initial?'Первый ход: брось кубик. Вопрос откроется после перемещения фишки.':'Брось кубик, чтобы сделать следующий ход.';
+   status.textContent=initial?'Первый ход: брось кубик. Вопрос откроется после перемещения фишки.':steel&&announcedStage!==stage(pos)?steel.regions[stage(pos)].motion:'Брось кубик, чтобы сделать следующий ход.';
+   if(steel)announcedStage=stage(pos);
    action.innerHTML='<span class="gg-boosts">Ускорения <b>'+boosts+' / '+boostLimit+'</b></span>'+btn('Бросить кубик','gg-primary','data-gg-roll');
    q('[data-gg-roll]').onclick=roll;
    if(!initial)focus('[data-gg-roll]');
   };
+  const showRetry=(n=0,passed=0)=>{
+   const item=misses[n];
+   if(!item){
+    questionPanel.innerHTML='<div class="gg-steel-results"><h3>Повторение закончено</h3><p>Исправлено '+passed+' из '+misses.length+'.</p>'+btn('К итогам партии','gg-primary','data-steel-back')+'</div>';
+    q('[data-steel-back]').onclick=finish;focus('[data-steel-back]');return;
+   }
+   q('[data-gg-trail-chapter]').textContent=steel.regions[item.zone].part;
+   q('[data-gg-qstep]').textContent='РАБОТА НАД ОШИБКАМИ';
+   const [prompt,correct,b,c,explain]=item.question;
+   choiceQuestion(prompt,shuffled([correct,b,c]),correct,(ok,m)=>{
+    after(m,n+1===misses.length?'К итогу повторения':'Следующий вопрос',()=>showRetry(n+1,passed+Number(ok)));
+   },{explain,eyebrow:'ПОВТОР '+digits(n+1)+' / '+misses.length});
+  };
   const finish=()=>{
    phase='finished';view(true);action.innerHTML='';
    q('[data-gg-qstep]').textContent='КЛЕТКА '+tiles+' ИЗ '+tiles;
-   questionPanel.innerHTML=result('Маршрут пройден',right+' верных ответов из '+index+'. В новой партии будет другая выборка вопросов.','flag');
+   if(steel){
+    q('[data-gg-trail-chapter]').textContent='ГОТОВАЯ ПАРТИЯ · ПРОКАТ';
+    const problem=steel.regions.map((r,i)=>({r,n:misses.filter(x=>x.zone===i).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+    questionPanel.innerHTML='<div class="gg-steel-results">'+steel.token(3)+'<h3>Маршрут пройден</h3><p>Рельс готов. Верных ответов: <b>'+right+' из '+index+'</b>.</p>'+
+    (problem.length?'<h4>Что повторить</h4><div class="gg-steel-errors">'+problem.map(({r,n})=>'<button type="button" class="gg-steel-topic" data-steel-section="'+r.section+'"><b>'+safe(r.part)+'</b><small>'+n+' · открыть в уроке</small></button>').join('')+'</div>':'<p>Все этапы пройдены без ошибок.</p>')+
+    '<div class="gg-steel-result-actions">'+(misses.length?btn('Повторить ошибки','gg-primary','data-steel-retry'):'')+btn('Новая партия',misses.length?'gg-secondary':'gg-primary','data-gg-reset')+'</div></div>';
+    if(misses.length)q('[data-steel-retry]').onclick=()=>showRetry();
+    qa('[data-steel-section]').forEach(x=>x.onclick=()=>dlg.dispatchEvent(new CustomEvent('geo-review-topic',{detail:{lesson:l.n,index:Number(x.dataset.steelSection)}})));
+   }else questionPanel.innerHTML=result('Маршрут пройден',right+' верных ответов из '+index+'. В новой партии будет другая выборка вопросов.','flag');
    q('[data-gg-reset]').onclick=()=>showTrail(plan?{season:plan.season,mode:plan.mode}:null);
    focus('[data-gg-reset]');
   };
   const ask=()=>{
    phase='question';action.innerHTML='';view(true);
-   const [prompt,good,b,c,explain,...extra]=bank[index];
+   const zone=stage(pos),question=steel?steelDeck[zone].pop():bank[index];
+   const [prompt,good,b,c,explain,...extra]=question;
+   if(steel)q('[data-gg-trail-chapter]').textContent=steel.regions[zone].name+' · '+steel.regions[zone].material;
    const boolean=b===null;
    q('[data-gg-qstep]').textContent='КЛЕТКА '+digits(pos)+' ИЗ '+tiles;
    choiceQuestion(prompt,boolean?['Правда','Ложь']:shuffled([good,b,c,...extra]),good,(ok,m)=>{
-    if(ok)right++;answered.set(pos,ok);index++;update();
+    if(ok)right++;else if(steel)misses.push({zone,question});answered.set(pos,ok);index++;update();
     after(m,pos===tiles?'К результату':'Вернуться на поле',()=>{if(pos===tiles)finish();else ready(false)});
    },{boolean,explain,eyebrow:'ВОПРОС '+digits(index+1)});
   };

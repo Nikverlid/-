@@ -17,6 +17,15 @@ const N=n=>String(n).padStart(2,'0');
 const main=$('#main'), dlg=$('#practice'), pd=$('#progressDialog'), gameDlg=$('#geoGameDialog'), atlasDialog=$('#courseAtlasDialog');
 let gameOpener=null;
 gameDlg.addEventListener('close',()=>{if(gameOpener?.isConnected)gameOpener.focus();gameOpener=null});
+gameDlg.addEventListener('geo-review-topic',e=>{
+ const {lesson:id,index}=e.detail??{};
+ if(current?.n!==id||!Number.isInteger(index))return;
+ gameDlg.close();
+ showPanel(current,'theory');
+ const d=$$('.steel-reading,.geo-read-part',main)[index];
+ if(d){d.open=true;requestAnimationFrame(()=>{$('summary',d).focus({preventScroll:true});d.scrollIntoView({block:'start'});});}
+});
+
 let current=null, group=0, search='', tab='theory', opener=null, cleanupMap=()=>{};
 const key='school.geo9.atlas.lessons.1';
 let progress={last:0,labs:{},checks:{},boards:{}};
@@ -140,7 +149,7 @@ function showPanel(l,which){
   const meta=[
    ['truth','ПРАВДА ИЛИ ЛОЖЬ','Проверь, где факт, а где ошибка.',(d?.tf?.length||10)+' утверждений','check','01'],
    ['jeopardy','СВОЯ ИГРА','Выбирай тему и стоимость вопроса.',(d?.jeopardy?.reduce((a,c)=>a+c.questions.length,0)||12)+' вопросов','grid','02'],
-   ['trail','ТЕМАТИЧЕСКАЯ БРОДИЛКА','Бросай кубик и отвечай на каждой клетке, куда попадает фишка.','36 клеток · от 20 вопросов','train','03']
+   ['trail',l.n===12?'ОТ РУДЫ ДО РЕЛЬСА':'ТЕМАТИЧЕСКАЯ БРОДИЛКА',l.n===12?'Бродилка через карьер, домну, сталеплавильный и прокатный цехи.':'Бросай кубик и отвечай на каждой клетке, куда попадает фишка.','36 клеток · от 20 вопросов','train','03']
   ];
   p.innerHTML='<section class="reading games-cover"><div class="eyebrow greenink">ИГРЫ ПО УРОКУ '+N(l.n)+'</div><h2>Игры по теме</h2><div class="games-shelf">'+meta.map(([mode,title,desc,count,icon,n])=>'<button type="button" class="game-entry game-'+mode+'" data-game="'+mode+'"><span class="game-icon">'+I(icon)+'</span><span class="game-entry-copy"><small>РЕЖИМ '+n+'</small><b>'+esc(title)+'</b><span>'+esc(desc)+'</span><small>'+esc(count)+'</small></span>'+I('arrow')+'</button>').join('')+'</div></section>';
   $$('[data-game]',p).forEach(b=>b.onclick=()=>{gameOpener=b;geoGame(l,b.dataset.game,gameDlg);gameDlg.showModal();gameDlg.querySelector('.gg-work')?.focus({preventScroll:true});});
