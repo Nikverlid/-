@@ -58,21 +58,23 @@ function catalog(){
 }
 function lesson(l){
  current=l;group=l.group;search='';progress.last=l.n;save();
- document.body.className='lesson';document.title=l.title+' · География';
+ document.body.className=l.n===12&&globalThis.geoSteelLesson?'lesson steel-lesson-page':'lesson';document.title=l.title+' · География';
  main.innerHTML='<div class="lessonbar">'+link('К оглавлению','#course','back','back')+chip('Глава '+N(l.group+1)+' · '+chapters[l.group][0])+'</div>'+
  hero(l.title,l.lead,'УРОК '+N(l.n)+(l.materialNo?' · МАТЕРИАЛ № '+l.materialNo:' · ГЛАВА '+N(l.group+1)),'',l)+
  '<div class="tabs" aria-label="Режим урока">'+btn('Теория','book','active','id="theoryTab" aria-pressed="true"')+btn('Практикум','layer','','id="practiceTab"')+btn('Атлас','map','','id="atlasTab"')+btn('Проверка','check','','id="checkTab" aria-pressed="false"')+btn('Игры','grid','','id="gamesTab" aria-pressed="false"')+'</div><div class="lessonbody"><div id="readingPane"></div><div class="lessonrail">'+
- '<aside class="practi"><div class="eyebrow">'+I('layer')+' '+(l.n===26?'ТРАНСПОРТНАЯ ЛАБОРАТОРИЯ':atlases[l.type]?'ИНТЕРАКТИВНЫЙ АТЛАС':'ИНТЕРАКТИВНЫЙ ПРАКТИКУМ')+'</div><h3>'+esc(l.n===26?'Грузовой диспетчер':l.practice[0])+'</h3><p>'+esc(l.n===26?'Собери маршрут на карте Поволжья и проверь сезон, вместимость, срок и бюджет.':l.practice[1])+'</p>'+
- btn('Открыть практикум','map','solid light','id="openLab"')+'<small class="labdone" id="labDone" '+(progress.labs[l.n]?'':'hidden')+'>✓ Практикум выполнен</small></aside><aside class="gameAccess"><div class="eyebrow greenink">'+I('grid')+' ЗАКРЕПЛЕНИЕ</div><h3>Три игры по уроку</h3><p>Быстрый раунд, очки за сложность и маршрут из 36 клеток.</p>'+btn('Выбрать игру','grid','gameSideButton','id="gameShortcut"')+'</aside></div></div>'+
+ (l.n===12&&globalThis.geoSteelLesson?'':'<aside class="practi"><div class="eyebrow">'+I('layer')+' '+(l.n===26?'ТРАНСПОРТНАЯ ЛАБОРАТОРИЯ':atlases[l.type]?'ИНТЕРАКТИВНЫЙ АТЛАС':'ИНТЕРАКТИВНЫЙ ПРАКТИКУМ')+'</div><h3>'+esc(l.n===26?'Грузовой диспетчер':l.practice[0])+'</h3><p>'+esc(l.n===26?'Собери маршрут на карте Поволжья и проверь сезон, вместимость, срок и бюджет.':l.practice[1])+'</p>'+
+ btn('Открыть практикум','map','solid light','id="openLab"')+'<small class="labdone" id="labDone" '+(progress.labs[l.n]?'':'hidden')+'>✓ Практикум выполнен</small></aside><aside class="gameAccess"><div class="eyebrow greenink">'+I('grid')+' ЗАКРЕПЛЕНИЕ</div><h3>Три игры по уроку</h3><p>Быстрый раунд, очки за сложность и маршрут из 36 клеток.</p>'+btn('Выбрать игру','grid','gameSideButton','id="gameShortcut"')+'</aside>')+'</div></div>'+
  '<nav class="lessonfoot" aria-label="Соседние уроки">'+link(l.n>1?'Урок '+N(l.n-1)+' · Назад':'Оглавление',l.n>1?'#urok-'+(l.n-1):'#course','back','back')+
  link(l.n<lessons.length?'Урок '+N(l.n+1)+' · Дальше':'К оглавлению',l.n<lessons.length?'#urok-'+(l.n+1):'#course','arrow','back')+'</nav>';
- $('#openLab').onclick=$('#practiceTab').onclick=e=>openLab(l,e.currentTarget);
+ $('#practiceTab').onclick=e=>openLab(l,e.currentTarget);if($('#openLab'))$('#openLab').onclick=$('#practiceTab').onclick;
  $('#atlasTab').onclick=e=>openCourseAtlas(l,e.currentTarget);
  $('#theoryTab').onclick=()=>showPanel(l,'theory');
  $('#checkTab').onclick=()=>showPanel(l,'check');
- $('#gamesTab').onclick=$('#gameShortcut').onclick=()=>{showPanel(l,'games');$('#gamesTab').scrollIntoView({block:'nearest'});};
+ $('#gamesTab').onclick=()=>{showPanel(l,'games');$('#gamesTab').scrollIntoView({block:'nearest'});};if($('#gameShortcut'))$('#gameShortcut').onclick=$('#gamesTab').onclick;
  showPanel(l,tab);
 }
+function renderTheoryDetails(s){return (s.paragraphs||[]).map(t=>'<p>'+esc(t)+'</p>').join('')+(s.bullets?.length?'<ul>'+s.bullets.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+
+   (s.table?.head?.length?'<div class="table-wrap" role="region" aria-label="'+esc(s.title+': таблица')+'" tabindex="0"><table><thead><tr>'+s.table.head.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+s.table.rows.map(row=>'<tr>'+row.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'');}
 function showPanel(l,which){
  tab=which;
  for(const t of ['theory','check','games']){const b=$('#'+t+'Tab');b.classList.toggle('active',t===which);b.setAttribute('aria-pressed',String(t===which))}
@@ -80,11 +82,11 @@ function showPanel(l,which){
  if(which==='theory'){
   const chapter=expanded(l.n);
   const sections=chapter?.sections||l.notes.map(([title,text])=>({title,paragraphs:[text]}));
+  if(l.n===12&&globalThis.geoSteelLesson){geoSteelLesson(p,sections,renderTheoryDetails,e=>openLab(l,e.currentTarget),e=>openCourseAtlas(l,e.currentTarget));return;}
   p.innerHTML='<section class="reading theory-lead"><div class="eyebrow greenink">САМОЕ ВАЖНОЕ</div><h2>'+esc(l.h)+'</h2><p>'+esc(l.body)+'</p><div class="flow">'+l.flow.map(([k,d],i)=>(i?I('arrow'):'')+'<div>'+I(['mount','train','plant'][i])+'<b>'+esc(k)+'</b><small>'+esc(d)+'</small></div>').join('')+'</div></section>'+
   '<nav class="lesson-index" aria-label="Содержание урока"><div class="eyebrow greenink">'+I('book')+' СОДЕРЖАНИЕ УРОКА</div><div class="lesson-index-links">'+sections.map((s,i)=>btn(s.title,'','index-link','data-part="'+i+'"')).join('')+'</div></nav>'+
   '<div class="full-theory chapter-tone-'+l.group+'">'+sections.map((s,i)=>'<section class="reading theory-section" id="part-'+i+'"><div class="section-marker" aria-hidden="true">'+N(i+1)+'</div><div class="section-copy"><h2 tabindex="-1">'+esc(s.title)+'</h2>'+
-   (s.paragraphs||[]).map(t=>'<p>'+esc(t)+'</p>').join('')+(s.bullets?.length?'<ul>'+s.bullets.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+
-   (s.table?.head?.length?'<div class="table-wrap" role="region" aria-label="'+esc(s.title+': таблица')+'" tabindex="0"><table><thead><tr>'+s.table.head.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+s.table.rows.map(row=>'<tr>'+row.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+
+   renderTheoryDetails(s)+
    '</div></section>').join('')+'</div>';
   $$('.index-link',p).forEach(b=>b.onclick=()=>{const section=$('#part-'+b.dataset.part);section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});$('h2',section).focus({preventScroll:true});});
  }else if(which==='games'){
@@ -146,11 +148,11 @@ function questionUI(box,q,seed,{solved=false,onRight=()=>{}}={}){
 function complete(l){progress.labs[l.n]=true;save();const n=$('#labDone');if(n)n.hidden=false}
 function openLab(l,from){
  opener=from;
- const atlas=atlases[l.type], board=boards[l.type], transport=l.n===26&&typeof globalThis.geoTransportPractice==='function';
- dlg.innerHTML='<div class="studio"><div class="studiohead"><div class="brand"><span class="logo">'+I(atlas?'map':board?'grid':'layer')+'</span><span id="practiceTitle">'+esc(transport?'Грузовой диспетчер':l.practice[0])+'<small>ПОЛНОЭКРАННЫЙ ПРАКТИКУМ · УРОК '+N(l.n)+'</small></span></div>'+btn('К уроку','close','exitlab','id="exitLab"')+'</div><div id="work"></div></div>';
+ const atlas=atlases[l.type], board=boards[l.type], steel=l.n===12&&typeof globalThis.geoSteelPractice==='function', transport=l.n===26&&typeof globalThis.geoTransportPractice==='function';
+ dlg.innerHTML='<div class="studio"><div class="studiohead"><div class="brand"><span class="logo">'+I(atlas?'map':board?'grid':'layer')+'</span><span id="practiceTitle">'+esc(steel?'Комбинат на карте':transport?'Грузовой диспетчер':l.practice[0])+'<small>ПОЛНОЭКРАННЫЙ ПРАКТИКУМ · УРОК '+N(l.n)+'</small></span></div>'+btn('К уроку','close','exitlab','id="exitLab"')+'</div><div id="work"></div></div>';
  $('#exitLab').onclick=()=>dlg.close();
  dlg.showModal();
- if(transport)cleanupMap=globalThis.geoTransportPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(l.dossier)caseLab(l,atlas);else if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
+ if(steel)cleanupMap=globalThis.geoSteelPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(transport)cleanupMap=globalThis.geoTransportPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(l.dossier)caseLab(l,atlas);else if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
 }
 dlg.addEventListener('close',()=>{cleanupMap();cleanupMap=()=>{};if(opener?.isConnected)opener.focus();opener=null;});
 function taskSteps(l,container,{noIntro=false}={}){
