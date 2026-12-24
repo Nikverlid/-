@@ -177,3 +177,27 @@
  #geoGameDialog .gg-trail-question-copy .gg-choices.gg-two{grid-template-columns:1fr}
  #geoGameDialog .gg-trail-question-copy .gg-opt{min-height:51px}
 }
+
+/* Lesson 26: the season changes which routes can be used, before the first roll. */
+#geoGameDialog .gg-transport-scenario{
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:end;
+ margin:8px 0 12px;padding:12px 15px;border:1px solid #b8c6b7;border-radius:12px;background:#f8f6ea;color:#264335;
+}
+#geoGameDialog .gg-transport-scenario :is(.gg-season,.gg-transport-pick)>span{display:block;color:#4e6858;font-size:12px;font-weight:800;letter-spacing:.035em;margin:0 0 5px}
+#geoGameDialog .gg-transport-scenario [role="group"]{display:flex;flex-wrap:wrap;gap:6px}
+#geoGameDialog .gg-transport-scenario p{grid-column:1/-1;margin:1px 0 0;color:#435c50;font-size:13px;line-height:1.45}
+#geoGameDialog .gg-transport-scenario .gg-route-choice{background:#edf1e8;border:1px solid #adbdad;color:#294a3d;min-height:40px;padding:6px 11px;font-size:13px;min-width:52px}
+#geoGameDialog .gg-transport-scenario .gg-route-choice[aria-pressed="true"]{background:#244f42;border-color:#1d4437;color:#fff4d9}
+#geoGameDialog .gg-transport-scenario .gg-route-choice[disabled]:not([aria-pressed="true"]){opacity:.7;border-style:dashed;background:#f1e4dc;color:#793c2c}
+#geoGameDialog .gg-transport-scenario .gg-route-choice[disabled][aria-pressed="true"]{opacity:1}
+#geoGameDialog .gg-transport-board .gg-route-done{stroke:var(--transport-color)}
+#geoGameDialog .gg-transport-board .gg-blocked-river{stroke:#dbf4fcbb;stroke-width:5;stroke-dasharray:6 9;opacity:.81}
+#geoGameDialog .gg-transport-board[data-season="winter"] .gg-world{filter:hue-rotate(12deg) saturate(.34) brightness(1.13) contrast(.91)}
+#geoGameDialog .gg-transport-board[data-season="winter"] .gg-atlas-meta{background:linear-gradient(100deg,#294b55,#1a343e)}
+#geoGameDialog .gg-transport-board[data-transit="river"] .gg-stagebar span.active b{background:#b3dcf9}
+@media(min-width:1000px) and (max-height:920px){#geoGameDialog .gg-transport-board .gg-track{height:clamp(345px,44dvh,525px)}}
+@media(max-width:640px){
+ #geoGameDialog .gg-transport-scenario{padding:9px;grid-template-columns:minmax(0,1fr);gap:8px}
+ #geoGameDialog .gg-transport-scenario .gg-route-choice{padding:5px 8px;min-height:38px;font-size:12px}
+ #geoGameDialog .gg-transport-scenario p{font-size:12px}
+}

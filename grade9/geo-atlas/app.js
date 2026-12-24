@@ -62,7 +62,7 @@ function lesson(l){
  main.innerHTML='<div class="lessonbar">'+link('К оглавлению','#course','back','back')+chip('Глава '+N(l.group+1)+' · '+chapters[l.group][0])+'</div>'+
  hero(l.title,l.lead,'УРОК '+N(l.n)+(l.materialNo?' · МАТЕРИАЛ № '+l.materialNo:' · ГЛАВА '+N(l.group+1)),'',l)+
  '<div class="tabs" aria-label="Режим урока">'+btn('Теория','book','active','id="theoryTab" aria-pressed="true"')+btn('Практикум','layer','','id="practiceTab"')+btn('Атлас','map','','id="atlasTab"')+btn('Проверка','check','','id="checkTab" aria-pressed="false"')+btn('Игры','grid','','id="gamesTab" aria-pressed="false"')+'</div><div class="lessonbody"><div id="readingPane"></div><div class="lessonrail">'+
- '<aside class="practi"><div class="eyebrow">'+I('layer')+' '+(atlases[l.type]?'ИНТЕРАКТИВНЫЙ АТЛАС':'ИНТЕРАКТИВНЫЙ ПРАКТИКУМ')+'</div><h3>'+esc(l.practice[0])+'</h3><p>'+esc(l.practice[1])+'</p>'+
+ '<aside class="practi"><div class="eyebrow">'+I('layer')+' '+(l.n===26?'ТРАНСПОРТНАЯ ЛАБОРАТОРИЯ':atlases[l.type]?'ИНТЕРАКТИВНЫЙ АТЛАС':'ИНТЕРАКТИВНЫЙ ПРАКТИКУМ')+'</div><h3>'+esc(l.n===26?'Грузовой диспетчер':l.practice[0])+'</h3><p>'+esc(l.n===26?'Собери маршрут на карте Поволжья и проверь сезон, вместимость, срок и бюджет.':l.practice[1])+'</p>'+
  btn('Открыть практикум','map','solid light','id="openLab"')+'<small class="labdone" id="labDone" '+(progress.labs[l.n]?'':'hidden')+'>✓ Практикум выполнен</small></aside><aside class="gameAccess"><div class="eyebrow greenink">'+I('grid')+' ЗАКРЕПЛЕНИЕ</div><h3>Три игры по уроку</h3><p>Быстрый раунд, очки за сложность и маршрут из 36 клеток.</p>'+btn('Выбрать игру','grid','gameSideButton','id="gameShortcut"')+'</aside></div></div>'+
  '<nav class="lessonfoot" aria-label="Соседние уроки">'+link(l.n>1?'Урок '+N(l.n-1)+' · Назад':'Оглавление',l.n>1?'#urok-'+(l.n-1):'#course','back','back')+
  link(l.n<lessons.length?'Урок '+N(l.n+1)+' · Дальше':'К оглавлению',l.n<lessons.length?'#urok-'+(l.n+1):'#course','arrow','back')+'</nav>';
@@ -146,11 +146,11 @@ function questionUI(box,q,seed,{solved=false,onRight=()=>{}}={}){
 function complete(l){progress.labs[l.n]=true;save();const n=$('#labDone');if(n)n.hidden=false}
 function openLab(l,from){
  opener=from;
- const atlas=atlases[l.type], board=boards[l.type];
- dlg.innerHTML='<div class="studio"><div class="studiohead"><div class="brand"><span class="logo">'+I(atlas?'map':board?'grid':'layer')+'</span><span id="practiceTitle">'+esc(l.practice[0])+'<small>ПОЛНОЭКРАННЫЙ ПРАКТИКУМ · УРОК '+N(l.n)+'</small></span></div>'+btn('К уроку','close','exitlab','id="exitLab"')+'</div><div id="work"></div></div>';
+ const atlas=atlases[l.type], board=boards[l.type], transport=l.n===26&&typeof globalThis.geoTransportPractice==='function';
+ dlg.innerHTML='<div class="studio"><div class="studiohead"><div class="brand"><span class="logo">'+I(atlas?'map':board?'grid':'layer')+'</span><span id="practiceTitle">'+esc(transport?'Грузовой диспетчер':l.practice[0])+'<small>ПОЛНОЭКРАННЫЙ ПРАКТИКУМ · УРОК '+N(l.n)+'</small></span></div>'+btn('К уроку','close','exitlab','id="exitLab"')+'</div><div id="work"></div></div>';
  $('#exitLab').onclick=()=>dlg.close();
  dlg.showModal();
- if(l.dossier)caseLab(l,atlas);else if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
+ if(transport)cleanupMap=globalThis.geoTransportPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(l.dossier)caseLab(l,atlas);else if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
 }
 dlg.addEventListener('close',()=>{cleanupMap();cleanupMap=()=>{};if(opener?.isConnected)opener.focus();opener=null;});
 function taskSteps(l,container,{noIntro=false}={}){
