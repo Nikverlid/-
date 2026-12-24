@@ -146,3 +146,34 @@
  #geoGameDialog .gg-trailside>.gg-trail-rules{order:4}
  #geoGameDialog .gg-trailside>.gg-trail-action:empty{margin:0}
 }
+
+/* Board and classroom question are separate views. No permanent dice badge or sidebar. */
+#geoGameDialog [data-mode="trail"] .gg-trail-layout{grid-template-columns:minmax(0,1fr)}
+#geoGameDialog [data-mode="trail"] .gg-trail-wrap{max-width:1390px}
+#geoGameDialog [data-mode="trail"] .gg-track{height:clamp(380px,55dvh,670px)}
+#geoGameDialog .gg-board-rail{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;padding:12px 15px;border-radius:12px;border:1px solid #bdcbbd;background:#f8f8ee}
+#geoGameDialog .gg-board-guide b{font:400 19px/1.2 Atlas,Georgia,serif;color:#25483d}
+#geoGameDialog .gg-board-guide p{font-size:14px;line-height:1.45;margin:4px 0 0}
+#geoGameDialog .gg-board-rail .gg-trail-action{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-shrink:0}
+#geoGameDialog .gg-board-rail .gg-trail-action button{width:auto;min-width:175px}
+#geoGameDialog [data-mode="trail"] .gg-trail-rules{margin:8px 0;color:#3e5a4c}
+#geoGameDialog [data-trail-view="question"] .gg-work{padding:0;background:#f4f0e2}
+#geoGameDialog .gg-trail-full-question{min-height:100%;display:flex;flex-direction:column;background:#f4f0e2}
+#geoGameDialog .gg-trail-question-hero{min-height:clamp(126px,22dvh,242px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:linear-gradient(90deg,#102c26d9,#163b32a8),var(--gg-art) center 46%/cover;color:#fff4d9;text-align:center;padding:18px 22px}
+#geoGameDialog .gg-trail-question-hero .gg-eyebrow{font-size:clamp(12px,1.3vw,16px);color:#e0e8c9;letter-spacing:.13em}
+#geoGameDialog .gg-trail-question-hero p{margin:0;font:400 clamp(26px,4.7vw,54px)/1 Atlas,Georgia,serif}
+#geoGameDialog .gg-trail-question-copy{width:min(calc(100% - 44px),1190px);margin:0 auto;padding:clamp(25px,4dvh,48px) 0}
+#geoGameDialog .gg-trail-question-copy>.gg-eyebrow{font-size:13px;color:#3d6857}
+#geoGameDialog .gg-trail-question-copy h3{margin:12px 0 22px;font-size:clamp(26px,3.8vw,52px);line-height:1.17;color:#193e32}
+#geoGameDialog .gg-trail-question-copy .gg-choices{gap:10px}
+#geoGameDialog .gg-trail-question-copy .gg-opt{font-size:clamp(15px,1.75vw,22px);min-height:65px;padding:12px 16px}
+#geoGameDialog .gg-trail-question-copy .gg-feedback>div{font-size:clamp(15px,1.65vw,20px)}
+#geoGameDialog .gg-trail-question-copy .gg-btn{padding-inline:20px;min-height:49px}
+@media(max-width:720px){
+ #geoGameDialog [data-mode="trail"] .gg-track{height:clamp(248px,44dvh,490px)}
+ #geoGameDialog .gg-board-rail{align-items:stretch;flex-direction:column}
+ #geoGameDialog .gg-board-rail .gg-trail-action{justify-content:space-between}
+ #geoGameDialog .gg-trail-question-copy{width:calc(100% - 26px)}
+ #geoGameDialog .gg-trail-question-copy .gg-choices.gg-two{grid-template-columns:1fr}
+ #geoGameDialog .gg-trail-question-copy .gg-opt{min-height:51px}
+}

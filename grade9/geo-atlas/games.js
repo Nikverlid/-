@@ -41,8 +41,6 @@ function geoGame(l,mode,dlg){
  ];
  const theme=l.geoTheme||themeList[l.n-1],isTrail=mode==='trail';
  const artUrl=new URL('./geo-atlas/art/'+digits(l.n)+'.webp',document.baseURI).href;
- const dots={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
- const dieHTML=n=>'<span class="gg-die" role="img" aria-label="На кубике '+n+'">'+Array.from({length:9},(_,i)=>'<i'+(dots[n].includes(i)?' class="pip"':'')+'></i>').join('')+'</span>';
  const figure=(k,stage=0)=>{
   const shell=(body)=>'<svg viewBox="0 0 96 64" aria-hidden="true">'+body+'</svg>';
   const wheel='fill="#122b2b" stroke="#f4dbae" stroke-width="2.4"';
@@ -166,7 +164,7 @@ function geoGame(l,mode,dlg){
  }
  function showTrail(){
   cancelPending();
-  q('.cc-shared-dice')?.remove();
+  q('.dice-overlay')?.remove();
   const normalized=item=>item[0].normalize('NFC').trim().toLocaleLowerCase('ru').replace(/[\p{P}\s]+/gu,' ').trim();
   const unique=[...new Map([...content.tf.map(([st,ok,ex])=>[st,ok?'Правда':'Ложь',null,null,ex]),...content.jeopardy.flatMap(row=>row.questions),...content.trail].map(item=>[normalized(item),item])).values()];
   const tiles=36,totalSteps=tiles-1,minQuestions=20;
@@ -175,7 +173,7 @@ function geoGame(l,mode,dlg){
   // One question per landing, including the finish. Capping double steps at
   // 35−20 guarantees at least 20 landings without forced checkpoints.
   let boosts=totalSteps-minQuestions;
-  let pos=1,index=0,right=0,die=1,phase='ready';
+  let pos=1,index=0,right=0,phase='ready';
   const answered=new Map();
   const stage=p=>Math.min(2,Math.floor((p-1)/12));
   const mod=theme[2],rail=['rail','coal','steel','transport'].includes(mod);
@@ -198,7 +196,7 @@ function geoGame(l,mode,dlg){
    return '<div class="gg-cell gg-z'+stage(n)+' '+(n===1?' start':n===tiles?' finish':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-gg-cell="'+n+'" aria-label="Клетка '+n+'">'+
    '<span>'+digits(n)+'</span>'+(n===1?icon('loc',15):n===tiles?icon('flag',17):'')+'</div>';
   }).join('');
-  work.innerHTML='<div class="gg-trail-wrap">'+
+  work.innerHTML='<div class="gg-trail-wrap" data-gg-board-view>'+
   '<div class="gg-trail-head"><div class="gg-trail-heading"><div class="gg-eyebrow">ПОЛЕВАЯ КАРТА · '+digits(l.n)+'</div><h3>'+safe(theme[1])+'</h3><p>'+shortName+'</p></div><div class="gg-trailstats" aria-live="polite"></div></div>'+
   '<div class="gg-trail-layout"><section class="gg-trackpanel" aria-label="Маршрут из 36 клеток">'+
   '<div class="gg-atlas-meta"><span>'+icon('map',17)+'Карта маршрута</span><span class="gg-atlas-compass">✦ <b>С</b></span></div>'+
@@ -206,11 +204,15 @@ function geoGame(l,mode,dlg){
   (rail?'<path class="gg-sleepers" d="'+pathData+'"/><path class="gg-rails" d="'+pathData+'"/><path class="gg-rail-gap" d="'+pathData+'"/>':'<path class="gg-route-line" d="'+pathData+'"/><path class="gg-route-dash" d="'+pathData+'"/>')+
   '<path class="gg-route-done" pathLength="100" d="'+pathData+'"/></svg>'+routeCells+'<div class="gg-mover" style="--x:9%;--y:11%" aria-hidden="true">'+figure(mod)+'</div></div>'+
   '<div class="gg-stagebar">'+theme[4].map((s,i)=>'<span data-gg-stage="'+i+'"><b>0'+(i+1)+'</b>'+safe(s)+'</span>').join('')+'</div></section>'+
-  '<section class="gg-panel gg-trailside"><div class="gg-rollbox"><div class="gg-dice-place">'+dieHTML(die)+'</div><div><div class="gg-eyebrow">КУБИК</div><p class="gg-die-caption">Готов к первому броску</p></div></div>'+
-  '<div class="gg-question"></div><div class="gg-trail-action"></div><p class="gg-track-status" aria-live="polite"></p>'+
-  '<details class="gg-trail-rules"><summary>Правила игры</summary><p>На каждой клетке, где приземлится фишка, будет новый вопрос. На старте вопроса нет, на финише есть.</p><p>1–3 на кубике: 1 клетка. 4–6: 2 клетки, пока есть ускорения. На партию даётся 15 ускорений, чтобы на маршруте было не меньше 20 вопросов. Ошибка не сбрасывает ход.</p></details></section>'+
-  '</div></div>';
+  '</div><div class="gg-board-rail"><div class="gg-board-guide"><b>Экспедиция</b><p class="gg-track-status" aria-live="polite"></p></div><div class="gg-trail-action"></div></div>'+
+  '<details class="gg-trail-rules"><summary>Правила игры</summary><p>На каждой клетке, куда попадает фишка, открывается новый вопрос. На старте вопроса нет, на финише есть.</p><p>1–3 на кубике: 1 клетка. 4–6: 2 клетки, пока есть ускорения. На партию даётся 15 ускорений, чтобы на маршруте было не меньше 20 вопросов. Ошибка не сбрасывает ход.</p></details></div>'+
+  '<section class="gg-trail-full-question" data-gg-question-view hidden aria-label="Полноэкранный вопрос"><div class="gg-trail-question-hero"><div class="gg-eyebrow">'+shortName+'</div><p data-gg-qstep></p></div><div class="gg-trail-question-copy gg-question"></div></section>';
+  const shell=q('.gg-shell'), board=q('[data-gg-board-view]'), qview=q('[data-gg-question-view]');
   const mover=q('.gg-mover'),questionPanel=q('.gg-question'),action=q('.gg-trail-action'),status=q('.gg-track-status'),track=q('.gg-track'),line=q('.gg-route-done');
+  const view=question=>{
+   board.hidden=question;qview.hidden=!question;shell.dataset.trailView=question?'question':'board';
+   work.scrollTop=0;
+  };
   const update=()=>{
    q('.gg-trailstats').innerHTML=stat('Клетка',digits(pos)+' / '+tiles)+stat('Ответов',index)+stat('Верно',right);
    qa('[data-gg-cell]').forEach((cell,i)=>{
@@ -226,39 +228,36 @@ function geoGame(l,mode,dlg){
    mover.style.setProperty('--x',x+'%');mover.style.setProperty('--y',y+'%');
    mover.style.setProperty('--heading',rail&&Math.floor((pos-1)/6)%2?-1:1);
    if(mover.dataset.stage!==String(stage(pos))){mover.dataset.stage=stage(pos);mover.innerHTML=figure(mod,stage(pos))}
-   q('.gg-dice-place').innerHTML=dieHTML(die);
+
   };
   const ready=initial=>{
-   phase='ready';
-   questionPanel.innerHTML='<div class="gg-eyebrow">'+(initial?'СТАРТ ЭКСПЕДИЦИИ':'ЭТАП '+digits(stage(pos)+1)+'/03')+'</div><h3>'+safe(initial?'Отправляйся в путь':theme[4][stage(pos)])+'</h3><p>'+(initial?'Брось кубик. Новый вопрос откроется на клетке, куда попадёт фишка. В партии будет не меньше 20 вопросов.':'Брось кубик, чтобы двигаться дальше.')+'</p>';
-   action.innerHTML=btn('Бросить кубик','gg-primary','data-gg-roll','arrow')+'<span class="gg-boosts">Ускорения <b>'+boosts+' / 15</b></span>';
+   phase='ready';view(false);
+   status.textContent=initial?'Первый ход: брось кубик. Вопрос откроется после перемещения фишки.':'Брось кубик, чтобы сделать следующий ход.';
+   action.innerHTML='<span class="gg-boosts">Ускорения <b>'+boosts+' / 15</b></span>'+btn('Бросить кубик','gg-primary','data-gg-roll');
    q('[data-gg-roll]').onclick=roll;
    if(!initial)focus('[data-gg-roll]');
   };
   const finish=()=>{
-   phase='finished';action.innerHTML='';
+   phase='finished';view(true);action.innerHTML='';
+   q('[data-gg-qstep]').textContent='КЛЕТКА '+tiles+' ИЗ '+tiles;
    questionPanel.innerHTML=result('Маршрут пройден',right+' верных ответов из '+index+'. В новой партии будет другая выборка вопросов.','flag');
    q('[data-gg-reset]').onclick=showTrail;
-   status.textContent='Финиш: клетка '+tiles+' из '+tiles+'.';
    focus('[data-gg-reset]');
   };
   const ask=()=>{
-   phase='question';action.innerHTML='';
+   phase='question';action.innerHTML='';view(true);
    const [prompt,good,b,c,explain,...extra]=bank[index];
    const boolean=b===null;
-   status.textContent='';
+   q('[data-gg-qstep]').textContent='КЛЕТКА '+digits(pos)+' ИЗ '+tiles;
    choiceQuestion(prompt,boolean?['Правда','Ложь']:shuffled([good,b,c,...extra]),good,(ok,m)=>{
     if(ok)right++;answered.set(pos,ok);index++;update();
-    after(m,pos===tiles?'К результату':'Следующий ход',()=>{if(pos===tiles)finish();else ready(false)});
-   },{boolean,explain,eyebrow:'КЛЕТКА '+digits(pos)+' · ВОПРОС '+digits(index+1)});
-   if(matchMedia('(max-width: 760px)').matches)questionPanel.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
+    after(m,pos===tiles?'К результату':'Вернуться на поле',()=>{if(pos===tiles)finish();else ready(false)});
+   },{boolean,explain,eyebrow:'ВОПРОС '+digits(index+1)});
   };
-  // Same full-screen, 1.8 s three-axis roll used on the Literature board.
-  // Standard opposite faces sum to seven. The final matrix faces the sampled number.
-  const rollEnds={1:'rotateX(720deg) rotateY(720deg)',2:'rotateX(720deg) rotateY(630deg)',3:'rotateX(630deg) rotateY(720deg)',4:'rotateX(810deg) rotateY(720deg)',5:'rotateX(720deg) rotateY(810deg)',6:'rotateX(720deg) rotateY(540deg)'};
-  const shell=q('.gg-shell');
-  shell.insertAdjacentHTML('beforeend','<div class="cc-shared-dice" aria-hidden="true"><div class="cc-dice-stage"><div class="cc-dice-cube" aria-hidden="true">'+Array.from({length:6},(_,i)=>'<div class="cc-dice-face" data-face="'+(i+1)+'">'+Array.from({length:9},(_,j)=>'<i'+(dots[i+1].includes(j)?' class="pip"':'')+'></i>').join('')+'</div>').join('')+'</div><div class="cc-dice-result" aria-live="polite"></div></div></div>');
-  const overlay=q('.cc-shared-dice'), cube=q('.cc-dice-cube'), diceResult=q('.cc-dice-result');
+  // Exact Literature cube: same Unicode die faces, CSS, rotations and timings.
+  const rollEnds={1:'rotateX(720deg) rotateY(720deg)',2:'rotateX(720deg) rotateY(630deg)',3:'rotateX(720deg) rotateY(540deg)',4:'rotateX(720deg) rotateY(810deg)',5:'rotateX(630deg) rotateY(720deg)',6:'rotateX(810deg) rotateY(720deg)'};
+  shell.insertAdjacentHTML('beforeend','<div class="dice-overlay" aria-hidden="true"><div class="dice-stage"><div class="dice-cube"><div class="die-face f1">⚀</div><div class="die-face f2">⚁</div><div class="die-face f3">⚂</div><div class="die-face f4">⚃</div><div class="die-face f5">⚄</div><div class="die-face f6">⚅</div></div><div class="dice-result" aria-live="polite"></div></div></div>');
+  const overlay=q('.dice-overlay'), cube=q('.dice-cube'), diceResult=q('.dice-result');
   const roll=()=>{
    if(phase!=='ready')return;
    phase='rolling';
@@ -268,7 +267,7 @@ function geoGame(l,mode,dlg){
    if(double)boosts--;
    const boostDisplay=q('.gg-boosts b');if(boostDisplay)boostDisplay.textContent=boosts+' / 15';
    const r=q('[data-gg-roll]');r.disabled=true;r.textContent='Кубик вращается…';
-   q('.gg-die-caption').textContent='Бросок…';
+
    status.textContent='';
    const advance=()=>{
     if(pos<dest){
@@ -279,9 +278,8 @@ function geoGame(l,mode,dlg){
     ask();
    };
    const showResult=()=>{
-    die=face;
-    diceResult.textContent='Выпало '+die;diceResult.classList.add('visible');
-    q('.gg-die-caption').textContent='Выпало '+die+' · '+(double?'2 клетки':'1 клетка');
+    diceResult.textContent='Выпало '+face;diceResult.classList.add('visible');
+    status.textContent='Выпало '+face+'. Ход на '+(double?'2 клетки':'1 клетку')+'.';
     update();
    };
    const move=()=>{

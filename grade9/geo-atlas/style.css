@@ -142,3 +142,33 @@ a.lesson-card:active{transform:translateY(0)}
 #caseChecks{list-style:none;margin:0 0 .75rem;padding:0;display:grid;gap:.55rem}#caseChecks li{display:flex;gap:.65rem;align-items:center;min-height:2.4rem;line-height:1.36}#caseChecks li small{display:block;color:#4e6250;font-size:.81rem}.criterion-dot{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border:1px solid #bed3b8;background:#ecf0e2;border-radius:50%;font-weight:800;color:#335f4b}.criterion-dot.met{background:#dbefcf;border-color:#84b46b;color:#2d592c}.criterion-dot.unmet{background:#f3dfd3;border-color:#bd8a68;color:#984833}
 .case-buttons{display:flex;gap:.4rem .8rem;flex-wrap:wrap}.case-buttons button{min-height:42px}.case-return{color:#315d4a;background:#e6efdf;border:1px solid #96b391;border-radius:8px;padding:.5rem .75rem;font-weight:700;margin-left:auto}
 @media(max-width:680px){.case-layout{grid-template-columns:minmax(0,1fr)}.case-shell{width:calc(100% - 20px)}.case-banner{min-height:175px}.case-option{padding:.65rem}.case-return{max-width:38vw;font-size:.75rem}}
+
+/* The same atlas is accessible from the course, any lesson and map practicums. */
+.atlas-launch{margin-inline-start:.6rem;background:#f8f2ddeb;color:#244739;border-color:#c5d3b5}
+#courseAtlasDialog{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:0;background:#f1eee1;color:#20382e}
+#courseAtlasDialog::backdrop{background:#152c25}
+.course-atlas-shell{width:100%;height:100%;display:flex;flex-direction:column;min-width:0}
+.course-atlas-bar{display:flex;gap:12px;justify-content:space-between;align-items:center;background:#173229;color:#f9f0d7;padding:11px clamp(13px,3vw,42px);border-bottom:1px solid #536e59;flex:none}
+.course-atlas-caption{display:flex;align-items:center;gap:12px;min-width:0}
+.course-atlas-caption svg{width:26px;height:26px;flex:none}
+.course-atlas-caption h2{color:#faefd4;font:400 clamp(1.05rem,2.4vw,1.55rem)/1.12 Atlas,Georgia,serif;margin:0}
+.course-atlas-caption p{font-size:.77rem;color:#c7d7c7;margin:.2rem 0 0}
+.course-atlas-menu{display:flex;align-items:center;gap:8px;max-width:48%;min-width:0;margin-left:auto}
+.course-atlas-menu select{width:min(360px,100%);min-width:0;max-width:100%;color:#20382e;background:#f9f5e6;border:1px solid #9db8a2;padding:.44rem .6rem;border-radius:7px;font:inherit}
+.course-atlas-body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.geo-atlas-in-practice{min-height:520px}
+.atlas-practice-task{width:min(calc(100% - 24px),1180px);margin:10px auto 16px}
+.atlas-practice-task summary{cursor:pointer;background:#e6eeDF;color:#274d40;border:1px solid #aac2ac;border-radius:10px;padding:.7rem;font-weight:800}
+.atlas-retry{padding:1rem}
+@media(max-width:640px){
+ .atlas-launch{margin:.5rem 0 0 .4rem}
+ .course-atlas-bar{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 10px}
+ .course-atlas-menu{margin:0;max-width:100%;grid-row:2;grid-column:1/-1}
+ .course-atlas-menu select{width:100%;font-size:16px}
+ .course-atlas-caption p{display:none}
+ .course-atlas-caption svg{width:20px;height:20px}
+ .course-atlas-bar #atlasClose{grid-column:2;grid-row:1}
+}
+.course-atlas-bar #atlasClose{color:#183d31;background:#f4f4e5;border:1px solid #b5c9b0;min-height:42px}
+.course-atlas-bar #atlasClose:hover{background:#dce9d5;color:#183d31}
+.course-atlas-bar #atlasClose:focus-visible{outline:2px solid #f1d49b;outline-offset:3px}

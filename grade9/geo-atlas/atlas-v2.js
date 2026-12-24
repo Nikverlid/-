@@ -1,0 +1,302 @@
+/* Shared atlas canvas + accessible explorer. Supply lesson overlays in lon/lat. */
+(function(){
+'use strict';
+const src=new URL('.',document.currentScript?.src||location.href);
+const uri=f=>new URL(f,src).href;
+let pending, prepared;
+function getScript(f){
+ return new Promise((ok,no)=>{
+  const s=document.createElement('script');s.src=uri(f);
+  s.onload=()=>ok();s.onerror=()=>no(Error('Не удалось загрузить данные карты'));
+  document.head.append(s);
+ });
+}
+function load(){
+ if(window.geoAtlasV2Data) return Promise.resolve(window.geoAtlasV2Data);
+ if(!pending) pending=(async()=>{
+  if(!window.geoAtlasV2Manifest)await getScript('atlas-v2-data.js');
+  const m=window.geoAtlasV2Manifest;if(!m?.chunks)throw Error('Атлас не загрузился');
+  const cache=window.geoAtlasV2Chunks||(window.geoAtlasV2Chunks={});
+  await Promise.all(m.chunks.map(f=>cache[f]?null:getScript(f)));
+  const d={land:m.land,grid:m.grid,cities:[],regions:[],rivers:[],lakes:[]};
+  for(const f of m.chunks){
+   const key=f.split('-')[2];
+   if(!Array.isArray(cache[f]))throw Error('Неполные данные карты');
+   d[key].push(...cache[f]);delete cache[f];
+  }
+  window.geoAtlasV2Data=d;
+  return d;
+ })().catch(e=>{pending=null;throw e;});
+ return pending;
+}
+function project(lon,lat){
+ if(lon< -150)lon+=360;
+ const r=95-lat,a=(lon-85)*Math.PI/180*.83;
+ return [520+12*r*Math.sin(a),-100+12*r*Math.cos(a)];
+}
+const EL=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text)a.textContent=text;return a;};
+const norm=s=>String(s||'').trim().normalize('NFKC').toLowerCase().replace(/ё/g,'е');
+const ink='#29463b',paper='#f7f2db',extra=['#264f3f','#30746a','#96614b','#2d6977'];
+const colors=['#dce4c5','#e7e5ca','#e5ddbd','#dbe7ca','#ece7ce','#d7e3c4'];
+const thematic=['#1b7a82','#b45b3a','#7453a0','#3d8061','#9d762e'];
+const bounds=[-185,-50,1250,537];
+const clip=(n,a,b)=>Math.max(a,Math.min(b,n));
+let relief;
+function getRelief(onload){
+ if(!relief){relief=new Image();relief.src=uri('relief.webp');}
+ if(!relief.complete)relief.addEventListener('load',onload,{once:true});
+ return relief;
+}
+window.geoAtlasV2=function(root,lesson,layers,opts={}){
+ if(!root)throw TypeError('Atlas root is required');
+ if(root._atlasV2)root._atlasV2();
+ layers=Array.isArray(layers)?layers.filter(l=>l&&l.title):[];
+ const overlays=layers.map(l=>({...l,points:(l.points||[]).filter(p=>Array.isArray(p)&&Number.isFinite(Number(p[1]))&&Number.isFinite(Number(p[2]))).map(p=>[p[0],...project(Number(p[1]),Number(p[2])),p[3]||'']),lines:(l.lines||[]).filter(a=>Array.isArray(a.points)).map(a=>({...a,points:a.points.filter(p=>p&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))).map(p=>project(Number(p[0]),Number(p[1])))}))}));
+ const controller=new AbortController(), {signal}=controller;
+ const on=(e,k,f,c)=>e.addEventListener(k,f,{...c,signal});
+ const host=EL('section','av2'), header=EL('div','av2-head'), titleBlock=EL('div');
+ const kicker=EL('div','av2-kicker','ШКОЛЬНЫЙ АТЛАС / ГЕОГРАФИЯ');
+ titleBlock.append(kicker,EL('h2','',letterTitle(lesson)));header.append(titleBlock);
+ const pair=EL('div','av2-pair'), view=EL('div','av2-map'), canvas=EL('canvas','av2-canvas'), zoomBox=EL('div','av2-zoom');
+ canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Карта России. Стрелки перемещают карту, плюс и минус меняют масштаб. Города можно найти через поиск.');
+ view.append(canvas);
+ const helper=EL('div','av2-compass','С ▲');helper.setAttribute('aria-hidden','true');view.append(helper);
+ const search=EL('div','av2-search'), wrap=EL('div','av2-field'), input=EL('input');
+ input.type='search';input.placeholder='Найти город или посёлок';input.autocomplete='off';input.setAttribute('aria-label','Найти город или посёлок');
+ const kbd=EL('kbd','','Ctrl K'), results=EL('div','av2-results');results.hidden=true;results.setAttribute('role','listbox'); input.setAttribute('autocomplete','off');
+ wrap.append(EL('span','av2-magnify','⌕'),input,kbd);search.append(wrap,results);view.append(search);
+ const info=EL('div','av2-selection');info.hidden=true;info.setAttribute('aria-live','polite');view.append(info);
+ const leg=EL('div','av2-legend'), meter=EL('span','av2-scale'), legendaNote=EL('span','av2-lnote');
+ leg.append(meter,legendaNote);view.append(leg);
+ const mini=EL('canvas','av2-mini');mini.width=300;mini.height=149;mini.setAttribute('aria-label','Обзор территории');
+ mini.tabIndex=0;view.append(mini);
+ const status=EL('div','av2-status','Загрузка картографической основы…');status.setAttribute('role','status');view.append(status);
+ const aside=EL('details','av2-aside');aside.open=true;aside.append(EL('summary','','Слои атласа'));
+ const side=EL('div','av2-side');side.append(EL('p','av2-desc','Основа сохраняется при переключении темы. Увеличь карту, чтобы увидеть больше населённых пунктов.'));
+ const flagDefs=[['regions','Субъекты и названия'],['cities','Города и посёлки'],['water','Реки, озёра и водохранилища'],['relief','Тонированный рельеф']];
+ const flags={regions:true,cities:true,water:true,relief:true};
+ for(const [k,t] of flagDefs){
+  const row=EL('label','av2-row'), cb=EL('input');cb.type='checkbox';cb.checked=true;cb.setAttribute('role','switch');
+  row.append(EL('span','',t),cb);side.append(row);on(cb,'change',()=>{flags[k]=cb.checked;request();});
+ }
+ side.append(EL('div','av2-theme','ТЕМАТИЧЕСКИЙ СЛОЙ'));
+ const controls=[], radioID='geoatlas'+Math.random().toString(36).slice(2);
+ let active=opts.initialLayer===null||opts.initialLayer===-1?-1:clip(opts.initialLayer??0,-1,overlays.length-1);
+ let selected=null,data=null,geometry=null,projection=null,w=1,h=1,current=null,raf=0,dead=false,firstResize=true,markerScreen=[],hits=[],resultList=[],resultIndex=0;
+ function choose(i){active=i;if(selected?.type==='lesson')select(null);setNote();request();}
+ ['Только основа',...overlays.map(l=>l.title)].forEach((t,index)=>{
+  const row=EL('label','av2-option');const radio=EL('input');radio.type='radio';radio.name=radioID;radio.checked=index-1===active;controls.push(radio);
+  row.append(radio,EL('span','',t));side.append(row);on(radio,'change',()=>{if(radio.checked)choose(index-1);});
+ });
+ const layerNote=EL('p','av2-layernote');side.append(layerNote);aside.append(side);
+ if(opts.onClose){const x=makeButton('Закрыть карту','av2-close',opts.onClose);header.append(x);}
+ const footer=EL('div','av2-footer');footer.append(document.createTextNode('Картографическая основа: '));
+ for(const [label,url] of [['Natural Earth','https://www.naturalearthdata.com/'], ...(opts.geonames===false?[]:[['GeoNames','https://www.geonames.org/']])]){
+  if(footer.childElementCount)footer.append(document.createTextNode(' · '));
+  const a=EL('a','',label);a.href=url;a.target='_blank';a.rel='noopener';footer.append(a);
+ }
+ footer.append(document.createTextNode(' · Учебная карта, не для навигации.'));
+ pair.append(view,aside);host.append(header,pair,footer);root.replaceChildren(host);
+ function letterTitle(l){return l?.title||'Карта России';}
+ function makeButton(text,cls,fn,label){const b=EL('button',cls,text);b.type='button';if(label)b.setAttribute('aria-label',label);on(b,'click',fn);return b;}
+ function setNote(){
+  const l=overlays[active];layerNote.textContent=l?.note||(l?.lines.length?'Связи показаны схематично. Они не обозначают точные трассы.':l?'Нажми на метку, чтобы прочитать описание.':'Тематические объекты скрыты.');
+  legendaNote.textContent=l?'● '+l.title:'Картографическая основа';
+  legendaNote.style.color=l?thematic[active%thematic.length]:'';
+ }
+ setNote();
+ zoomBox.append(makeButton('+','',()=>zoom(1.35),'Приблизить'),makeButton('−','',()=>zoom(1/1.35),'Отдалить'),makeButton('↶','',()=>{current=initial();select(null);request();},'Сбросить вид'));view.append(zoomBox);
+ const ctx=canvas.getContext('2d',{alpha:false}),mc=mini.getContext('2d');
+ function searchDraw(){
+  const q=norm(input.value), existing=data?.cities||[];
+  resultList=q?[...existing.filter(c=>norm(c[0]).startsWith(q)||norm(c[1]).startsWith(q)).slice(0,8),...existing.filter(c=>!norm(c[0]).startsWith(q)&&!norm(c[1]).startsWith(q)&&(norm(c[0]).includes(q)||norm(c[1]).includes(q))).slice(0,3)].slice(0,8):[];
+  resultIndex=0;results.replaceChildren();results.hidden=!q;
+  if(!q)return;
+  if(!resultList.length){results.append(EL('div','av2-empty','Ничего не найдено'));return;}
+  resultList.forEach((c,i)=>{
+    const b=makeButton(c[0],'av2-result',()=>chooseCity(c));b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===0));on(b,'pointerdown',e=>e.preventDefault());results.append(b);
+  });
+ }
+ function chooseCity(c){
+  input.value=c[0];results.hidden=true;current={x:c[2],y:c[3],s:Math.max(current?.s||1,Math.min(w,h)/49)};
+  select({name:c[0],x:c[2],y:c[3],type:'city'});request();
+ }
+ function select(v){
+  selected=v;info.hidden=!v;info.replaceChildren();
+  if(v){const line=EL('div','av2-selection-head');line.append(EL('strong','',v.name),makeButton('×','av2-dismiss',()=>{select(null);request()},'Скрыть объект'));info.append(line);if(v.detail)info.append(EL('p','',v.detail));}
+ }
+ on(input,'input',searchDraw);on(input,'focus',()=>{if(input.value)searchDraw()});
+ on(input,'blur',()=>setTimeout(()=>{if(!dead&&!search.contains(document.activeElement))results.hidden=true;},130));
+ on(input,'keydown',e=>{
+  if(e.key==='Escape'){if(!results.hidden){e.stopPropagation();results.hidden=true;}return;}
+  if(!resultList.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();resultIndex=(resultIndex+(e.key==='ArrowDown'?1:-1)+resultList.length)%resultList.length;
+    Array.from(results.children).forEach((b,i)=>b.setAttribute('aria-selected',String(i===resultIndex)));
+  }
+  if(e.key==='Enter'){e.preventDefault();chooseCity(resultList[resultIndex]);}
+ });
+ on(host,'keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();input.focus();}else if(e.key==='Escape'&&selected){select(null);request();}});
+ const allpoints=overlays.flatMap(l=>l.points.map(p=>[p[1],p[2]]).concat(l.lines.flatMap(a=>a.points)));
+ function fit(a){
+  const [x0,y0,x1,y1]=a;
+  return {x:(x0+x1)/2,y:(y0+y1)/2,s:Math.max(.16,Math.min(w/(x1-x0),h/(y1-y0)))};
+ }
+ function initial(){
+  if(opts.center&&Number.isFinite(opts.center[0])&&Number.isFinite(opts.center[1])){const [x,y]=project(...opts.center);return{x,y,s:opts.zoom||2.4};}
+  if(opts.fit!==false&&allpoints.length){
+    const xs=allpoints.map(p=>p[0]),ys=allpoints.map(p=>p[1]);
+    return fit([Math.min(...xs)-47,Math.min(...ys)-42,Math.max(...xs)+47,Math.max(...ys)+42]);
+  }
+  return fit([25,-10,1010,490]);
+ }
+ function resize(){
+  const rc=view.getBoundingClientRect();const nw=rc.width,nh=rc.height;if(nw<5||nh<5)return;
+  w=nw;h=nh;
+  const px=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*px);canvas.height=Math.round(h*px);
+  if(firstResize){current=initial();firstResize=false;}request();
+ }
+ function request(){if(!dead&&!raf)raf=requestAnimationFrame(draw);}
+ function sproject(x,y){return[(x-current.x)*current.s+w/2,(y-current.y)*current.s+h/2];}
+ function inverse(x,y){return[(x-w/2)/current.s+current.x,(y-h/2)/current.s+current.y];}
+ function zoom(f,x=w/2,y=h/2){
+  if(!current)return;const [px,py]=inverse(x,y),ns=clip(current.s*f,.22,32);
+  current.x=px-(x-w/2)/ns;current.y=py-(y-h/2)/ns;current.s=ns;limit();request();
+ }
+ function limit(){current.x=clip(current.x,bounds[0],bounds[2]);current.y=clip(current.y,bounds[1],bounds[3]);}
+ const xy=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ on(canvas,'wheel',e=>{e.preventDefault();zoom(Math.exp(clip(-e.deltaY,-150,150)*.0023),...xy(e));},{passive:false});
+ on(canvas,'dblclick',e=>zoom(1.4,...xy(e)));
+ const tracks=new Map();let moved=0;
+ on(canvas,'pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const a=xy(e);if(!tracks.size)moved=0;tracks.set(e.pointerId,a);canvas.setPointerCapture(e.pointerId);});
+ on(canvas,'pointermove',e=>{
+  if(!tracks.has(e.pointerId)||!current)return;const prev=tracks.get(e.pointerId),pos=xy(e);tracks.set(e.pointerId,pos);
+  moved+=Math.hypot(pos[0]-prev[0],pos[1]-prev[1]);if(tracks.size>=2){const q=Array.from(tracks.entries()).find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(q[0]-prev[0],q[1]-prev[1]),d1=Math.hypot(q[0]-pos[0],q[1]-pos[1]);if(d0>2&&d1>2)zoom(d1/d0,(q[0]+pos[0])/2,(q[1]+pos[1])/2);}
+  else{current.x-=(pos[0]-prev[0])/current.s;current.y-=(pos[1]-prev[1])/current.s;limit();request();}
+ });
+ on(canvas,'pointercancel',e=>tracks.delete(e.pointerId));
+ on(canvas,'pointerup',e=>{
+  if(!tracks.has(e.pointerId))return;tracks.delete(e.pointerId);
+  if(moved>7||tracks.size)return;
+  const [x,y]=xy(e), pool=markerScreen.concat(hits);
+  const a=pool.map(p=>[p,Math.hypot(x-p.sx,y-p.sy)]).filter(r=>r[1]<r[0].r).sort((a,b)=>a[1]-b[1])[0];
+  if(a)select(a[0]);else select(null);request();
+ });
+ on(canvas,'keydown',e=>{
+   if(!current)return;
+   const move=45/current.s;
+   if(e.key==='+'||e.key==='=')zoom(1.2);else if(e.key==='-')zoom(1/1.2);
+   else if(e.key==='ArrowUp')current.y-=move;
+   else if(e.key==='ArrowDown')current.y+=move;
+   else if(e.key==='ArrowLeft')current.x-=move;
+   else if(e.key==='ArrowRight')current.x+=move;
+   else return;
+   e.preventDefault();limit();request();
+ });
+ on(mini,'click',e=>{if(!current)return;const b=mini.getBoundingClientRect();current.x=70+(e.clientX-b.left)/b.width*1000;current.y=-15+(e.clientY-b.top)/b.height*500;limit();request();});
+ on(mini,'keydown',e=>{if((e.key==='Enter'||e.key===' ')&&current){e.preventDefault();current=fit([25,-10,1010,490]);request();}});
+ const ro=new ResizeObserver(resize);ro.observe(view);resize();
+ load().then(d=>{
+  if(dead)return;data=d;
+  if(!prepared){
+    const paths=a=>a.map((v,i)=>[...v.slice(0,-1),new Path2D(v.at(-1)),i]);
+    prepared={land:new Path2D(d.land),grid:new Path2D(d.grid),regions:paths(d.regions),rivers:paths(d.rivers),lakes:paths(d.lakes)};
+  }
+  geometry=prepared;status.hidden=true;getRelief(request);if(input.value)searchDraw();request();
+ }).catch(e=>{if(!dead)status.textContent=e.message;});
+ function draw(){
+  raf=0;if(!ctx||!current||!geometry||!data||dead)return;
+  const dpr=canvas.width/w, scale=current.s, margin=18/scale;
+  const [left,top]=inverse(0,0),[right,bottom]=inverse(w,h);
+  const vis=a=>a[6]>left-margin&&a[4]<right+margin&&a[7]>top-margin&&a[5]<bottom+margin;
+  const sxy=(x,y)=>[(x-left)*scale,(y-top)*scale];
+  const onscreen=(x,y,pad=0)=>x>=pad&&y>=pad&&x<=w-pad&&y<=h-pad;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const sea=ctx.createLinearGradient(0,0,w,h);sea.addColorStop(0,'#b8d5d6');sea.addColorStop(1,'#d7e7dc');
+  ctx.fillStyle=sea;ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(-left*scale,-top*scale);ctx.scale(scale,scale);
+  ctx.fillStyle='#e2e4c9';ctx.fill(geometry.land,'evenodd');
+  for(const a of geometry.regions)if(vis(a)){
+    ctx.fillStyle=a[1]==='RUS'?(flags.regions?colors[a[9]%colors.length]:'#e3e5c7'):'#ece8d1';ctx.fill(a[8],'evenodd');
+  }
+  if(flags.relief&&relief?.complete&&relief.naturalWidth){
+    ctx.save();ctx.globalAlpha=.78;ctx.globalCompositeOperation='multiply';ctx.drawImage(relief,-240,-125,1520,1120);ctx.restore();
+  }
+  if(flags.regions){
+    ctx.strokeStyle='#7e9b86';ctx.lineWidth=(scale>3?.85:.58)/scale;
+    for(const a of geometry.regions)if(vis(a)&&a[1]==='RUS')ctx.stroke(a[8]);
+  }
+  ctx.strokeStyle='#67857032';ctx.lineWidth=.55/scale;ctx.setLineDash([2.5/scale,4/scale]);ctx.stroke(geometry.grid);ctx.setLineDash([]);
+  if(flags.water){
+    for(const a of geometry.rivers)if(vis(a)&&(scale>2||a[1]<4)){
+      ctx.strokeStyle=a[1]<3?'#5498ad':'#86b4bd';ctx.lineWidth=(a[1]<3?1.25:.72)/scale;ctx.stroke(a[8]);
+    }
+    ctx.fillStyle='#91bbc8';ctx.strokeStyle='#78aab1';ctx.lineWidth=.65/scale;
+    for(const a of geometry.lakes)if(vis(a)&&(scale>2.8||a[1]<=4)){ctx.fill(a[8],'evenodd');ctx.stroke(a[8]);}
+  }
+  ctx.restore();
+  const theme=overlays[active], accent=thematic[active%thematic.length]||'#2e6756';markerScreen=[];hits=[];
+  if(theme)for(const l of theme.lines){
+    if(l.points.length<2)continue;
+    ctx.beginPath();l.points.forEach((p,i)=>{const [x,y]=sxy(...p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+    ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=7;ctx.strokeStyle=paper;ctx.stroke();
+    ctx.strokeStyle=accent;ctx.lineWidth=3.1;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([]);
+  }
+  const occupied=[];
+  function label(name,x,y,type,align='start'){
+    if(!name)return false;
+    const fonts={major:'700 13px Inter,system-ui,sans-serif',city:'11px Inter,system-ui,sans-serif',region:'700 11px Inter,system-ui,sans-serif',river:'italic 10px Inter,system-ui,sans-serif',marker:'700 13px Inter,system-ui,sans-serif'};
+    ctx.font=fonts[type];const ww=ctx.measureText(name).width,xx=align==='center'?x-ww/2:x, yy=y-11;
+    if(!onscreen(xx,yy,5)||!onscreen(xx+ww,y,5)||occupied.some(([a,b,c,d])=>xx<c+3&&xx+ww>a-3&&yy<d+2&&y>b-2))return false;
+    if((yy<60&&xx<Math.min(350,w*.75))||(y>h-115&&xx+ww>w-150)||(xx>w-62&&yy<220))return false;
+    occupied.push([xx,yy,xx+ww,y]);ctx.lineWidth=3;ctx.strokeStyle=paper;ctx.textAlign=align;ctx.lineJoin='round';ctx.strokeText(name,x,y);
+    ctx.fillStyle=type==='marker'?accent:type==='river'?'#3e7180':type==='region'?'#476452':ink;
+    ctx.fillText(name,x,y);return true;
+  }
+  if(theme)for(const p of theme.points){
+    const [x,y]=sxy(p[1],p[2]);if(!onscreen(x,y))continue;
+    markerScreen.push({name:p[0],x:p[1],y:p[2],sx:x,sy:y,r:19,type:'lesson',detail:p[3]});
+    ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.lineWidth=2;ctx.strokeStyle=paper;ctx.fillStyle=accent;ctx.fill();ctx.stroke();
+    label(p[0],x+9,y-7,'marker')||label(p[0],x+9,y+16,'marker');
+  }
+  let labels=0;
+  if(flags.cities){
+    const marked=new Set((theme?.points||[]).map(p=>norm(p[0])));
+    for(const c of data.cities){
+      if(marked.has(norm(c[0])))continue;
+      const large=c[4]>250000, show=scale>6||scale>3&&c[4]>=25000||scale>1.3&&c[4]>=125000||c[4]>=450000;
+      if(!show)continue;
+      const [x,y]=sxy(c[2],c[3]);if(!onscreen(x,y,3))continue;
+      ctx.beginPath();ctx.arc(x,y,large?2.8:1.55,0,Math.PI*2);ctx.fillStyle=ink;ctx.fill();
+      hits.push({name:c[0],x:c[2],y:c[3],sx:x,sy:y,r:8,type:'city'});
+      if((large||c[4]>12000||scale>8)&&labels<170){
+        if(label(c[0],x+5,y-4,large?'major':'city')||label(c[0],x+5,y+13,large?'major':'city'))labels++;
+      }
+    }
+  }
+  if(flags.regions&&scale>1)for(const a of geometry.regions)if(a[1]==='RUS'&&vis(a)){
+    const [x,y]=sxy(a[2],a[3]);let name=a[0].replace(/^Республика /,'').replace(/ автономный округ$/,' АО').replace(' область',' обл.');
+    label(name.toUpperCase(),x,y,'region','center')||label(name.toUpperCase(),x,y+13,'region','center');
+  }
+  if(flags.water&&scale>2.6){
+    for(const a of geometry.rivers.concat(geometry.lakes))if(a[1]<4&&vis(a)){
+      const [x,y]=sxy(a[2],a[3]); label(a[0],x,y-4,'river','center');
+    }
+  }
+  if(selected){
+    const [x,y]=sxy(selected.x,selected.y);
+    ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.lineWidth=2.2;ctx.strokeStyle='#ae5b37';ctx.stroke();
+    label(selected.name,x+13,y+15,'marker');
+  }
+  if(mc){
+    const fitScale=.3,vw=300,vh=149;mc.setTransform(fitScale,0,0,fitScale,-70*fitScale,15*fitScale);
+    mc.fillStyle='#c9e0df';mc.fillRect(70,-15,vw/fitScale,vh/fitScale);
+    mc.fillStyle='#a7c3a9';mc.fill(geometry.land,'evenodd');mc.strokeStyle='#a95736';mc.fillStyle='#e4a46248';mc.lineWidth=6;
+    mc.fillRect(left,top,w/scale,h/scale);mc.strokeRect(left,top,w/scale,h/scale);
+  }
+  meter.textContent=scale>9?'Местный вид':scale>2.5?'Региональный вид':'Обзор России';
+ }
+ function dispose(){if(dead)return;dead=true;controller.abort();ro.disconnect();if(raf)cancelAnimationFrame(raf);host.remove();if(root._atlasV2===dispose)delete root._atlasV2;}
+ root._atlasV2=dispose;
+ return dispose;
+};
+})();
