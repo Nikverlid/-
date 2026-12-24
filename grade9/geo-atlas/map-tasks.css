@@ -1,0 +1,58 @@
+.geo-map-tray{flex:none;width:min(calc(100% - 24px),1350px);margin:7px auto 4px;min-width:0;border:1px solid #adC5af;border-radius:12px;background:#fcfcf2;color:#23483a}
+.geo-map-tray summary{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;padding:4px 9px;list-style:none;border-radius:11px;cursor:pointer;background:#e8f0e2}
+.geo-map-tray[open] summary{border-bottom:1px solid #c9d7c8;border-radius:11px 11px 0 0}
+.geo-map-tray summary::-webkit-details-marker{display:none}
+.geo-map-tray summary:focus-visible{outline:2px solid #9a5d34;outline-offset:2px}
+.gmt-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#d3e2d4;color:#235944}
+.gmt-icon svg{width:16px;height:16px}
+.gmt-summary{min-width:0;display:grid;gap:1px}
+.gmt-summary span{font-size:.64rem;letter-spacing:.08em;font-weight:800;color:#4b6c58;text-transform:uppercase}
+.gmt-summary b{font-size:.91rem;overflow-wrap:anywhere;line-height:1.13}
+.gmt-action{font-size:.75rem;font-weight:800;color:#275841;white-space:nowrap}
+.geo-map-tray:not([open]) .gmt-collapse,.geo-map-tray[open] .gmt-expand{display:none}
+.gmt-body{max-height:min(37dvh,335px);overflow:auto;overscroll-behavior:contain;padding:7px 10px 9px}
+.gmt-body .result{padding:9px 0;text-align:left}
+.gmt-body .result h2{margin:2px 0;font-size:1.1rem}
+.gmt-body .result p,.gmt-mission p{margin:4px 0;font-size:.86rem}
+.gmt-body .question{margin:3px 0;padding:0;border:0}
+.gmt-body .question legend{font-size:.92rem;font-weight:750;line-height:1.3}
+.gmt-body .options{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}
+.gmt-body .options label{width:auto;min-width:0;max-width:100%;margin:0;padding:4px 7px;min-height:33px;gap:5px;line-height:1.16;font-size:.81rem}
+.gmt-body .qaction{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.gmt-body .qaction button,.gmt-body .next-step button,.gmt-mission button,.gmt-body .case-buttons button{min-height:38px;padding:5px 9px;font-size:.79rem;white-space:normal}
+.gmt-body .qaction p{margin:0;font-size:.81rem}
+.gmt-body .next-step{margin-top:5px}
+.gmt-body .case-layout{margin-top:6px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.gmt-body .case-layout .reading{padding:6px 8px}
+.gmt-body .case-layout h3{margin:0 0 5px;font-size:.9rem}
+.gmt-body [data-case-plans]{display:grid;gap:5px}
+.gmt-body .case-option{min-height:35px;padding:4px 6px;gap:5px;font-size:.79rem;white-space:normal;grid-template-columns:auto minmax(0,1fr)}
+.gmt-body .case-option small{font-size:.73rem}
+.gmt-body .case-letter,.gmt-body .criterion-dot{width:22px;height:22px;min-width:22px;font-size:.7rem}
+.gmt-body [data-case-checks]{margin:0 0 5px;gap:4px;font-size:.78rem}
+.gmt-case-brief{margin:2px 0 4px;font-size:.85rem;line-height:1.4;color:#305644}
+.gmt-mission .gmt-conclusion{margin:4px 0 8px;color:#456958}
+.gmt-practice-shell{height:100%;min-height:0;display:flex;flex-direction:column}
+.gmt-map-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+@media(max-width:680px){
+ .geo-map-tray{width:calc(100% - 14px);margin-block:5px 3px}
+ .gmt-body{max-height:34dvh;padding:5px 7px 8px}
+ .gmt-body .case-layout{grid-template-columns:minmax(0,1fr)}
+ .gmt-body .options label{padding:3px 5px;font-size:.77rem}
+}
+.gmt-body [data-case-checks]{display:grid;list-style:none;padding:0}
+.gmt-body [data-case-checks] li{display:flex;align-items:center;gap:6px;min-height:0}
+.gmt-body [data-case-checks] small{display:block;color:#4e6250}
+.gmt-body .feedback:empty{display:none}
+.gmt-body .case-letter{justify-content:center;align-content:center;line-height:1;text-align:center}
+@media(max-width:680px){
+ :is(.course-atlas-body,.gmt-map-scroll) .av2-editorial .av2-themes{
+  flex-wrap:nowrap;min-width:0;max-width:100%;overflow:auto hidden;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:0 2px 4px
+ }
+ :is(.course-atlas-body,.gmt-map-scroll) .av2-editorial .av2-option{
+  flex:none;white-space:nowrap;max-width:none;overflow-wrap:normal
+ }
+ :is(.course-atlas-body,.gmt-map-scroll) .av2-editorial .av2-layer-label::after{
+  content:'  ↔';color:#557562;
+ }
+}

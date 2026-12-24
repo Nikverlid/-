@@ -360,7 +360,7 @@ function questionUI(box,q,seed,{solved=false,onRight=()=>{},review=null}={}){
   feed.className='feedback good';feed.textContent='✓ '+q.why;onRight();
  };
 }
-function complete(l){progress.labs[l.n]=l.n===28?'golden-ring-v1':true;save();showCompletion(l);const n=$('#labDone');if(n)n.hidden=false}
+function complete(l){progress.labs[l.n]=l.n===28?'golden-ring-v1':true;save();if(current?.n===l.n){showCompletion(l);const n=$('#labDone');if(n)n.hidden=false}}
 function openLab(l,from){
  opener=from;
  const ring=l.n===28&&typeof globalThis.geoRingPractice==='function';
@@ -397,14 +397,16 @@ function openLab(l,from){
  briefStart(dlg,manual,title,l.n,start);
 }
 dlg.addEventListener('close',()=>{cleanupMap();cleanupMap=()=>{};if(opener?.isConnected)opener.focus();opener=null;});
-function taskSteps(l,container,{noIntro=false}={}){
- let i=0;
+const mapAttempts=new Map(),caseAttempts=new Map();
+function taskSteps(l,container,{noIntro=false,inAtlas=false,state={i:0}}={}){
+ let i=state.i;
  function show(){
   if(i>=l.steps.length){
    complete(l);
    container.innerHTML='<div class="result"><div class="eyebrow greenink">'+I('check')+' ПРАКТИКУМ ВЫПОЛНЕН</div><h2>Вывод сделан</h2><p>Результат сохранён. Можно повторить задания или перейти к проверке урока.</p>'+btn('К проверке урока','arrow','solid','id="finishLab"')+btn('Пройти ещё раз','reset','back','id="retryLab"')+'</div>';
-   $('#finishLab').onclick=()=>{dlg.close();showPanel(l,'check');$('#checkTab').focus()};
-   $('#retryLab').onclick=()=>{i=0;show()};return;
+   if(inAtlas){$('#finishLab',container).remove();}
+   else $('#finishLab',container).onclick=()=>{dlg.close();showPanel(l,'check');$('#checkTab').focus()};
+   $('#retryLab',container).onclick=()=>{i=state.i=0;show()};return;
   }
   container.innerHTML='<div class="eyebrow greenink">ШАГ '+(i+1)+' ИЗ '+l.steps.length+'</div>'+
    (noIntro?'':'<h2>'+esc(l.practice[0])+'</h2><p>'+esc(l.practice[1])+'</p>')+
@@ -413,37 +415,43 @@ function taskSteps(l,container,{noIntro=false}={}){
    const next=$('.next-step',container);
    if($('button',next))return;
    next.innerHTML=btn(i+1===l.steps.length?'Завершить практикум':'Следующий шаг','arrow','solid');
-   $('button',next).onclick=()=>{i++;show();container.tabIndex=-1;container.focus({preventScroll:true})};
+   $('button',next).onclick=()=>{i++;state.i=i;show();container.tabIndex=-1;container.focus({preventScroll:true})};
   }});
  }
  show();
 }
 function caseLab(l,atlas){
  cleanupMap();cleanupMap=()=>{};
- const d=l.dossier,w=$('#work'), order=[0,1,2].map((_,i)=>(i+l.n)%3);
- let selected=-1,checked=-1;
+ renderCase(l,$('#work'),false);
+}
+function renderCase(l,w,inAtlas){
+ const d=l.dossier,order=[0,1,2].map((_,i)=>(i+l.n)%3);
+ const state=caseAttempts.get(l.n)||{selected:-1,checked:-1};
+ caseAttempts.set(l.n,state);
  const art='./geo-atlas/art/'+N(l.n)+'.webp';
- w.innerHTML='<div class="case-shell"><section class="case-banner" style="--case-art:url('+art+')"><span>ПРАКТИКУМ · УЧЕБНАЯ СИТУАЦИЯ</span><h2>'+esc(l.practice[0])+'</h2><p>'+esc(d.brief)+'</p></section>'+
- '<div class="case-layout"><section class="reading case-plans"><div class="eyebrow greenink">СРАВНИ РЕШЕНИЯ</div><h3>Какой вариант подходит?</h3><div id="casePlans" role="group" aria-label="Варианты решения"></div></section>'+
- '<aside class="reading case-criteria"><div class="eyebrow greenink">УСЛОВИЯ ЗАДАЧИ</div><h3>Проверь три условия</h3><ol id="caseChecks"></ol><div class="case-buttons">'+btn('Зафиксировать вывод','check','solid','id="caseCheck" disabled')+btn('Открыть атлас','map','back','id="caseMap"')+'</div><p id="caseFeedback" class="feedback" aria-live="polite"></p></aside></div></div>';
- const message=$('#caseFeedback'), submit=$('#caseCheck');
+ const banner=inAtlas?'<p class="gmt-case-brief">'+esc(d.brief)+'</p>':
+  '<section class="case-banner" style="--case-art:url('+art+')"><span>ПРАКТИКУМ · УЧЕБНАЯ СИТУАЦИЯ</span><h2>'+esc(l.practice[0])+'</h2><p>'+esc(d.brief)+'</p></section>';
+ w.innerHTML=(inAtlas?'':'<div class="case-shell">')+banner+
+ '<div class="case-layout"><section class="reading case-plans">'+(inAtlas?'':'<div class="eyebrow greenink">СРАВНИ РЕШЕНИЯ</div>')+'<h3>Какой вариант подходит?</h3><div data-case-plans '+(inAtlas?'':'id="casePlans"')+' role="group" aria-label="Варианты решения"></div></section>'+
+ '<aside class="reading case-criteria">'+(inAtlas?'':'<div class="eyebrow greenink">УСЛОВИЯ ЗАДАЧИ</div>')+'<h3>Проверь три условия</h3><ol data-case-checks '+(inAtlas?'':'id="caseChecks"')+'></ol><div class="case-buttons">'+btn('Зафиксировать вывод','check','solid','data-case-check '+(inAtlas?'':'id="caseCheck"'))+(inAtlas?'':btn('Открыть атлас','map','back','id="caseMap"'))+'</div><p data-case-feedback '+(inAtlas?'':'id="caseFeedback"')+' class="feedback" aria-live="polite"></p></aside></div>'+(inAtlas?'':'</div>');
+ const message=$('[data-case-feedback]',w), submit=$('[data-case-check]',w);
  function draw(){
-  $('#casePlans').innerHTML=order.map((idx,i)=>{const a=d.plans[idx];return '<button type="button" class="case-option'+(selected===idx?' selected':'')+'" data-case="'+idx+'" aria-pressed="'+(selected===idx)+'"><span class="case-letter">'+['А','Б','В'][i]+'</span><span><b>'+esc(a[0])+'</b><small>'+esc(a[1])+'</small></span></button>';}).join('');
-  $$('[data-case]',w).forEach(b=>b.onclick=()=>{selected=Number(b.dataset.case);checked=-1;submit.disabled=false;message.textContent='';draw();$('[data-case="'+selected+'"]',w)?.focus({preventScroll:true});});
-  $('#caseChecks').innerHTML=d.criteria.map((x,i)=>'<li><span class="criterion-dot'+(checked<0?'':d.plans[checked][2][i]==='1'?' met':' unmet')+'">'+(checked<0?N(i+1):d.plans[checked][2][i]==='1'?'✓':'×')+'</span><span>'+esc(x)+(checked<0?'':'<small>'+(d.plans[checked][2][i]==='1'?'Выполнено':'Не выполнено')+'</small>')+'</span></li>').join('');
+  const {selected,checked}=state;
+  $('[data-case-plans]',w).innerHTML=order.map((idx,i)=>{const a=d.plans[idx];return '<button type="button" class="case-option'+(selected===idx?' selected':'')+'" data-case="'+idx+'" aria-pressed="'+(selected===idx)+'"><span class="case-letter">'+['А','Б','В'][i]+'</span><span><b>'+esc(a[0])+'</b><small>'+esc(a[1])+'</small></span></button>';}).join('');
+  $$('[data-case]',w).forEach(b=>b.onclick=()=>{state.selected=Number(b.dataset.case);state.checked=-1;draw();$('[data-case="'+state.selected+'"]',w)?.focus({preventScroll:true});});
+  $('[data-case-checks]',w).innerHTML=d.criteria.map((x,i)=>'<li><span class="criterion-dot'+(checked<0?'':d.plans[checked][2][i]==='1'?' met':' unmet')+'">'+(checked<0?N(i+1):d.plans[checked][2][i]==='1'?'✓':'×')+'</span><span>'+esc(x)+(checked<0?'':'<small>'+(d.plans[checked][2][i]==='1'?'Выполнено':'Не выполнено')+'</small>')+'</span></li>').join('');
+  submit.disabled=selected<0;
+  const ok=checked>=0&&d.plans[checked][2]==='111';
+  message.className='feedback '+(checked<0?'':ok?'good':'wrong');
+  message.textContent=checked<0?'':ok?'Все условия выполнены. Практикум сохранён.':'Не все условия выполнены. Сверь отмеченные пункты и подбери другой вариант.';
  }
  submit.onclick=()=>{
-  if(selected<0)return;checked=selected;draw();
-  const ok=d.plans[selected][2]==='111';
-  message.className='feedback '+(ok?'good':'wrong');
-  message.textContent=ok?'Все условия выполнены. Практикум сохранён.':'Не все условия выполнены. Сверь отмеченные пункты и подбери другой вариант.';
-  if(ok)complete(l);
+  if(state.selected<0)return;state.checked=state.selected;draw();
+  if(d.plans[state.selected][2]==='111')complete(l);
  };
- const openMap=$('#caseMap');
- if(openMap)openMap.onclick=()=>{openCourseAtlas(l,openMap);};
- /* Atlas is a reference in the other case studies, not a second completion path. */
-
- $('.case-return',dlg)?.remove();draw();
+ const openMap=$('#caseMap',w);
+ if(openMap)openMap.onclick=()=>openCourseAtlas(l,openMap,draw);
+ draw();
 }
 function stepLab(l){
  $('#work').innerHTML='<div class="practiceCanvas"><div class="activity-card-model">'+l.flow.map(([name,detail],i)=>'<div><span class="model-badge">'+I(['mount','train','plant'][i])+'</span><div class="eyebrow greenink">ЭТАП '+N(i+1)+'</div><h3>'+esc(name)+'</h3><p>'+esc(detail)+'</p></div>').join('')+'</div><section class="reading solo" id="taskSteps"></section></div>';
@@ -494,25 +502,61 @@ function mountCourseMap(host,l,options={}){
  }
  return globalThis.geoAtlasV2(host,l,mapLayers(l),options);
 }
+const dedicatedMapLabs={12:'Комбинат на карте',22:'Агроклиматическая экспедиция',26:'Грузовой диспетчер',28:'Туристический маршрут'};
+function atlasTaskTray(l,{expanded=false,forceCase=false,onPractice}={}){
+ const label=forceCase&&l.n===22?'Молочное хозяйство':dedicatedMapLabs[l.n]||l.practice[0];
+ const e=document.createElement('details');e.className='geo-map-tray';
+ e.open=expanded;
+ e.innerHTML='<summary><span class="gmt-icon">'+I('book')+'</span><span class="gmt-summary"><span>Задания практикума</span><b>'+esc(label)+'</b></span><span class="gmt-action"><span class="gmt-expand">Развернуть ▾</span><span class="gmt-collapse">Свернуть ▴</span></span></summary><div class="gmt-body"></div>';
+ const body=$('.gmt-body',e);
+ if(forceCase||(!dedicatedMapLabs[l.n]&&l.dossier)){renderCase(l,body,true);}
+ else if(!dedicatedMapLabs[l.n]&&atlases[l.type]&&l.steps.length){
+  const state=mapAttempts.get(l.n)||{i:0};mapAttempts.set(l.n,state);
+  taskSteps(l,body,{inAtlas:true,noIntro:true,state});
+ }else{
+  const manual=globalThis.geoBriefs?.lessons[l.n], combined=Boolean(dedicatedMapLabs[l.n]);
+  body.innerHTML='<div class="gmt-mission"><p>'+esc(manual?.goal||l.practice[1])+'</p><p class="gmt-conclusion">'+(combined?'В практикуме есть своя рабочая карта и управление заданием.':'Практикум выполняется на отдельном рабочем экране.')+'</p>'+
+   btn(combined?'Открыть практикум с картой':'Открыть практикум','arrow','solid','data-map-open-practice')+'</div>';
+  $('[data-map-open-practice]',body).onclick=()=>onPractice?.();
+ }
+ return e;
+}
 function mapLab(l){
  cleanupMap();cleanupMap=()=>{};
- $('#work').innerHTML='<div class="geo-atlas-in-practice" id="practiceAtlasMount"></div><details class="atlas-practice-task" id="atlasPracticeTask"><summary>Задания к карте · '+esc(l.practice[0])+'</summary><section class="reading solo" id="mapTask"></section></details>';
- cleanupMap=mountCourseMap($('#practiceAtlasMount'),l)||(()=>{});
- taskSteps(l,$('#mapTask'),{noIntro:true});
- const group=$('#atlasPracticeTask');
- group.addEventListener('toggle',()=>{if(group.open)group.scrollIntoView({block:'start'});});
+ $('#work').innerHTML='<div class="gmt-practice-shell"><div class="gmt-map-scroll"><div class="geo-atlas-in-practice" id="practiceAtlasMount"></div></div></div>';
+ const shell=$('.gmt-practice-shell');
+ shell.prepend(atlasTaskTray(l,{expanded:true}));
+ cleanupMap=mountCourseMap($('#practiceAtlasMount'),l,{editorial:true})||(()=>{});
 }
-let atlasDisposer=()=>{},atlasOpener=null;
-function openCourseAtlas(l,from){
- atlasOpener=from;
+let atlasDisposer=()=>{},atlasOpener=null,atlasAfter=null,atlasNext=null;
+function openCourseAtlas(l,from,onReturn=null){
+ atlasOpener=from;atlasAfter=onReturn;atlasNext=null;
  atlasDialog.innerHTML='<div class="course-atlas-shell"><div class="course-atlas-bar"><div class="course-atlas-caption">'+I('map')+'<div><h2 id="courseAtlasTitle">Единый атлас</h2></div></div>'+
   '<label class="course-atlas-menu"><span>Урок</span><select id="atlasLessonSelect">'+lessons.map(x=>'<option value="'+x.n+'" '+(x.n===l.n?'selected':'')+'>'+N(x.n)+' · '+esc(x.title)+'</option>').join('')+'</select></label>'+
-  btn('Закрыть','close','exitlab','id="atlasClose"')+'</div><details class="gf-atlas"><summary>Как пользоваться атласом</summary><p>Выбери урок в верхнем меню и один тематический слой над картой. Нажми метку, чтобы прочитать описание, а для деталей приблизь карту. В «Настройках карты» можно включать и выключать рельеф, города и водоёмы независимо от темы. Линии со словом «схема» показывают связи, не точную трассу.</p></details><div class="course-atlas-body" id="courseAtlasMount"></div></div>';
- const select=$('#atlasLessonSelect'),host=$('#courseAtlasMount');
- const show=(a)=>{atlasDisposer();host.replaceChildren();atlasDisposer=mountCourseMap(host,a,{editorial:true,...(a.n===28?{fitActive:true}:{})})||(()=>{});};
+  btn('Закрыть','close','exitlab','id="atlasClose"')+'</div><div id="atlasPracticeSlot"></div><details class="gf-atlas"><summary>Как пользоваться атласом</summary><p>Выбери урок в верхнем меню и один тематический слой над картой. Нажми метку, чтобы прочитать описание, а для деталей приблизь карту. В «Настройках карты» можно включать и выключать рельеф, города и водоёмы независимо от темы. Линии со словом «схема» показывают связи, не точную трассу.</p></details><div class="course-atlas-body" id="courseAtlasMount"></div></div>';
+ const select=$('#atlasLessonSelect'),host=$('#courseAtlasMount'),slot=$('#atlasPracticeSlot');
+ select.disabled=Boolean(onReturn);
+ const show=(a)=>{
+  const keep=slot.firstElementChild?.open;
+  atlasDisposer();host.replaceChildren();
+  slot.replaceChildren(atlasTaskTray(a,{expanded:keep??Boolean(onReturn||(!dedicatedMapLabs[a.n]&&atlases[a.type]&&!a.dossier)),forceCase:Boolean(onReturn&&a.n===l.n),onPractice:()=>{
+   atlasNext=a;atlasDialog.close();
+  }}));
+  atlasDisposer=mountCourseMap(host,a,{editorial:true,...(a.n===28?{fitActive:true}:{})})||(()=>{});
+ };
  select.onchange=()=>{const a=lessons[Number(select.value)-1];if(a)show(a);};
  $('#atlasClose').onclick=()=>atlasDialog.close();
  atlasDialog.showModal();show(l);
 }
-atlasDialog.addEventListener('close',()=>{if(atlasDialog.open)return;atlasDisposer();atlasDisposer=()=>{};if(atlasOpener?.isConnected)atlasOpener.focus();atlasOpener=null;});
+atlasDialog.addEventListener('close',()=>{
+ if(atlasDialog.open)return;atlasDisposer();atlasDisposer=()=>{};
+ const next=atlasNext,from=atlasOpener,after=atlasAfter;
+ atlasNext=atlasOpener=atlasAfter=null;
+ if(next){
+  if(current?.n!==next.n){history.pushState(null,'','#urok-'+next.n);route(false);openLab(next,$('#atlasTab'));}
+  else openLab(next,from);
+  return;
+ }
+ after?.();if(from?.isConnected)from.focus();
+});
 route(false);
