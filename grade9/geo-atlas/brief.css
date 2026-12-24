@@ -1,0 +1,35 @@
+.gf-layer{position:absolute;inset:0;z-index:90;overflow:auto;overscroll-behavior:contain;background:#e8ede1;color:#223e34;padding:clamp(10px,2.4vw,27px);font:400 1rem/1.45 Inter,system-ui,sans-serif}
+.gf-brief{width:min(880px,100%);margin:0 auto 14px;border:1px solid #baCbbb;border-radius:17px;background:#fcfcf3;overflow:hidden;box-shadow:0 12px 32px #1e352c14}
+.gf-hero{background:linear-gradient(100deg,#123a30f1,#214a3eea 63%,#254b3b93),var(--gf-art,url('./ural.webp')) center 53%/cover;color:#fffbeb;padding:clamp(15px,3vw,34px);border-bottom:1px solid #96a98d}
+.gf-kicker{font-size:.67rem;font-weight:800;letter-spacing:.13em;color:#ffe0a2}
+.gf-layer .gf-hero h2,.gf-layer .gf-body h3{margin:5px 0;color:inherit;font:700 clamp(1.47rem,3.8vw,2.7rem)/1.07 Georgia,serif;letter-spacing:normal}
+.gf-layer .gf-hero h2:focus{outline:none}
+.gf-role{margin:9px 0 0;color:#e4eedb;font-size:.94rem;font-weight:750}
+.gf-body{padding:clamp(10px,2.3vw,22px);display:grid;gap:8px}
+.gf-goal,.gf-steps,.gf-pass{border:1px solid #cdd8c8;border-radius:10px;padding:clamp(7px,1.3vw,13px);background:#f6f8ee;min-width:0}
+.gf-pass{background:#e8f0df;border-color:#bbcdb2}
+.gf-layer .gf-body h3{font-size:clamp(1.08rem,2vw,1.29rem);color:#244d3b;margin:0 0 4px}
+.gf-body p{margin:0;font-size:.94rem;line-height:1.45;color:#294a3d}
+.gf-steps ol{counter-reset:brief;list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
+.gf-steps li{counter-increment:brief;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:7px;line-height:1.43;font-size:.92rem;color:#294a3d}
+.gf-steps li::before{content:counter(brief);display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#dce9d9;color:#23543d;font-weight:800;font-size:.73rem}
+.gf-controls{display:flex;gap:7px;flex-wrap:wrap;padding:0 clamp(10px,2.3vw,22px) clamp(10px,2.3vw,22px)}
+.gf-start,.gf-cancel,.gf-help{min-height:42px;padding:7px 12px;border:1px solid #aebfae;border-radius:8px;background:#f8faef;color:#224c3a;font:750 .84rem/1.2 Inter,system-ui,sans-serif;white-space:normal;cursor:pointer}
+.gf-start{color:#fffdf1;background:#245943;border-color:#245943}
+.gf-help{margin-left:auto;margin-right:6px;flex:none;min-height:38px;font-size:.76rem;padding-inline:8px}
+:is(.gg-head,.geox-top,.gbl-top)>.gf-help{background:#264b3f;color:#fff4d9;border-color:#87a291}
+.gf-layer :is(button,a):focus-visible,.gf-help:focus-visible{outline:2px solid #9a5d34;outline-offset:3px}
+.gf-atlas{margin:5px max(10px,calc((100% - 1300px)/2));padding:5px 8px;border:1px solid #c9d6c6;background:#f7f8ec;border-radius:7px;color:#294b3b;font-size:.8rem}
+.gf-atlas summary{font-weight:750;cursor:pointer}.gf-atlas p{margin:5px 0}
+@media(max-width:475px){
+ .gf-hero h2{overflow-wrap:anywhere}
+ .gf-layer{padding:8px}.gf-layer .gf-steps li,.gf-layer .gf-body p{font-size:.83rem}
+ .gf-help{font-size:.68rem;padding-inline:5px;margin-right:4px;max-width:85px}
+ #practice .studiohead{padding-inline:7px}
+ #practice .studiohead .brand{gap:4px;min-width:0}
+ #practice .studiohead .brand .logo{width:26px;height:26px;flex:none}
+ #practice .studiohead .brand>span:last-child{white-space:normal;overflow-wrap:anywhere;font-size:clamp(.72rem,3.5vw,.94rem)}
+ #practice .studiohead .brand small{font-size:.56rem}
+ #exitLab{font-size:.70rem;padding-inline:5px;flex:none}
+ .gg-head .gf-help{max-width:55px}
+}

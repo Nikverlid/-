@@ -16,6 +16,16 @@ const chip=(label,cls='')=>'<span class="chip '+cls+'">'+esc(label)+'</span>';
 const N=n=>String(n).padStart(2,'0');
 const main=$('#main'), dlg=$('#practice'), pd=$('#progressDialog'), gameDlg=$('#geoGameDialog'), atlasDialog=$('#courseAtlasDialog');
 let gameOpener=null;
+function briefStart(dialog,data,title,art,start,onExit=()=>dialog.close()){
+ if(typeof globalThis.geoBriefShow==='function'&&data)globalThis.geoBriefShow(dialog,data,{title,art,onStart:start,onExit});else start();
+}
+function briefHelp(dialog,header,data,title,art,anchor=null){
+ if(!header||!data||typeof globalThis.geoBriefShow!=='function')return ()=>{};
+ const button=document.createElement('button');
+ button.type='button';button.className='gf-help';button.textContent='Инструкция';header.insertBefore(button,anchor);
+ const open=(manual=data,name=title)=>{button.onclick=()=>globalThis.geoBriefShow(dialog,manual,{title:name,art,backTo:button});};
+ open();return open;
+}
 gameDlg.addEventListener('close',()=>{if(gameOpener?.isConnected)gameOpener.focus();gameOpener=null});
 gameDlg.addEventListener('geo-review-topic',e=>{
  const {lesson:id,index}=e.detail??{};
@@ -174,9 +184,20 @@ function showPanel(l,which){
    ['trail',l.n===12?'ОТ РУДЫ ДО РЕЛЬСА':'ТЕМАТИЧЕСКАЯ БРОДИЛКА',l.n===12?'Бродилка через карьер, домну, сталеплавильный и прокатный цехи.':'Бросай кубик и отвечай на каждой клетке, куда попадает фишка.','36 клеток · от 20 вопросов','train','03']
   ];
   p.innerHTML='<section class="reading games-cover"><div class="eyebrow greenink">ИГРЫ ПО УРОКУ '+N(l.n)+'</div><h2>Игры по теме</h2><div class="games-shelf">'+meta.map(([mode,title,desc,count,icon,n])=>'<button type="button" class="game-entry game-'+mode+'" data-game="'+mode+'"><span class="game-icon">'+I(icon)+'</span><span class="game-entry-copy"><small>РЕЖИМ '+n+'</small><b>'+esc(title)+'</b><span>'+esc(desc)+'</span><small>'+esc(count)+'</small></span>'+I('arrow')+'</button>').join('')+'</div></section>';
-  $$('[data-game]',p).forEach(b=>b.onclick=()=>{gameOpener=b;geoGame(l,b.dataset.game,gameDlg);gameDlg.showModal();gameDlg.querySelector('.gg-work')?.focus({preventScroll:true});});
+  $$('[data-game]',p).forEach(b=>b.onclick=()=>{
+   gameOpener=b;
+   const mode=b.dataset.game, title=b.querySelector('b').textContent;
+   const key=mode==='trail'?(l.n===26?'railTrail':l.n===12?'steelTrail':'trail'):mode;
+   const manual=globalThis.geoBriefs?.extras[key];
+   gameDlg.geogameDispose?.();gameDlg.replaceChildren();gameDlg.showModal();
+   briefStart(gameDlg,manual,title,l.n,()=>{
+    geoGame(l,mode,gameDlg);
+    briefHelp(gameDlg,$('.gg-head',gameDlg),manual,title,l.n,$('.gg-exit',gameDlg));
+    $('.gg-work',gameDlg)?.focus({preventScroll:true});
+   });
+  });
  }else{
-  p.innerHTML='<section class="reading"><div class="eyebrow greenink">ПРОВЕРКА УРОКА</div><h2>Проверь себя</h2><p>Короткие вопросы с объяснениями после ответа.</p><div id="quickQuestions"></div><small id="checkDone" class="labdone" '+(progress.checks[l.n]?.length===l.quiz.length?'':'hidden')+'>✓ Проверка пройдена</small></section>';
+  p.innerHTML='<section class="reading"><div class="eyebrow greenink">ПРОВЕРКА УРОКА</div><h2>Проверь себя</h2><p>В каждом вопросе выбери вариант и нажми «Проверить ответ». Если ошибся, попробуй ещё раз. Проверка засчитывается, когда все ответы верны.</p><div id="quickQuestions"></div><small id="checkDone" class="labdone" '+(progress.checks[l.n]?.length===l.quiz.length?'':'hidden')+'>✓ Проверка пройдена</small></section>';
   l.quiz.forEach((question,i)=>{
    const box=document.createElement('div');box.className='quick-q';$('#quickQuestions').append(box);
    questionUI(box,question,l.n+i,{review:{lesson:l.n,source:'check'},solved:progress.checks[l.n]?.includes(i),onRight:()=>{
@@ -282,17 +303,26 @@ function route(focus){
   blindOpener=document.activeElement?.id||null;
   const initialTheme=current?.n===12?'steel':current?.n===26?'transport':'mixed';
   if(!main.querySelector('.hero'))catalog();
-  blindDispose=globalThis.geoBlindMount(blindDialog,n=>lessons[n-1],{onClose:closeBlind,initialTheme})||(()=>{});
-  blindDialog.showModal();return;
+  blindDialog.replaceChildren();blindDialog.setAttribute('aria-labelledby','geoBlindTitle');blindDialog.showModal();
+  const manual=globalThis.geoBriefs?.extras.blind;
+  briefStart(blindDialog,manual,'Карта вслепую',null,()=>{
+   blindDispose=globalThis.geoBlindMount(blindDialog,n=>lessons[n-1],{onClose:closeBlind,initialTheme})||(()=>{});
+   briefHelp(blindDialog,$('.gbl-top',blindDialog),manual,'Карта вслепую',null,$('.gbl-close',blindDialog));
+   $('.gbl-close',blindDialog)?.focus({preventScroll:true});
+  },closeBlind);return;
  }
  if(hash==='#ekspediciya'&&expeditionDialog&&globalThis.geoExpeditionMount){
   if(expeditionDialog.open)return;
   expeditionReturn=current?'#urok-'+current.n:'#course';
   expeditionOpener=document.activeElement?.id||null;
   if(!main.querySelector('.hero'))catalog();
-  expeditionDispose=globalThis.geoExpeditionMount(expeditionDialog,n=>lessons[n-1],{onClose:closeExpedition})||(()=>{});
-  expeditionDialog.showModal();
-  return;
+  expeditionDialog.replaceChildren();expeditionDialog.setAttribute('aria-labelledby','geoExpeditionTitle');expeditionDialog.showModal();
+  const manual=globalThis.geoBriefs?.extras.expedition;
+  briefStart(expeditionDialog,manual,'Рельсы для нового участка',null,()=>{
+   expeditionDispose=globalThis.geoExpeditionMount(expeditionDialog,n=>lessons[n-1],{onClose:closeExpedition})||(()=>{});
+   briefHelp(expeditionDialog,$('.geox-top',expeditionDialog),manual,'Рельсы для нового участка',null,$('.geox-close',expeditionDialog));
+   $('.geox-close',expeditionDialog)?.focus({preventScroll:true});
+  },closeExpedition);return;
  }
  if(expeditionDialog?.open){expeditionDialog.close();expeditionDispose();expeditionDispose=()=>{};}
  let m=hash.match(/^#urok-(\d+)$/);
@@ -335,10 +365,36 @@ function openLab(l,from){
  opener=from;
  const ring=l.n===28&&typeof globalThis.geoRingPractice==='function';
  const atlas=atlases[l.type], board=boards[l.type], agro=l.n===22&&typeof globalThis.geoAgroPractice==='function', steel=l.n===12&&typeof globalThis.geoSteelPractice==='function', transport=l.n===26&&typeof globalThis.geoTransportPractice==='function';
- dlg.innerHTML='<div class="studio"><div class="studiohead"><div class="brand"><span class="logo">'+I(atlas?'map':board?'grid':'layer')+'</span><span id="practiceTitle">'+esc(steel?'Комбинат на карте':agro?'Агроклиматическая экспедиция':transport?'Грузовой диспетчер':l.practice[0])+'<small>ПОЛНОЭКРАННЫЙ ПРАКТИКУМ · УРОК '+N(l.n)+'</small></span></div>'+btn('К уроку','close','exitlab','id="exitLab"')+'</div><div id="work"></div></div>';
+ const title=steel?'Комбинат на карте':agro?'Агроклиматическая экспедиция':transport?'Грузовой диспетчер':l.practice[0];
+ const manual=globalThis.geoBriefs?.lessons[l.n];
+ dlg.innerHTML='<div class="studio"><div class="studiohead"><div class="brand"><span class="logo">'+I(atlas?'map':board?'grid':'layer')+'</span><span id="practiceTitle">'+esc(title)+'<small>ПОЛНОЭКРАННЫЙ ПРАКТИКУМ · УРОК '+N(l.n)+'</small></span></div>'+btn('К уроку','close','exitlab','id="exitLab"')+'</div><div id="work"></div></div>';
  $('#exitLab').onclick=()=>dlg.close();
- dlg.showModal();
- if(ring)cleanupMap=globalThis.geoRingPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(l.n===28){$('#work').textContent='Не удалось загрузить практикум. Обнови страницу.';}else if(agro)cleanupMap=globalThis.geoAgroPractice($('#work'),l,{onComplete:()=>complete(l),openPrevious:()=>{cleanupMap();cleanupMap=()=>{};$('#practiceTitle').firstChild.textContent='Молочное хозяйство';caseLab(l,atlas);$('#work').scrollTop=0;$('#exitLab').focus();}})||(()=>{});else if(steel)cleanupMap=globalThis.geoSteelPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(transport)cleanupMap=globalThis.geoTransportPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});else if(l.dossier)caseLab(l,atlas);else if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
+ dlg.setAttribute('aria-labelledby','practiceTitle');dlg.showModal();
+ const updateHelp=briefHelp(dlg,$('.studiohead',dlg),manual,title,l.n,$('#exitLab'));
+ function workFocus(){
+  const target=$('#work h2,#work h3,#work');
+  target.tabIndex=-1;target.focus({preventScroll:true});
+ }
+ function start(){
+  if(ring)cleanupMap=globalThis.geoRingPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});
+  else if(l.n===28)$('#work').textContent='Не удалось загрузить практикум. Обнови страницу.';
+  else if(agro)cleanupMap=globalThis.geoAgroPractice($('#work'),l,{onComplete:()=>complete(l),openPrevious:()=>{
+    cleanupMap();cleanupMap=()=>{};
+    $('#practiceTitle').firstChild.textContent='Молочное хозяйство';
+    const milk=globalThis.geoBriefs?.extras.milk;
+    updateHelp(milk,'Молочное хозяйство');
+    briefStart(dlg,milk,'Молочное хозяйство',l.n,()=>{caseLab(l,atlas);$('#work').scrollTop=0;workFocus();});
+   }})||(()=>{});
+  else if(steel)cleanupMap=globalThis.geoSteelPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});
+  else if(transport)cleanupMap=globalThis.geoTransportPractice($('#work'),l,{onComplete:()=>complete(l)})||(()=>{});
+  else if(l.dossier)caseLab(l,atlas);
+  else if(atlas)mapLab(l,atlas);
+  else if(board)boardLab(l,board);
+  else if(l.type==='cost')costLab(l);
+  else stepLab(l);
+  workFocus();
+ }
+ briefStart(dlg,manual,title,l.n,start);
 }
 dlg.addEventListener('close',()=>{cleanupMap();cleanupMap=()=>{};if(opener?.isConnected)opener.focus();opener=null;});
 function taskSteps(l,container,{noIntro=false}={}){
@@ -451,7 +507,7 @@ function openCourseAtlas(l,from){
  atlasOpener=from;
  atlasDialog.innerHTML='<div class="course-atlas-shell"><div class="course-atlas-bar"><div class="course-atlas-caption">'+I('map')+'<div><h2 id="courseAtlasTitle">Единый атлас</h2></div></div>'+
   '<label class="course-atlas-menu"><span>Урок</span><select id="atlasLessonSelect">'+lessons.map(x=>'<option value="'+x.n+'" '+(x.n===l.n?'selected':'')+'>'+N(x.n)+' · '+esc(x.title)+'</option>').join('')+'</select></label>'+
-  btn('Закрыть','close','exitlab','id="atlasClose"')+'</div><div class="course-atlas-body" id="courseAtlasMount"></div></div>';
+  btn('Закрыть','close','exitlab','id="atlasClose"')+'</div><details class="gf-atlas"><summary>Как пользоваться атласом</summary><p>Выбери урок в верхнем меню и один тематический слой над картой. Нажми метку, чтобы прочитать описание, а для деталей приблизь карту. В «Настройках карты» можно включать и выключать рельеф, города и водоёмы независимо от темы. Линии со словом «схема» показывают связи, не точную трассу.</p></details><div class="course-atlas-body" id="courseAtlasMount"></div></div>';
  const select=$('#atlasLessonSelect'),host=$('#courseAtlasMount');
  const show=(a)=>{atlasDisposer();host.replaceChildren();atlasDisposer=mountCourseMap(host,a,{editorial:true,...(a.n===28?{fitActive:true}:{})})||(()=>{});};
  select.onchange=()=>{const a=lessons[Number(select.value)-1];if(a)show(a);};
