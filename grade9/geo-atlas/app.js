@@ -26,6 +26,7 @@ gameDlg.addEventListener('geo-review-topic',e=>{
  if(d){d.open=true;requestAnimationFrame(()=>{$('summary',d).focus({preventScroll:true});d.scrollIntoView({block:'start'});});}
 });
 
+let releaseSlides=()=>{};
 let current=null, group=0, search='', tab='theory', opener=null, cleanupMap=()=>{};
 const key='school.geo9.atlas.lessons.1';
 let progress={last:0,labs:{},checks:{},boards:{}};
@@ -77,6 +78,7 @@ function rows(){
  }).join(''):'<p class="empty">'+(query?'Ничего не нашлось. Попробуй номер урока или «Кузбасс».':statusFilter==='done'?'Здесь появятся пройденные уроки.':'В этой главе не осталось непройденных уроков.')+'</p>';
 }
 function catalog(){
+ releaseSlides();releaseSlides=()=>{};
  current=null;document.body.className='catalog geo-editorial';document.title='География · Школьный портал';
  const last=lessons[progress.last-1], target=last&&done(last.n)?lessons.slice(last.n).find(l=>!done(l.n))||last:last||lessons[0];
  const progressCount=total();
@@ -145,13 +147,14 @@ function showCompletion(l){
 function renderTheoryDetails(s){return (s.paragraphs||[]).map(t=>'<p>'+esc(t)+'</p>').join('')+(s.bullets?.length?'<ul>'+s.bullets.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+
    (s.table?.head?.length?'<div class="table-wrap" role="region" aria-label="'+esc(s.title+': таблица')+'" tabindex="0"><table><thead><tr>'+s.table.head.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+s.table.rows.map(row=>'<tr>'+row.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'');}
 function showPanel(l,which){
+ releaseSlides();releaseSlides=()=>{};
  tab=which;
  for(const t of ['theory','check','games']){const b=$('#'+t+'Tab');b.classList.toggle('active',t===which);b.setAttribute('aria-pressed',String(t===which))}
  const p=$('#readingPane');
  if(which==='theory'){
   const chapter=expanded(l.n);
   const sections=chapter?.sections||l.notes.map(([title,text])=>({title,paragraphs:[text]}));
-  if(l.n===12&&globalThis.geoSteelLesson){geoSteelLesson(p,sections,renderTheoryDetails,e=>openLab(l,e.currentTarget),e=>openCourseAtlas(l,e.currentTarget));return;}
+  if(l.n===12&&globalThis.geoSteelLesson){geoSteelLesson(p,sections,renderTheoryDetails,e=>openLab(l,e.currentTarget),e=>openCourseAtlas(l,e.currentTarget));releaseSlides=globalThis.geoSlideDeck?.(p,l)||(()=>{});return;}
   const open=openedSections.get(l.n)||new Set();openedSections.set(l.n,open);
   const fragments=l.body.split(/(?<=[.!?])\s+(?=[А-ЯЁ])/u);
   const short=fragments.length>2&&l.body.length>305?fragments.slice(0,2).join(' '):l.body;
@@ -162,6 +165,7 @@ function showPanel(l,which){
   const name=()=>{const every=all.every(x=>x.open);toggle.innerHTML=I(every?'minus':'plus')+(every?'Свернуть всё':'Раскрыть всё');toggle.setAttribute('aria-pressed',String(every));};
   name();all.forEach((detail,i)=>detail.ontoggle=()=>{if(detail.open)open.add(i);else open.delete(i);name();});
   toggle.onclick=()=>{const next=!all.every(x=>x.open);all.forEach(x=>x.open=next);name();};
+  releaseSlides=globalThis.geoSlideDeck?.(p,l)||(()=>{});
  }else if(which==='games'){
   const d=expanded(l.n);
   const meta=[
