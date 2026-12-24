@@ -20,14 +20,16 @@ const markLayer=(t,guess,revealed)=>{
  }
  return [{title:'Тренировка',note:'',points,lines}];
 };
-G.geoBlindMount=function(root,lessonProvider,{onClose,initialTheme='mixed'}={}){
+G.geoBlindMount=function(root,lessonProvider,{onClose,initialTheme='mixed',reviewItems=null,onReview=null}={}){
  if(!Object.hasOwn(M.themes,initialTheme))initialTheme='mixed';
- let s=session??{mode:initialTheme,items:M.round(initialTheme),i:0,log:[],guess:null,verdict:null,done:false,retry:false};
+ const reviewing=Array.isArray(reviewItems)&&reviewItems.length>0;
+ let s=reviewing?{mode:'mixed',items:reviewItems,i:0,log:[],guess:null,verdict:null,done:false,retry:true}:session??{mode:initialTheme,items:M.round(initialTheme),i:0,log:[],guess:null,verdict:null,done:false,retry:false};
  let map=null,lastTheme=null,frameKey=null,confirm=null;
  const shell=el('div','gbl-shell'), top=el('div','gbl-top'), brand=el('div','gbl-brand');
  brand.append(el('span','gbl-compass','✥'),el('span','','География / Тренажёр'));
  const close=btn('Выйти','gbl-close',()=>onClose?.(),'close');top.append(brand,close);
  const body=el('div','gbl-body'), hero=el('section','gbl-hero'), title=el('h2','', 'Карта вслепую');title.id='geoBlindTitle';
+ if(reviewing)title.textContent='Работа над ошибками: карта';
  hero.append(el('p','gbl-kicker','УЧЕБНЫЙ АТЛАС'),title,el('p','','Ставь метку по форме границ, рек и берегов. Проверим, насколько точно ты сориентировался.'));
  const bar=el('div','gbl-dock'), tabs=el('div','gbl-tabs'), count=el('span','gbl-count');
  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Набор заданий');
@@ -42,7 +44,10 @@ G.geoBlindMount=function(root,lessonProvider,{onClose,initialTheme='mixed'}={}){
  const actions=el('div','gbl-actions'), actionStatus=el('p','gbl-position');actionStatus.setAttribute('role','status');
  const check=btn('Проверить метку','gbl-primary',()=>{
   if(!s.guess||s.verdict||s.done)return;
-  s.verdict=M.judge(s.items[s.i],s.guess);s.log.push({t:s.items[s.i],v:s.verdict});persist();draw();advance.focus({preventScroll:true});
+  s.verdict=M.judge(s.items[s.i],s.guess);
+  if(reviewing)onReview?.(s.items[s.i],s.verdict.ok);
+  else if(!s.verdict.ok)G.geoReview?.map(s.items[s.i]);
+  s.log.push({t:s.items[s.i],v:s.verdict});persist();draw();advance.focus({preventScroll:true});
  },'check');
  const clear=btn('Снять метку','gbl-secondary',()=>{s.guess=null;persist();draw();check.focus({preventScroll:true});},'clear');
  const advance=btn('Дальше','gbl-primary',()=>{
@@ -56,7 +61,7 @@ G.geoBlindMount=function(root,lessonProvider,{onClose,initialTheme='mixed'}={}){
  actions.append(actionStatus,clear,center,check,advance);
  const footer=el('p','gbl-foot','Границы зон ответа учебные. Карта справочная, не для навигации.');
  body.append(hero,bar,grid,actions,result,footer);shell.append(top,body);root.replaceChildren(shell);
- function persist(){session=s;}
+ function persist(){if(!reviewing)session=s;}
  function fresh(mode,items=null){
   s={mode,items:items||M.round(mode),i:0,log:[],guess:null,verdict:null,done:false,retry:!!items};
   confirm=null;persist();draw();body.scrollTop=0;ask.focus({preventScroll:true});
@@ -74,6 +79,7 @@ G.geoBlindMount=function(root,lessonProvider,{onClose,initialTheme='mixed'}={}){
     fresh(id);
    },id);n.setAttribute('aria-pressed',String(id===s.mode));return n;
   }));
+  if(reviewing)tabs.hidden=true;
   if(confirm){
    const label=M.themes[confirm].title;
    tabs.append(el('span','gbl-confirm-msg','Начать новый набор «'+label+'»?'),
@@ -91,8 +97,8 @@ G.geoBlindMount=function(root,lessonProvider,{onClose,initialTheme='mixed'}={}){
     list.append(row);
    }
    const next=el('div','gbl-result-actions'), missed=s.log.filter(x=>!x.v.ok).map(x=>x.t);
-   if(missed.length)next.append(btn('Повторить ошибки','gbl-primary',()=>fresh(s.mode,missed),'retry'));
-   next.append(btn('Новый раунд','gbl-secondary',()=>fresh(s.mode),'again'));
+   if(!reviewing&&missed.length)next.append(btn('Повторить ошибки','gbl-primary',()=>fresh(s.mode,missed),'retry'));
+   next.append(reviewing?btn('К работе над ошибками','gbl-primary',()=>onClose?.(),'return'):btn('Новый раунд','gbl-secondary',()=>fresh(s.mode),'again'));
    for(const subject of new Set(s.log.map(x=>x.t.theme))){const a=el('a','gbl-lesson','К уроку '+lesson(subject));a.href='#urok-'+lesson(subject);next.append(a);}
    result.append(list,next);return;
   }

@@ -85,7 +85,8 @@ function geoGame(l,mode,dlg){
  const commonHero=(label,title,desc)=>'<section class="gg-hero"><div class="gg-hero-copy"><div class="gg-eyebrow">'+label+'</div><h3>'+safe(title)+'</h3><p>'+safe(desc)+'</p></div><div class="gg-crest">'+figure(theme[2])+'</div></section>';
  const btn=(label,cls='',attrs='',glyph='')=>'<button type="button" class="gg-btn '+cls+'" '+attrs+'>'+safe(label)+(glyph?icon(glyph,17):'')+'</button>';
  const stat=(label,value,extra='')=>'<div class="gg-stat '+extra+'"><span>'+safe(label)+'</span><strong>'+safe(value)+'</strong></div>';
- const result=(title,line,letter)=>'<div class="gg-finish"><span class="gg-medal">'+icon(letter,34)+'</span><div class="gg-eyebrow">РАУНД ЗАВЕРШЁН</div><h3>'+safe(title)+'</h3><p>'+safe(line)+'</p>'+btn('Играть ещё','gg-primary','data-gg-reset','restart')+'</div>';
+ const reviewButton=()=>globalThis.geoReview?.items().some(a=>a.lesson===l.n)?'<a class="gg-btn gg-secondary" href="#povtorit">Работа над ошибками</a>':'';
+ const result=(title,line,letter)=>'<div class="gg-finish"><span class="gg-medal">'+icon(letter,34)+'</span><div class="gg-eyebrow">РАУНД ЗАВЕРШЁН</div><h3>'+safe(title)+'</h3><p>'+safe(line)+'</p>'+btn('Играть ещё','gg-primary','data-gg-reset','restart')+reviewButton()+'</div>';
  const choiceQuestion=(prompt,choices,correct,onAnswer,opts={})=>{
   const id='ggActiveQuestion';
   const mount=q('.gg-question');
@@ -99,6 +100,7 @@ function geoGame(l,mode,dlg){
    const val=answers[Number(b.dataset.ggAnswer)], ok=String(val)===String(correct);
    qa('[data-gg-answer]',mount).forEach((a,i)=>{a.disabled=true;if(String(answers[i])===String(correct))a.classList.add('gg-right');else if(a===b)a.classList.add('gg-wrong')});
    q('.gg-feedback',mount).innerHTML='<div class="'+(ok?'good':'wrong')+'"><strong>'+ (ok?'Верно.':'Не совсем.') +'</strong> '+safe(opts.explain||'')+'</div>';
+   if(!ok)globalThis.geoReview?.question(l.n,mode,prompt,choices,correct,opts.explain,opts.section);
    onAnswer(ok,mount);
   });
  };
@@ -272,7 +274,7 @@ function geoGame(l,mode,dlg){
    const [prompt,correct,b,c,explain]=item.question;
    choiceQuestion(prompt,shuffled([correct,b,c]),correct,(ok,m)=>{
     after(m,n+1===misses.length?'К итогу повторения':'Следующий вопрос',()=>showRetry(n+1,passed+Number(ok)));
-   },{explain,eyebrow:'ПОВТОР '+digits(n+1)+' / '+misses.length});
+   },{explain,section:steel.regions[item.zone].section,eyebrow:'ПОВТОР '+digits(n+1)+' / '+misses.length});
   };
   const finish=()=>{
    phase='finished';view(true);action.innerHTML='';
@@ -282,7 +284,7 @@ function geoGame(l,mode,dlg){
     const problem=steel.regions.map((r,i)=>({r,n:misses.filter(x=>x.zone===i).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
     questionPanel.innerHTML='<div class="gg-steel-results">'+steel.token(3)+'<h3>Маршрут пройден</h3><p>Рельс готов. Верных ответов: <b>'+right+' из '+index+'</b>.</p>'+
     (problem.length?'<h4>Что повторить</h4><div class="gg-steel-errors">'+problem.map(({r,n})=>'<button type="button" class="gg-steel-topic" data-steel-section="'+r.section+'"><b>'+safe(r.part)+'</b><small>'+n+' · открыть в уроке</small></button>').join('')+'</div>':'<p>Все этапы пройдены без ошибок.</p>')+
-    '<div class="gg-steel-result-actions">'+(misses.length?btn('Повторить ошибки','gg-primary','data-steel-retry'):'')+btn('Новая партия',misses.length?'gg-secondary':'gg-primary','data-gg-reset')+'</div></div>';
+    '<div class="gg-steel-result-actions">'+(misses.length?btn('Повторить ошибки','gg-primary','data-steel-retry'):'')+btn('Новая партия',misses.length?'gg-secondary':'gg-primary','data-gg-reset')+reviewButton()+'</div></div>';
     if(misses.length)q('[data-steel-retry]').onclick=()=>showRetry();
     qa('[data-steel-section]').forEach(x=>x.onclick=()=>dlg.dispatchEvent(new CustomEvent('geo-review-topic',{detail:{lesson:l.n,index:Number(x.dataset.steelSection)}})));
    }else questionPanel.innerHTML=result('Маршрут пройден',right+' верных ответов из '+index+'. В новой партии будет другая выборка вопросов.','flag');
@@ -299,7 +301,7 @@ function geoGame(l,mode,dlg){
    choiceQuestion(prompt,boolean?['Правда','Ложь']:shuffled([good,b,c,...extra]),good,(ok,m)=>{
     if(ok)right++;else if(steel)misses.push({zone,question});answered.set(pos,ok);index++;update();
     after(m,pos===tiles?'К результату':'Вернуться на поле',()=>{if(pos===tiles)finish();else ready(false)});
-   },{boolean,explain,eyebrow:'ВОПРОС '+digits(index+1)});
+   },{boolean,explain,section:steel?steel.regions[zone].section:null,eyebrow:'ВОПРОС '+digits(index+1)});
   };
   // Exact Literature cube: same Unicode die faces, CSS, rotations and timings.
   const rollEnds={1:'rotateX(720deg) rotateY(720deg)',2:'rotateX(720deg) rotateY(630deg)',3:'rotateX(720deg) rotateY(540deg)',4:'rotateX(720deg) rotateY(810deg)',5:'rotateX(630deg) rotateY(720deg)',6:'rotateX(810deg) rotateY(720deg)'};

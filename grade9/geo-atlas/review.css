@@ -1,0 +1,72 @@
+.geo-tools{margin:0 0 16px}
+.geo-tools h2{color:#395a48;margin:0 0 6px;font:780 .8rem/1.3 Inter,system-ui,sans-serif}
+.geo-tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.geo-tool,.geo-lesson-review{display:flex;align-items:center;text-align:left;gap:8px;min-width:0;padding:9px;border:1px solid #cad6c6;border-radius:12px;background:#fcfcf3;color:#255442;font:inherit;transition:background .16s ease,border-color .16s ease}
+.geo-tool:hover,.geo-lesson-review:hover{border-color:#88a58e;background:#ebf1e4}
+.geo-tool i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#e5eee1;color:#2c654e}
+.geo-tool i svg,.geo-lesson-review svg{flex:none;width:17px;height:17px}
+.geo-tool>*:last-child{width:14px;height:14px;flex:none;margin-left:auto}
+.geo-tool b,.geo-tool small{display:block;overflow-wrap:anywhere}
+.geo-tool b{font-size:.85rem;line-height:1.16}
+.geo-tool small{margin-top:3px;color:#496658;font-size:.71rem;line-height:1.2}
+.geo-tool#courseReview{border-color:#a6bcaa;background:#eaf1e4}
+.geo-review-count{flex:none;min-width:21px;text-align:center;padding:3px;color:#fff;background:#245943;border-radius:5px;font:750 .72rem/1.2 Inter,system-ui,sans-serif}
+.geo-lesson-review{margin:0 0 7px;font-size:.83rem;font-weight:750;min-height:44px}
+.geo-lesson-review .geo-review-count{margin-left:auto}
+.geo-course-status .geo-intent b{color:#294738;font-weight:750;font-size:.91rem;overflow-wrap:anywhere}
+#geoReview{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:0;margin:0;border:0;background:#f0f3e8;color:#213b31}
+#geoReview::backdrop{background:#18352a}
+#geoReview,#geoReview *{box-sizing:border-box}
+#geoReview :is(button,a,select,canvas):focus-visible,.geo-tool:focus-visible,.geo-lesson-review:focus-visible{outline:2px solid #92502e;outline-offset:3px}
+.gr-shell{display:flex;flex-direction:column;height:100dvh;font-family:Inter,system-ui,sans-serif}
+.gr-head{background:#18382e;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f8f6e8;padding:8px max(12px,calc((100% - 980px)/2));border-bottom:1px solid #567760}
+.gr-brand{display:flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.08em;font-weight:800}
+.gr-index{display:grid;place-items:center;background:#315648;color:#f5db9f;border:1px solid #779280;width:34px;height:34px;border-radius:9px;font-size:1.3rem}
+.gr-body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(10px,2vw,22px) max(10px,calc((100% - 980px)/2)) 25px}
+.gr-title{border:1px solid #9db19e;border-radius:16px;background:linear-gradient(95deg,#14382ef6,#285344e8 70%,#2c5346a0),url('./ural.webp') center 53%/cover;color:#fffbef;padding:clamp(16px,3vw,32px);margin-bottom:12px}
+.gr-title h2{font:700 clamp(1.61rem,4vw,2.85rem)/1.07 Georgia,serif;margin:6px 0 9px;overflow-wrap:anywhere}
+.gr-title h2:focus{outline:none}
+.gr-kicker{font-size:.69rem;color:#ffe1a1;font-weight:800;letter-spacing:.12em;margin:0}
+.gr-description{color:#f6f1dc;max-width:66ch;font-size:.88rem;margin:0;line-height:1.45}
+.gr-primary,.gr-secondary,.gr-filter,.gr-option,.gr-text-button{cursor:pointer;min-height:42px;border-radius:8px;padding:7px 11px;font:750 .86rem/1.25 Inter,system-ui,sans-serif;color:#245343;background:#fafbf4;border:1px solid #aebfae}
+.gr-primary,.gr-filter[aria-pressed=true]{color:#fffdf1;background:#245943;border-color:#245943}
+.gr-primary:hover,.gr-filter[aria-pressed=true]:hover{background:#174531}
+.gr-secondary:hover,.gr-filter:hover,.gr-option:not(:disabled):hover{background:#e5eee0}
+.gr-head .gr-secondary{border-color:#789787;background:#284b3d;color:#fffdf1;flex:none}
+.gr-text-button{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.gr-empty,.gr-filters,.gr-run,.gr-quiz{border:1px solid #cad7c7;border-radius:12px;background:#fcfcf5;padding:clamp(9px,1.8vw,16px);min-width:0}
+.gr-empty{padding:clamp(16px,4vw,38px)}.gr-empty h3{margin:8px 0 0;font:700 1.5rem Georgia,serif}.gr-empty p{margin:8px 0 15px}
+.gr-empty-mark{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:1.25rem;font-weight:800;background:#e3efdf;color:#245943}
+.gr-filters,.gr-run{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.gr-modes{display:flex;flex-wrap:wrap;gap:4px}
+.gr-filter{font-size:.76rem;padding:5px 8px;min-height:40px}
+.gr-picker{display:flex;align-items:center;gap:6px;margin-left:auto;max-width:100%;font-size:.79rem;font-weight:750}
+.gr-picker select{min-width:0;max-width: min(390px,65vw);font:inherit;background:#fcfdf7;color:#23483a;border:1px solid #abbfab;border-radius:7px;min-height:40px;padding:5px}
+.gr-run>b{font-size:.91rem;margin-right:auto}
+.gr-list{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.gr-row{display:flex;justify-content:space-between;align-items:center;background:#fafbf4;border:1px solid #d5dece;border-radius:9px;padding:8px 9px;gap:7px}
+.gr-row small,.gr-row b{display:block;overflow-wrap:anywhere}
+.gr-row small{color:#456352;font-size:.70rem;margin-bottom:4px}
+.gr-row b{font-size:.88rem;line-height:1.33}
+.gr-row button{flex:none;font-size:.76rem}
+.gr-storage{font-size:.76rem;color:#476354;margin:8px 0}
+.gr-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gr-option{white-space:normal;min-width:0;text-align:left;min-height:52px;overflow-wrap:anywhere}
+.gr-option:disabled{opacity:1;color:#405b50;background:#f3f5ec}
+.gr-option.right,.gr-feedback.right{background:#e2efd9;color:#24512d;border-color:#91ad89}
+.gr-option.wrong,.gr-feedback.wrong{background:#faeade;color:#733d26;border-color:#d6a58e}
+.gr-feedback{margin:9px 0;border-radius:7px;padding:9px;font-size:.87rem;line-height:1.44}
+.gr-feedback:empty{display:none}.gr-quiz .gr-run{border:0;padding:8px 0 0;margin:0}
+.gr-quiz .gr-primary{margin-right:auto}
+@media(max-width:850px){.geo-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:615px){
+ .geo-tool{gap:5px;padding:7px;min-height:57px}
+ .geo-tool i{width:24px;height:27px}.geo-tool i svg{width:14px;height:14px}
+ .geo-tool b{font-size:.75rem}.geo-tool small{font-size:.66rem}.geo-tool>*:last-child{display:none}
+ .geo-course-status .geo-intent b{font-size:.79rem}
+ .geo-lesson-review{margin:0 0 8px}
+ .gr-picker{margin-left:0}.gr-options{grid-template-columns:minmax(0,1fr)}
+}
+.geo-lesson-tools{display:flex;justify-content:flex-end;margin:6px 0 -7px}
+.geo-lesson-tools .geo-lesson-review{margin:0;min-height:38px;padding:5px 9px;border-radius:8px;font-size:.78rem}
+.geo-tool,.geo-lesson-review,#geoReview :is(button,a,select){-webkit-tap-highlight-color:transparent}

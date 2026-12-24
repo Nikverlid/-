@@ -77,13 +77,13 @@ function rows(){
 function catalog(){
  current=null;document.body.className='catalog geo-editorial';document.title='География · Школьный портал';
  const last=lessons[progress.last-1], target=last&&done(last.n)?lessons.slice(last.n).find(l=>!done(l.n))||last:last||lessons[0];
- const progressCount=total(), geoAtlas=btn('Открыть атлас','map','ui-button atlas-launch','id="browseAtlas"');
- const subtitle='Хозяйство, регионы и транспорт России. От урока и карты до своего решения.';
+ const progressCount=total();
+ const subtitle='Хозяйство, регионы и транспорт России.';
  main.innerHTML=hero('География России',subtitle,'ШКОЛЬНЫЙ АТЛАС · '+lessons.length+' УРОКОВ',
- '<div class="geo-hero-actions">'+link(last?(target===last?'Продолжить урок':'Следующий урок'):'Начать курс','#urok-'+target.n,'arrow','solid light')+geoAtlas+'</div>',null)+
- '<div class="geo-route-card"><div class="geo-intent">'+I('book')+'<div><span>'+(last?(target===last?'ПОСЛЕДНИЙ ОТКРЫТЫЙ УРОК':'ДАЛЬШЕ ПО КУРСУ'):'ПЕРВЫЙ УРОК')+'</span><a href="#urok-'+target.n+'">'+N(target.n)+' · '+esc(target.title)+'</a></div></div>'+
+ '<div class="geo-hero-actions">'+link(last?(target===last?'Продолжить урок':'Следующий урок'):'Начать курс','#urok-'+target.n,'arrow','solid light')+ '</div>',null)+
+ '<div class="geo-route-card geo-course-status"><div class="geo-intent">'+I('book')+'<div><span>'+(last?(target===last?'ПОСЛЕДНИЙ ОТКРЫТЫЙ УРОК':'ДАЛЬШЕ ПО КУРСУ'):'ПЕРВЫЙ УРОК')+'</span><b>'+N(target.n)+' · '+esc(target.title)+'</b></div></div>'+
  '<div class="geo-catalog-progress"><span><strong>'+progressCount+' из '+lessons.length+'</strong> пройдено</span><progress value="'+progressCount+'" max="'+lessons.length+'" aria-label="Пройдено уроков"></progress></div></div>'+
- '<div class="geo-extras">'+expeditionCard()+blindCard()+'</div><div class="geo-catalog-shell"><label class="geo-mobile-chapters"><span>Глава</span><select id="chapterPicker"><option value="" disabled>Поиск по всем главам</option><option value="-1">Все уроки</option>'+chapters.map((c,i)=>'<option value="'+i+'">'+esc(c[0])+'</option>').join('')+'</select></label><nav class="geo-chapters" aria-label="Главы курса"><h2>Главы</h2>'+
+ toolsShelf()+'<div class="geo-catalog-shell"><label class="geo-mobile-chapters"><span>Глава</span><select id="chapterPicker"><option value="" disabled>Поиск по всем главам</option><option value="-1">Все уроки</option>'+chapters.map((c,i)=>'<option value="'+i+'">'+esc(c[0])+'</option>').join('')+'</select></label><nav class="geo-chapters" aria-label="Главы курса"><h2>Главы</h2>'+
  '<button type="button" class="chapter geo-all-chapters" data-group="-1" aria-pressed="false"><span class="chaptericon">'+I('grid')+'</span><b>Все уроки</b><small>'+lessons.length+'</small></button>'+
  chapters.map((c,i)=>{const count=lessons.filter(l=>l.group===i).length,n=lessons.filter(l=>l.group===i&&done(l.n)).length;return '<button type="button" class="chapter chapter-tone-'+i+'" data-group="'+i+'" aria-pressed="false"><span class="chaptericon">'+I(c[1])+'</span><b>'+esc(c[0])+'</b><small aria-label="'+n+' из '+count+' пройдено">'+n+'/'+count+'</small></button>'}).join('')+'</nav>'+
  '<section id="lessonList" class="sectioncard"><div class="geo-list-tools"><label class="search geo-search">'+I('search')+'<input id="findLesson" type="search" autocomplete="off" placeholder="Название, регион или № урока" aria-label="Найти урок"></label>'+btn('Очистить','close','geo-clear','id="clearLessonSearch" hidden aria-label="Очистить поиск"')+'</div>'+
@@ -98,11 +98,25 @@ function catalog(){
  $$('[data-status]').forEach(b=>b.onclick=()=>{statusFilter=b.dataset.status;rows()});
  rows();
 }
+function reviewBadge(n=0){
+ const count=globalThis.geoReview?.items().filter(a=>!n||a.lesson===n).length||0;
+ return '<span class="geo-review-count" data-review-count="'+n+'" '+(count?'':'hidden')+'>'+count+'</span>';
+}
+function toolsShelf(){
+ const tile=(id,title,sub,icon,href,extra='')=>{
+  const tag=href?'a':'button';return '<'+tag+' class="geo-tool" id="'+id+'" '+(href?'href="'+href+'"':'type="button"')+'><i>'+I(icon)+'</i><span><b>'+title+'</b><small>'+sub+'</small></span>'+extra+I('arrow')+'</'+tag+'>';
+ };
+ return '<section class="geo-tools" aria-labelledby="geoToolsTitle"><h2 id="geoToolsTitle">Атлас и тренировка</h2><div class="geo-tools-grid">'+
+ tile('browseAtlas','Атлас','Города и тематические слои','map')+tile('courseBlind','Карта вслепую','Найди объект без подписей','loc','#karta-vslepuyu')+
+ tile('courseExpedition','Экспедиция','Свяжи уроки в одной задаче','train','#ekspediciya')+tile('courseReview','Работа над ошибками','Только то, что не получилось','reset','#povtorit',reviewBadge())+'</div></section>';
+}
+addEventListener('geo-review-change',()=>{for(const node of $$('[data-review-count]')){const n=Number(node.dataset.reviewCount), count=globalThis.geoReview.items().filter(a=>!n||a.lesson===n).length;node.textContent=count;node.hidden=!count;}});
 function lesson(l){
  current=l;group=l.group;search='';progress.last=l.n;save();
  document.body.className='lesson geo-editorial'+(l.n===12&&globalThis.geoSteelLesson?' steel-lesson-page':'');document.title=l.title+' · География';
  main.innerHTML='<div class="lessonbar">'+link('К оглавлению','#course','back','back')+chip('Глава '+N(l.group+1)+' · '+chapters[l.group][0])+'</div>'+
  hero(l.title,l.lead,'УРОК '+N(l.n)+' / '+lessons.length,'',l)+([12,26,30].includes(l.n)?'<div class="geo-extras lesson-extras">'+expeditionCard(l.n)+([12,26].includes(l.n)?blindCard(l.n):'')+'</div>':'')+
+ '<div class="geo-lesson-tools"><a class="geo-lesson-review" href="#povtorit" id="lessonReview">'+I('reset')+'<span>Работа над ошибками</span>'+reviewBadge(l.n)+'</a></div>'+
  '<div class="tabs" aria-label="Режим урока">'+btn('Теория','book','active','id="theoryTab" aria-pressed="true"')+btn('Практикум','layer','','id="practiceTab"')+btn('Атлас','map','','id="atlasTab"')+btn('Проверка','check','','id="checkTab" aria-pressed="false"')+btn('Игры','grid','','id="gamesTab" aria-pressed="false"')+'</div><div class="lessonbody"><div id="readingPane"></div><div class="lessonrail">'+
  (l.n===12&&globalThis.geoSteelLesson?'':'<aside class="practi"><div class="eyebrow">'+I('layer')+' '+(l.n===26?'ТРАНСПОРТНАЯ ЛАБОРАТОРИЯ':atlases[l.type]?'ИНТЕРАКТИВНЫЙ АТЛАС':'ИНТЕРАКТИВНЫЙ ПРАКТИКУМ')+'</div><h3>'+esc(l.n===26?'Грузовой диспетчер':l.practice[0])+'</h3><p>'+esc(l.n===26?'Собери маршрут на карте Поволжья и проверь сезон, вместимость, срок и бюджет.':l.n===22?'Выбери поле, культуру и полив. Проверь, переживёт ли посев засуху.':l.practice[1])+'</p>'+
  btn('Открыть практикум','map','solid light','id="openLab"')+ '<small class="labdone" id="labDone" '+(progress.labs[l.n]?'':'hidden')+'>✓ Практикум выполнен</small></aside>'+
@@ -157,7 +171,7 @@ function showPanel(l,which){
   p.innerHTML='<section class="reading"><div class="eyebrow greenink">ПРОВЕРКА УРОКА</div><h2>Проверь себя</h2><p>Короткие вопросы с объяснениями после ответа.</p><div id="quickQuestions"></div><small id="checkDone" class="labdone" '+(progress.checks[l.n]?.length===l.quiz.length?'':'hidden')+'>✓ Проверка пройдена</small></section>';
   l.quiz.forEach((question,i)=>{
    const box=document.createElement('div');box.className='quick-q';$('#quickQuestions').append(box);
-   questionUI(box,question,l.n+i,{solved:progress.checks[l.n]?.includes(i),onRight:()=>{
+   questionUI(box,question,l.n+i,{review:{lesson:l.n,source:'check'},solved:progress.checks[l.n]?.includes(i),onRight:()=>{
     const set=new Set(progress.checks[l.n]||[]);set.add(i);progress.checks[l.n]=[...set];save();showCompletion(l);
     if(set.size===l.quiz.length)$('#checkDone').hidden=false;
    }});
@@ -197,6 +211,40 @@ function closeBlind(){
  requestAnimationFrame(()=>(blindOpener&&$('#'+blindOpener)||main)?.focus({preventScroll:true}));
 }
 if(blindDialog)blindDialog.addEventListener('cancel',e=>{e.preventDefault();closeBlind();});
+const reviewDialog=$('#geoReview');
+let reviewDispose=()=>{},reviewMapDispose=()=>{},reviewReturn='#course',reviewOpener=null,reviewTab='theory',reviewTheory=null,reviewLesson=0,inReviewMap=false;
+function closeReview(to=null){
+ if(location.hash!=='#povtorit')return;
+ history.replaceState(null,'',to||reviewReturn);route(false);
+ if(to)return;
+ if(current&&reviewTab!=='theory')showPanel(current,reviewTab);
+ requestAnimationFrame(()=>(reviewOpener&&$('#'+reviewOpener)||main)?.focus({preventScroll:true}));
+}
+function mountReview(){
+ reviewDispose=globalThis.geoReviewMount(reviewDialog,{
+  onClose:()=>closeReview(),titleOf:n=>lessons[n-1]?.title||'',initialLesson:reviewLesson,
+  onTools:()=>closeReview('#course'),
+  onTheory:item=>{reviewTheory=item;reviewReturn='#urok-'+item.lesson;closeReview(reviewReturn);},
+  onMap:items=>{
+   const targets=items.map(a=>globalThis.geoBlindModel.tasks.find(t=>t.id===a.target)).filter(Boolean);
+   if(!targets.length)return;
+   reviewDispose();inReviewMap=true;
+   reviewDialog.setAttribute('aria-labelledby','geoBlindTitle');
+   reviewMapDispose=globalThis.geoBlindMount(reviewDialog,n=>lessons[n-1],{
+    reviewItems:targets,onClose:()=>{
+     reviewMapDispose();inReviewMap=false;reviewDialog.setAttribute('aria-labelledby','geoReviewTitle');mountReview();
+    },
+    onReview:(target,ok)=>{const a=items.find(a=>a.target===target.id);if(ok&&a)globalThis.geoReview.resolve(a);}
+   })||(()=>{});
+   reviewDialog.querySelector('[data-blind="close"]')?.focus({preventScroll:true});
+  }
+ });
+ requestAnimationFrame(()=>reviewDialog.querySelector('h2')?.focus({preventScroll:true}));
+}
+reviewDialog?.addEventListener('cancel',e=>{
+ e.preventDefault();
+ if(inReviewMap)reviewDialog.querySelector('[data-blind="close"]')?.click();else closeReview();
+});
 const legacy={1:2,2:1,4:2,5:5,6:11,7:14};
 function route(focus){
  if(dlg.open)dlg.close();
@@ -204,6 +252,20 @@ function route(focus){
  if(gameDlg.open)gameDlg.close();
  if(atlasDialog.open)atlasDialog.close();
  const hash=location.hash;
+ if(hash!=='#povtorit'&&reviewDialog?.open){
+  reviewDialog.close();reviewDispose();reviewMapDispose();inReviewMap=false;
+  reviewDialog.setAttribute('aria-labelledby','geoReviewTitle');
+  reviewDispose=reviewMapDispose=()=>{};
+ }
+ if(hash==='#povtorit'&&reviewDialog&&globalThis.geoReviewMount){
+  if(reviewDialog.open)return;
+  if(blindDialog?.open){blindDialog.close();blindDispose();blindDispose=()=>{};}
+  if(expeditionDialog?.open){expeditionDialog.close();expeditionDispose();expeditionDispose=()=>{};}
+  reviewReturn=current?'#urok-'+current.n:'#course';reviewLesson=current?.n||0;reviewTab=tab;
+  reviewOpener=document.activeElement?.id||null;
+  if(!main.querySelector('.hero'))catalog();
+  mountReview();reviewDialog.showModal();return;
+ }
  if(hash!=='#karta-vslepuyu'&&blindDialog?.open){blindDialog.close();blindDispose();blindDispose=()=>{};}
  if(hash==='#karta-vslepuyu'&&blindDialog&&globalThis.geoBlindMount){
   if(blindDialog.open)return;
@@ -233,6 +295,11 @@ function route(focus){
  }
  const n=m?Number(m[1]):0;tab='theory';
  if(lessons[n-1])lesson(lessons[n-1]);else catalog();
+ if(reviewTheory&&reviewTheory.lesson===n){
+  const item=reviewTheory;reviewTheory=null;
+  const detail=Number.isInteger(item.section)?$$('.steel-reading,.geo-read-part',main)[item.section]:null;
+  if(detail){detail.open=true;requestAnimationFrame(()=>{$('summary',detail)?.focus({preventScroll:true});detail.scrollIntoView({block:'start'});});return;}
+ }
  window.scrollTo(0,0);if(focus)main.focus({preventScroll:true});
 }
 addEventListener('hashchange',()=>route(true));
@@ -243,7 +310,7 @@ $('#showProgress').onclick=()=>{
  '<ul>'+lessons.map(l=>'<li><a href="#urok-'+l.n+'"><span>'+N(l.n)+' · '+esc(l.title)+'</span><span>'+ (done(l.n)?'✓':progress.labs[l.n]||progress.checks[l.n]?.length?'В работе':'Открыть')+'</span></a></li>').join('')+'</ul><small>Прогресс сохраняется в этом браузере.</small>';
  $('#closeProgress').onclick=()=>pd.close();$$('li a',pd).forEach(a=>a.onclick=()=>pd.close());pd.showModal();
 };
-function questionUI(box,q,seed,{solved=false,onRight=()=>{}}={}){
+function questionUI(box,q,seed,{solved=false,onRight=()=>{},review=null}={}){
  const rotated=q.options.slice(seed%q.options.length).concat(q.options.slice(0,seed%q.options.length));
  const label='q-'+String(questionUI.count=(questionUI.count||0)+1);
  box.innerHTML='<form class="question"><fieldset><legend>'+esc(q.ask)+'</legend><div class="options">'+rotated.map((a,i)=>'<label><input type="radio" name="'+label+'" value="'+i+'"><span>'+esc(a)+'</span></label>').join('')+'</div></fieldset><div class="qaction"><button class="solid" type="submit">'+I('check')+'Проверить ответ</button><p class="feedback" aria-live="polite">'+(solved?'✓ Уже решено. Можно повторить.':'')+'</p></div></form>';
@@ -251,7 +318,7 @@ function questionUI(box,q,seed,{solved=false,onRight=()=>{}}={}){
  form.onsubmit=e=>{
   e.preventDefault();const choice=$('input:checked',form);
   if(!choice){feed.textContent='Сначала выбери вариант.';return;}
-  if(rotated[+choice.value]!==q.good){feed.className='feedback wrong';feed.textContent='Пока нет. Посмотри условие и попробуй ещё раз.';return;}
+  if(rotated[+choice.value]!==q.good){if(review)globalThis.geoReview?.question(review.lesson,review.source,q.ask,q.options,q.good,q.why);feed.className='feedback wrong';feed.textContent='Пока нет. Посмотри условие и попробуй ещё раз.';return;}
   feed.className='feedback good';feed.textContent='✓ '+q.why;onRight();
  };
 }
@@ -277,7 +344,7 @@ function taskSteps(l,container,{noIntro=false}={}){
   container.innerHTML='<div class="eyebrow greenink">ШАГ '+(i+1)+' ИЗ '+l.steps.length+'</div>'+
    (noIntro?'':'<h2>'+esc(l.practice[0])+'</h2><p>'+esc(l.practice[1])+'</p>')+
    '<div class="step-question"></div><div class="next-step"></div>';
-  questionUI($('.step-question',container),l.steps[i],l.n+i,{onRight:()=>{
+  questionUI($('.step-question',container),l.steps[i],l.n+i,{review:{lesson:l.n,source:'lab'},onRight:()=>{
    const next=$('.next-step',container);
    if($('button',next))return;
    next.innerHTML=btn(i+1===l.steps.length?'Завершить практикум':'Следующий шаг','arrow','solid');
