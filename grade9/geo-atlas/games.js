@@ -39,7 +39,7 @@ function geoGame(l,mode,dlg){
   ['Кооперация','Собери завод','factory','#c9dda1',['Специализация','Поставщики','Сборка машины']],
   ['Магистраль','Машиностроение на рельсах','rail','#f4be71',['Западные узлы','Поволжье и Юг','Уральский центр']]
  ];
- const theme=themeList[l.n-1],isTrail=mode==='trail';
+ const theme=l.geoTheme||themeList[l.n-1],isTrail=mode==='trail';
  const artUrl=new URL('./geo-atlas/art/'+digits(l.n)+'.webp',document.baseURI).href;
  const dots={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
  const dieHTML=n=>'<span class="gg-die" role="img" aria-label="На кубике '+n+'">'+Array.from({length:9},(_,i)=>'<i'+(dots[n].includes(i)?' class="pip"':'')+'></i>').join('')+'</span>';
@@ -48,8 +48,8 @@ function geoGame(l,mode,dlg){
   const wheel='fill="#122b2b" stroke="#f4dbae" stroke-width="2.4"';
   const base='<ellipse cx="46" cy="56" rx="38" ry="5" fill="#061c17" opacity=".37"/>';
   const light='#fff1bd',white='#eaf6eb',navy='#273c3b';
-  if(k==='rail')return shell(base+'<path d="M8 47V33h21l5-12h25l7 8h14l10 15v7H8z" fill="#d08a50" stroke="'+light+'" stroke-width="2.4"/><path d="M37 24h18v13H33z" fill="#284947"/><path d="M59 37h15m-48 4H11m74 1h-9" stroke="'+light+'" stroke-width="2"/><path d="M13 30h9m-4-3v5" stroke="#d7a268" stroke-width="3"/><circle cx="28" cy="50" r="7" '+wheel+'/><circle cx="64" cy="50" r="7" '+wheel+'/>');
-  if(k==='sea')return shell(base+'<path d="M6 39h83L76 54H25z" fill="#358b85" stroke="'+light+'" stroke-width="2.4"/><path d="M24 39V28h19v11m6 0V22h15v17m5 0V28h10v11" fill="#ecd49a" stroke="#396968" stroke-width="1.5"/><path d="M47 22V10m-3 4h13" stroke="'+white+'" stroke-width="2.2"/><path d="M11 56q8-5 16 0t16 0 16 0 16 0 12 0" fill="none" stroke="#7ee0d2" stroke-width="2.8"/>');
+  if(k==='rail'||k==='transport')return shell(base+'<path d="M8 47V33h21l5-12h25l7 8h14l10 15v7H8z" fill="#d08a50" stroke="'+light+'" stroke-width="2.4"/><path d="M37 24h18v13H33z" fill="#284947"/><path d="M59 37h15m-48 4H11m74 1h-9" stroke="'+light+'" stroke-width="2"/><path d="M13 30h9m-4-3v5" stroke="#d7a268" stroke-width="3"/><circle cx="28" cy="50" r="7" '+wheel+'/><circle cx="64" cy="50" r="7" '+wheel+'/>');
+  if(k==='sea'||k==='north')return shell(base+'<path d="M6 39h83L76 54H25z" fill="#358b85" stroke="'+light+'" stroke-width="2.4"/><path d="M24 39V28h19v11m6 0V22h15v17m5 0V28h10v11" fill="#ecd49a" stroke="#396968" stroke-width="1.5"/><path d="M47 22V10m-3 4h13" stroke="'+white+'" stroke-width="2.2"/><path d="M11 56q8-5 16 0t16 0 16 0 16 0 12 0" fill="none" stroke="#7ee0d2" stroke-width="2.8"/>');
   if(k==='steel'){
    const loads=[
     '<path d="m13 34 10-10 8 3 8-11 13 7 9-5 12 16z" fill="#9d6d54" stroke="#eac794" stroke-width="2"/><path d="m28 30 10-6 7 4m9-4 9 2" fill="none" stroke="#ffd798" stroke-width="2"/>',
@@ -61,8 +61,8 @@ function geoGame(l,mode,dlg){
   if(['oil','gas'].includes(k))return shell(base+'<path d="M9 37h52l7-9h12l9 12v11H9z" fill="'+(k==='oil'?'#a56f48':'#36777b')+'" stroke="'+light+'" stroke-width="2.4"/><rect x="10" y="21" width="55" height="21" rx="10" fill="'+(k==='oil'?'#df9f55':'#8fc6bd')+'" stroke="'+light+'" stroke-width="2"/><path d="M26 23v17m25-17v17" stroke="'+navy+'" stroke-width="2"/><circle cx="24" cy="51" r="7" '+wheel+'/><circle cx="72" cy="51" r="7" '+wheel+'/>');
   if(k==='wind')return shell(base+'<path d="m46 24-4 29h10l-4-29m-2-2-23 8-10-2 28-10m4 0L42 1l4 4 5 14m-1 0 22 17-11-3-13-9" fill="#cce4cb" stroke="'+white+'" stroke-width="1.8"/><circle cx="46" cy="21" r="4" fill="#e2bd73"/><path d="M25 54h45" stroke="#b3d691" stroke-width="2"/>');
   if(['grid','energy'].includes(k))return shell(base+'<path d="M26 54V31l9-10h27l12 10v23z" fill="#527b75" stroke="'+light+'" stroke-width="2.4"/><path d="M53 22 35 41h13l-4 13 20-20H51z" fill="#ffdf73"/><path d="M12 52h12m55 0h9M39 21V12h19v9" stroke="'+white+'" stroke-width="2.4"/>');
-  if(k==='survey')return shell(base+'<path d="M13 25 36 14l22 10 24-9v36l-24 8-22-10-23 8z" fill="#e2cf8a" stroke="'+white+'" stroke-width="2.1"/><path d="M36 15v34m22-24v34" stroke="#61836c" stroke-width="2"/><path d="M20 40c14-21 28 12 50-8" fill="none" stroke="#256959" stroke-width="3" stroke-dasharray="4 4"/><circle cx="71" cy="30" r="5" fill="#d07648"/>');
-  if(k==='crop')return shell(base+'<path d="M10 37h57l4-15h12l7 16v13H10z" fill="#a89443" stroke="'+light+'" stroke-width="2.4"/><path d="M13 35q5-18 25-18t25 18z" fill="#efcb75" stroke="'+light+'" stroke-width="2"/><path d="M29 28q4-6 8-5m6 6q3-5 7-4m-29 5 2-4" stroke="#957032" stroke-width="1.5"/><circle cx="28" cy="52" r="7" '+wheel+'/><circle cx="71" cy="52" r="7" '+wheel+'/>');
+  if(['survey','forest','population','policy','ecology','comms'].includes(k))return shell(base+'<path d="M13 25 36 14l22 10 24-9v36l-24 8-22-10-23 8z" fill="#e2cf8a" stroke="'+white+'" stroke-width="2.1"/><path d="M36 15v34m22-24v34" stroke="#61836c" stroke-width="2"/><path d="M20 40c14-21 28 12 50-8" fill="none" stroke="#256959" stroke-width="3" stroke-dasharray="4 4"/><circle cx="71" cy="30" r="5" fill="#d07648"/>');
+  if(k==='crop'||k==='food')return shell(base+'<path d="M10 37h57l4-15h12l7 16v13H10z" fill="#a89443" stroke="'+light+'" stroke-width="2.4"/><path d="M13 35q5-18 25-18t25 18z" fill="#efcb75" stroke="'+light+'" stroke-width="2"/><path d="M29 28q4-6 8-5m6 6q3-5 7-4m-29 5 2-4" stroke="#957032" stroke-width="1.5"/><circle cx="28" cy="52" r="7" '+wheel+'/><circle cx="71" cy="52" r="7" '+wheel+'/>');
   if(k==='alum')return shell(base+'<path d="m9 42 17-16h57l-14 16zm0 0v11h60l14-13V26m-14 16v11" fill="'+['#87929d','#9e9fa8','#b9cecc'][stage]+'" stroke="'+white+'" stroke-width="2.2"/><path d="M27 27v-8l15-9h38l-12 9H27zm41-8v8m12-17v11l-12 6" fill="#bedbd3" stroke="'+white+'" stroke-width="2"/>');
   if(k==='factory')return shell(base+'<path d="M17 53V33l19-9v9l18-9v9l14-8V11h10v42z" fill="#699581" stroke="'+white+'" stroke-width="2.2"/><path d="M26 42h7m8 0h8m7 0h7" stroke="'+light+'" stroke-width="3"/><path d="M68 20h10" stroke="'+light+'" stroke-width="2"/>');
   if(['coal','ores','steel'].includes(k)) return shell(base+'<path d="m13 34 8-13 12 5 8-12 13 9 12-4 12 16z" fill="'+(k==='coal'?'#53706b':k==='steel'?'#bc7155':'#b38761')+'" stroke="'+light+'" stroke-width="2"/><path d="M9 34h74l-10 18H20z" fill="#628b79" stroke="'+light+'" stroke-width="2.2"/><circle cx="30" cy="53" r="6" '+wheel+'/><circle cx="62" cy="53" r="6" '+wheel+'/>');
@@ -148,8 +148,8 @@ function geoGame(l,mode,dlg){
   };
   const open=id=>{
    if(active||answered.has(id))return;active=true;draw();
-   const [r,i]=id.split(':').map(Number), c=categories[r], [prompt,good,b,d,explain]=c.questions[i], value=tier(i);
-   choiceQuestion(prompt,shuffled([good,b,d]),good,(ok,m)=>{
+   const [r,i]=id.split(':').map(Number), c=categories[r], [prompt,good,b,d,explain,...extra]=c.questions[i], value=tier(i);
+   choiceQuestion(prompt,shuffled([good,b,d,...extra]),good,(ok,m)=>{
     answered.set(id,ok);if(ok)points+=value;draw();
     after(m,answered.size===total?'Подвести итог':'Вернуться к табло',()=>{
      active=false;draw();
@@ -178,7 +178,7 @@ function geoGame(l,mode,dlg){
   let pos=1,index=0,right=0,die=1,phase='ready';
   const answered=new Map();
   const stage=p=>Math.min(2,Math.floor((p-1)/12));
-  const mod=theme[2],rail=['rail','coal','steel'].includes(mod);
+  const mod=theme[2],rail=['rail','coal','steel','transport'].includes(mod);
   const xy=n=>{
    const row=Math.floor((n-1)/6),i=(n-1)%6,col=row%2?5-i:i;
    return [9+col*16.4,11+row*15.6];
@@ -244,10 +244,10 @@ function geoGame(l,mode,dlg){
   };
   const ask=()=>{
    phase='question';action.innerHTML='';
-   const [prompt,good,b,c,explain]=bank[index];
+   const [prompt,good,b,c,explain,...extra]=bank[index];
    const boolean=b===null;
    status.textContent='';
-   choiceQuestion(prompt,boolean?['Правда','Ложь']:shuffled([good,b,c]),good,(ok,m)=>{
+   choiceQuestion(prompt,boolean?['Правда','Ложь']:shuffled([good,b,c,...extra]),good,(ok,m)=>{
     if(ok)right++;answered.set(pos,ok);index++;update();
     after(m,pos===tiles?'К результату':'Следующий ход',()=>{if(pos===tiles)finish();else ready(false)});
    },{boolean,explain,eyebrow:'КЛЕТКА '+digits(pos)+' · ВОПРОС '+digits(index+1)});

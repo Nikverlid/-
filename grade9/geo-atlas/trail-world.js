@@ -1,7 +1,7 @@
 /* Illustrated terrain for the geography board. Every scene is vector, deterministic and decorative. */
 function geoTrailWorld(mod, lessonNumber) {
  'use strict';
- const n=Math.max(1,Math.min(15,Number(lessonNumber)||1)), uid='gworld'+n;
+ const n=Math.max(1,Math.min(36,Number(lessonNumber)||1)), uid='gworld'+n;
  const rand=(()=>{let x=(n*1337)^4753;return()=>{x=(Math.imul(x,1664525)+1013904223)|0;return (x>>>0)/4294967296}})();
  const range=(count,f)=>Array.from({length:count},(_,i)=>f(i)).join('');
  const g=(x,y,s,el)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+el+'</g>';
@@ -68,7 +68,20 @@ function geoTrailWorld(mod, lessonNumber) {
   factory:{ground:['#8c9d77','#536f5f','#c6cd98'],river:0,features:[()=>factory(293,132,.83,true)+workshop(674,130,.82),()=>workshop(337,232,.82)+blocks(682,234,1.06),()=>rails(434,344,1.3)+train(426,327,.9),()=>workshop(357,444,.9)+mill(710,443,.91),()=>workshop(475,551,1.01)+crane(783,549,.7)]},
   rail:{ground:['#928f70','#546f5f','#cdc49a'],river:1,features:[()=>rails(335,136,.95)+train(329,121,.86)+bld(657,126,.9),()=>rails(415,240,1.75)+train(431,229,.93)+crane(816,236,.83),()=>factory(342,337,.82,true)+rails(688,340,1.03),()=>rails(334,448,1.07)+train(329,436,.9)+factory(676,440,.81,true),()=>mound(220,560,.86)+rails(664,552,1.05)+train(665,539,.91)]}
  };
- const scene=worlds[mod] ?? worlds.survey;
+ const grove=(x,y,s)=>g(x,y,s,range(13,i=>tree(((i*19)%105)-52,((i*11)%24)-5,25+(i*7)%29,i%4===0)));
+ const samples={
+  chem:[['#7c9786','#41675d','#c3d6af'],1,[()=>ore(255,132,1)+waterTank(637,135,.95),()=>pipe(358,237,1.2)+factory(757,234,.95,true),()=>waterTank(223,341,1)+waterTank(277,336,.86)+factory(634,338,.94),()=>tower(325,445,1)+pipe(670,442,1.2),()=>rails(479,544,1.6)+train(493,537,1)]],
+  forest:[['#7f9a68','#325e50','#c0d29a'],2,[()=>grove(280,124,1.7)+grove(690,125,1.5),()=>grove(181,233,1.35)+road(370,230,1.1),()=>factory(322,340,.85)+grove(730,336,1.6),()=>ship(468,441,.87)+crane(753,446,.87),()=>grove(229,546,1.5)+bld(630,549,1)]],
+  mixed:[['#8d9270','#476b58','#cbd29e'],1,[()=>grove(286,132,1.3)+ore(643,133,1),()=>factory(313,235,.85)+pipe(660,235,.95),()=>waterTank(293,335,.94)+workshop(699,336,.8),()=>rails(430,443,1.5)+train(469,432,1),()=>grove(215,548,1.38)+bld(688,549,.92)]],
+  food:[['#999b66','#63794e','#eed39b'],0,[()=>grain(340,132,1.4)+silo(659,131,.96),()=>silo(247,237,1.4)+road(663,231,1.1),()=>factory(298,333,.9,true)+workshop(675,335,.77),()=>road(342,444,1.16)+blocks(684,442,.9),()=>bld(309,552,1)+bld(623,549,1)]],
+  transport:[['#8b9b8d','#4d7580','#bacdac'],2,[()=>road(311,136,1.38)+bld(687,134,.8),()=>rails(411,239,1.64)+train(417,228,1),()=>ship(301,341,1.14)+crane(710,332,1),()=>blocks(223,441,1)+rails(685,446,1.1),()=>bld(259,550,.85)+factory(677,545,1,true)]],
+  comms:[['#84a085','#456a65','#c9d6a5'],1,[()=>tower(257,128,1)+tower(672,127,.85),()=>bld(252,233,1)+tower(677,233,.88),()=>line('M270 331Q490 279 699 332','#cfdfcd',2,'stroke-dasharray="6 7"')+tower(252,340,.92)+tower(714,337,1),()=>road(346,444,1)+bld(692,440,.95),()=>bld(300,551,1)+tower(668,548,.84)]],
+  policy:[['#879b88','#577667','#cbd5ac'],0,[()=>bld(277,138,1)+road(674,130,1),()=>road(375,232,1.15)+tower(688,231,1),()=>factory(287,342,1,true)+workshop(692,339,.83),()=>rails(363,444,1.31)+train(347,434,.9),()=>bld(232,546,.96)+grove(674,546,1.3)]],
+  ecology:[['#7c9b80','#426d67','#cde1a7'],2,[()=>factory(288,133,.92)+road(683,131,1.16),()=>waterTank(279,234,1)+waterTank(623,227,1.22),()=>dam(465,340,.88)+grove(728,337,1.22),()=>pipe(277,440,1)+grove(688,440,1.38),()=>grove(264,549,1.55)+grove(687,548,1.58)]],
+  north:[['#729498','#406473','#bed2c8'],2,[()=>mound(267,132,.95,'#b1b9a2','#6e8385')+mound(666,134,.8,'#aebeb4','#687d7d'),()=>grove(279,237,1.13)+ship(666,233,.98),()=>bld(254,336,1)+crane(684,334,.9),()=>rails(404,444,1.42)+train(410,432,.81),()=>grove(269,550,1.4)+ship(680,548,1.07)]],
+  population:[['#89a08b','#587977','#d4d7ae'],2,[()=>bld(263,133,1.07)+bld(664,128,1.17),()=>bld(233,231,1)+bld(290,239,.86)+road(654,238,.92),()=>ship(391,337,.97)+crane(678,333,.9),()=>bld(231,444,1.08)+bld(692,446,1.03),()=>grove(294,548,1.27)+bld(699,548,.9)]]
+ };
+ const v=samples[mod],scene=v?{ground:v[0],river:v[1],features:v[2]}:worlds[mod]??worlds.survey;
  const [hi,low,buff]=scene.ground;
  const mesa=range(16,i=>{
   const y=15+i*44,x=(i*157)%680-100,h=32+rand()*53,w=220+rand()*240;

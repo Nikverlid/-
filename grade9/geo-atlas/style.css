@@ -125,3 +125,20 @@ a.lesson-card:active{transform:translateY(0)}
 .lesson-index{display:block}
 @media(max-width:615px){.catalog .hero{min-height:235px}.catalogtools{margin-top:13px}.game-entry{min-height:84px}.games-shelf{gap:7px;margin-top:12px}}
 #geoGameDialog .gg-work:focus{outline:none}
+
+/* December geography expansion: chapter navigation and decision dossiers. */
+@media(min-width:950px){.chaptergrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:601px) and (max-width:949px){.chaptergrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chapter-tone-4{--chapter-accent:#416565;--chapter-faint:#e2eee8;--chapter-solid:#3b625a}
+.chapter-tone-5{--chapter-accent:#755416;--chapter-faint:#f3edd6;--chapter-solid:#775922}
+.chapter-tone-6{--chapter-accent:#3b6481;--chapter-faint:#e3edf2;--chapter-solid:#315869}
+.chapter-tone-7{--chapter-accent:#4a6533;--chapter-faint:#ebf0df;--chapter-solid:#405d31}
+.chapter-tone-8{--chapter-accent:#375f76;--chapter-faint:#e6edf1;--chapter-solid:#315a69}
+.case-shell{width:min(1200px,calc(100% - 32px));margin:1rem auto 3rem}
+.case-banner{min-height:clamp(170px,25vw,250px);display:flex;flex-direction:column;justify-content:end;align-items:start;gap:.45rem;background:linear-gradient(90deg,#122f29ed,#143932c9 48%,#25504330),var(--case-art) center 50%/cover;border-radius:16px;padding:clamp(1.1rem,3vw,2.4rem);color:#fff7e2;border:1px solid #6f8e71}
+.case-banner span{font-size:.77rem;letter-spacing:.1em;color:#d9e8bb;font-weight:800}.case-banner h2{color:#fff7e2;font-size:clamp(1.65rem,4vw,2.9rem);margin:.1rem 0}.case-banner p{max-width:56ch;margin:0;font-size:1rem;line-height:1.55;color:#faf5e8}
+.case-layout{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:12px;align-items:start}.case-layout .reading{margin:0;min-width:0}.case-layout h3{margin:.4rem 0 1rem;font-size:1.35rem}
+#casePlans{display:grid;gap:.65rem}.case-option{display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:center;text-align:left;background:#f7f8ec;color:#254239;border:1px solid #bfd0b5;padding:.75rem;border-radius:9px;min-width:0;width:100%;font:inherit}.case-option:hover,.case-option.selected{background:#e5efdf;border-color:#457158}.case-option b,.case-option small{display:block;overflow-wrap:anywhere;line-height:1.45}.case-option small{font-size:.92rem;color:#355448;margin-top:.25rem}.case-letter{font-weight:800;padding:.5rem .68rem;background:#dce9d5;border:1px solid #b2c7af;border-radius:7px}.case-option.selected .case-letter{color:white;background:#38634e;border-color:#38634e}
+#caseChecks{list-style:none;margin:0 0 .75rem;padding:0;display:grid;gap:.55rem}#caseChecks li{display:flex;gap:.65rem;align-items:center;min-height:2.4rem;line-height:1.36}#caseChecks li small{display:block;color:#4e6250;font-size:.81rem}.criterion-dot{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border:1px solid #bed3b8;background:#ecf0e2;border-radius:50%;font-weight:800;color:#335f4b}.criterion-dot.met{background:#dbefcf;border-color:#84b46b;color:#2d592c}.criterion-dot.unmet{background:#f3dfd3;border-color:#bd8a68;color:#984833}
+.case-buttons{display:flex;gap:.4rem .8rem;flex-wrap:wrap}.case-buttons button{min-height:42px}.case-return{color:#315d4a;background:#e6efdf;border:1px solid #96b391;border-radius:8px;padding:.5rem .75rem;font-weight:700;margin-left:auto}
+@media(max-width:680px){.case-layout{grid-template-columns:minmax(0,1fr)}.case-shell{width:calc(100% - 20px)}.case-banner{min-height:175px}.case-option{padding:.65rem}.case-return{max-width:38vw;font-size:.75rem}}

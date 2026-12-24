@@ -41,9 +41,9 @@ const norm=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
 function rows(){
  const g=chapters[group];
  const query=norm(search);
- const list=query?lessons.filter(l=>norm(l.title+' '+l.lead+' '+l.body+' '+l.notes.flat().join(' ')+' '+(expanded(l.n)?.sections.map(x=>x.title).join(' ')||'')+' '+(atlases[l.type]?.points.map(p=>p[0]).join(' ')||'')).includes(query)):lessons.filter(l=>l.group===group);
+ const list=query?lessons.filter(l=>norm(l.title+' '+l.lead+' '+l.body+' '+l.notes.flat().join(' ')+' '+(expanded(l.n)?.sections.map(x=>[x.title,...(x.paragraphs||[]),...(x.bullets||[])].join(' ')).join(' ')||'')+' '+(atlases[l.type]?.points.map(p=>p[0]).join(' ')||'')).includes(query)):lessons.filter(l=>l.group===group);
  $('#lessonList').innerHTML='<div class="sectionhead"><div><div class="eyebrow greenink">'+(query?'ПОИСК':'ГЛАВА '+N(group+1))+'</div><h3>'+esc(query?'Результаты поиска':g[0])+'</h3></div>'+chip(query?'Найдено: '+list.length:'Уроки '+N(g[2])+'–'+N(g[3]))+'</div>'+
- (list.length?'<div class="rowgrid lesson-cards">'+list.map(l=>'<a href="#urok-'+l.n+'" class="row lesson-card chapter-tone-'+l.group+'"><div class="lesson-card-art"><img alt="" src="./geo-atlas'+artStem(l.n)+'" loading="lazy" decoding="async" width="420" height="217"></div><span class="lesson-card-copy"><span class="num">УРОК '+N(l.n)+(done(l.n)?' · ПРОЙДЕН':'')+'</span><b>'+esc(l.title)+'</b><small>'+esc(l.lead)+'</small></span><span class="card-next">'+I('arrow')+'</span></a>').join('')+'</div>':'<p class="empty">Ничего не нашлось. Попробуй «нефть», «сталь» или «газ».</p>');
+ (list.length?'<div class="rowgrid lesson-cards">'+list.map(l=>'<a href="#urok-'+l.n+'" class="row lesson-card chapter-tone-'+l.group+'"><div class="lesson-card-art"><img alt="" src="./geo-atlas'+artStem(l.n)+'" loading="lazy" decoding="async" width="420" height="217"></div><span class="lesson-card-copy"><span class="num">УРОК '+N(l.n)+(done(l.n)?' · ПРОЙДЕН':'')+(l.materialNo?' · МАТЕРИАЛ № '+esc(l.materialNo):'')+'</span><b>'+esc(l.title)+'</b><small>'+esc(l.lead)+'</small></span><span class="card-next">'+I('arrow')+'</span></a>').join('')+'</div>':'<p class="empty">Ничего не нашлось. Попробуй «нефть», «сталь» или «газ».</p>');
 }
 function catalog(){
  current=null;document.body.className='catalog';document.title='География · Школьный портал';
@@ -59,7 +59,7 @@ function lesson(l){
  current=l;group=l.group;search='';progress.last=l.n;save();
  document.body.className='lesson';document.title=l.title+' · География';
  main.innerHTML='<div class="lessonbar">'+link('К оглавлению','#course','back','back')+chip('Глава '+N(l.group+1)+' · '+chapters[l.group][0])+'</div>'+
- hero(l.title,l.lead,'ГЛАВА '+N(l.group+1)+' · УРОК '+N(l.n),'',l)+
+ hero(l.title,l.lead,'УРОК '+N(l.n)+(l.materialNo?' · МАТЕРИАЛ № '+l.materialNo:' · ГЛАВА '+N(l.group+1)),'',l)+
  '<div class="tabs" aria-label="Режим урока">'+btn('Теория','book','active','id="theoryTab" aria-pressed="true"')+btn('Практикум','map','','id="practiceTab"')+btn('Проверка','check','','id="checkTab" aria-pressed="false"')+btn('Игры','grid','','id="gamesTab" aria-pressed="false"')+'</div><div class="lessonbody"><div id="readingPane"></div><div class="lessonrail">'+
  '<aside class="practi"><div class="eyebrow">'+I('layer')+' '+(atlases[l.type]?'ИНТЕРАКТИВНЫЙ АТЛАС':'ИНТЕРАКТИВНЫЙ ПРАКТИКУМ')+'</div><h3>'+esc(l.practice[0])+'</h3><p>'+esc(l.practice[1])+'</p>'+
  btn('Открыть практикум','map','solid light','id="openLab"')+'<small class="labdone" id="labDone" '+(progress.labs[l.n]?'':'hidden')+'>✓ Практикум выполнен</small></aside><aside class="gameAccess"><div class="eyebrow greenink">'+I('grid')+' ЗАКРЕПЛЕНИЕ</div><h3>Три игры по уроку</h3><p>Быстрый раунд, очки за сложность и маршрут из 36 клеток.</p>'+btn('Выбрать игру','grid','gameSideButton','id="gameShortcut"')+'</aside></div></div>'+
@@ -95,7 +95,7 @@ function showPanel(l,which){
   p.innerHTML='<section class="reading games-cover"><div class="eyebrow greenink">ИГРЫ ПО УРОКУ '+N(l.n)+'</div><h2>Закрепи тему в игре</h2><p>Три разных режима. Практикум остаётся отдельной частью урока.</p><div class="games-shelf">'+meta.map(([mode,title,desc,count,icon,n])=>'<button type="button" class="game-entry game-'+mode+'" data-game="'+mode+'"><span class="game-icon">'+I(icon)+'</span><span class="game-entry-copy"><small>РЕЖИМ '+n+'</small><b>'+esc(title)+'</b><span>'+esc(desc)+'</span><small>'+esc(count)+'</small></span>'+I('arrow')+'</button>').join('')+'</div></section>';
   $$('[data-game]',p).forEach(b=>b.onclick=()=>{gameOpener=b;geoGame(l,b.dataset.game,gameDlg);gameDlg.showModal();gameDlg.querySelector('.gg-work')?.focus({preventScroll:true});});
  }else{
-  p.innerHTML='<section class="reading"><div class="eyebrow greenink">ПРОВЕРКА УРОКА</div><h2>Проверь себя</h2><p>Два коротких вопроса. После ответа откроется объяснение.</p><div id="quickQuestions"></div><small id="checkDone" class="labdone" '+(progress.checks[l.n]?.length===l.quiz.length?'':'hidden')+'>✓ Проверка пройдена</small></section>';
+  p.innerHTML='<section class="reading"><div class="eyebrow greenink">ПРОВЕРКА УРОКА</div><h2>Проверь себя</h2><p>Короткие вопросы с объяснениями после ответа.</p><div id="quickQuestions"></div><small id="checkDone" class="labdone" '+(progress.checks[l.n]?.length===l.quiz.length?'':'hidden')+'>✓ Проверка пройдена</small></section>';
   l.quiz.forEach((question,i)=>{
    const box=document.createElement('div');box.className='quick-q';$('#quickQuestions').append(box);
    questionUI(box,question,l.n+i,{solved:progress.checks[l.n]?.includes(i),onRight:()=>{
@@ -129,7 +129,7 @@ $('#showProgress').onclick=()=>{
  $('#closeProgress').onclick=()=>pd.close();$$('li a',pd).forEach(a=>a.onclick=()=>pd.close());pd.showModal();
 };
 function questionUI(box,q,seed,{solved=false,onRight=()=>{}}={}){
- const rotated=q.options.slice(seed%3).concat(q.options.slice(0,seed%3));
+ const rotated=q.options.slice(seed%q.options.length).concat(q.options.slice(0,seed%q.options.length));
  const label='q-'+String(questionUI.count=(questionUI.count||0)+1);
  box.innerHTML='<form class="question"><fieldset><legend>'+esc(q.ask)+'</legend><div class="options">'+rotated.map((a,i)=>'<label><input type="radio" name="'+label+'" value="'+i+'"><span>'+esc(a)+'</span></label>').join('')+'</div></fieldset><div class="qaction"><button class="solid" type="submit">'+I('check')+'Проверить ответ</button><p class="feedback" aria-live="polite">'+(solved?'✓ Уже решено. Можно повторить.':'')+'</p></div></form>';
  const form=$('form',box), feed=$('.feedback',box);
@@ -147,7 +147,7 @@ function openLab(l,from){
  dlg.innerHTML='<div class="studio"><div class="studiohead"><div class="brand"><span class="logo">'+I(atlas?'map':board?'grid':'layer')+'</span><span id="practiceTitle">'+esc(l.practice[0])+'<small>ПОЛНОЭКРАННЫЙ ПРАКТИКУМ · УРОК '+N(l.n)+'</small></span></div>'+btn('К уроку','close','exitlab','id="exitLab"')+'</div><div id="work"></div></div>';
  $('#exitLab').onclick=()=>dlg.close();
  dlg.showModal();
- if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
+ if(l.dossier)caseLab(l,atlas);else if(atlas)mapLab(l,atlas);else if(board)boardLab(l,board);else if(l.type==='cost')costLab(l);else stepLab(l);
 }
 dlg.addEventListener('close',()=>{cleanupMap();cleanupMap=()=>{};if(opener?.isConnected)opener.focus();opener=null;});
 function taskSteps(l,container,{noIntro=false}={}){
@@ -170,6 +170,31 @@ function taskSteps(l,container,{noIntro=false}={}){
   }});
  }
  show();
+}
+function caseLab(l,atlas){
+ cleanupMap();cleanupMap=()=>{};
+ const d=l.dossier,w=$('#work'), order=[0,1,2].map((_,i)=>(i+l.n)%3);
+ let selected=-1,checked=-1;
+ const art='./geo-atlas/art/'+N(l.n)+'.webp';
+ w.innerHTML='<div class="case-shell"><section class="case-banner" style="--case-art:url('+art+')"><span>ПРАКТИКУМ · УЧЕБНАЯ СИТУАЦИЯ</span><h2>'+esc(l.practice[0])+'</h2><p>'+esc(d.brief)+'</p></section>'+
+ '<div class="case-layout"><section class="reading case-plans"><div class="eyebrow greenink">СРАВНИ РЕШЕНИЯ</div><h3>Какой вариант подходит?</h3><div id="casePlans" role="group" aria-label="Варианты решения"></div></section>'+
+ '<aside class="reading case-criteria"><div class="eyebrow greenink">УСЛОВИЯ ЗАДАЧИ</div><h3>Проверь три условия</h3><ol id="caseChecks"></ol><div class="case-buttons">'+btn('Зафиксировать вывод','check','solid','id="caseCheck" disabled')+(atlas?btn('Открыть карту объектов','map','back','id="caseMap"'):'')+'</div><p id="caseFeedback" class="feedback" aria-live="polite"></p></aside></div></div>';
+ const message=$('#caseFeedback'), submit=$('#caseCheck');
+ function draw(){
+  $('#casePlans').innerHTML=order.map((idx,i)=>{const a=d.plans[idx];return '<button type="button" class="case-option'+(selected===idx?' selected':'')+'" data-case="'+idx+'" aria-pressed="'+(selected===idx)+'"><span class="case-letter">'+['А','Б','В'][i]+'</span><span><b>'+esc(a[0])+'</b><small>'+esc(a[1])+'</small></span></button>';}).join('');
+  $$('[data-case]',w).forEach(b=>b.onclick=()=>{selected=Number(b.dataset.case);checked=-1;submit.disabled=false;message.textContent='';draw();$('[data-case="'+selected+'"]',w)?.focus({preventScroll:true});});
+  $('#caseChecks').innerHTML=d.criteria.map((x,i)=>'<li><span class="criterion-dot'+(checked<0?'':d.plans[checked][2][i]==='1'?' met':' unmet')+'">'+(checked<0?N(i+1):d.plans[checked][2][i]==='1'?'✓':'×')+'</span><span>'+esc(x)+(checked<0?'':'<small>'+(d.plans[checked][2][i]==='1'?'Выполнено':'Не выполнено')+'</small>')+'</span></li>').join('');
+ }
+ submit.onclick=()=>{
+  if(selected<0)return;checked=selected;draw();
+  const ok=d.plans[selected][2]==='111';
+  message.className='feedback '+(ok?'good':'wrong');
+  message.textContent=ok?'Все условия выполнены. Практикум сохранён.':'Не все условия выполнены. Сверь отмеченные пункты и подбери другой вариант.';
+  if(ok)complete(l);
+ };
+ const openMap=$('#caseMap');
+ if(openMap)openMap.onclick=()=>{mapLab(l,atlas);const b=document.createElement('button');b.type='button';b.className='case-return';b.textContent='К разбору решений';b.onclick=()=>caseLab(l,atlas);$('.studiohead',dlg).insertBefore(b,$('#exitLab'));b.focus();};
+ $('.case-return',dlg)?.remove();draw();
 }
 function stepLab(l){
  $('#work').innerHTML='<div class="practiceCanvas"><div class="activity-card-model">'+l.flow.map(([name,detail],i)=>'<div><span class="model-badge">'+I(['mount','train','plant'][i])+'</span><div class="eyebrow greenink">ЭТАП '+N(i+1)+'</div><h3>'+esc(name)+'</h3><p>'+esc(detail)+'</p></div>').join('')+'</div><section class="reading solo" id="taskSteps"></section></div>';
