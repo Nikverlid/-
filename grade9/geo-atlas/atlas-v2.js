@@ -55,7 +55,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  let overlays=normalizeLayers(layers);
  const controller=new AbortController(), {signal}=controller;
  const on=(e,k,f,c)=>e.addEventListener(k,f,{...c,signal});
- const host=EL('section',opts.compact?'av2 av2-compact':'av2'), header=EL('div','av2-head'), titleBlock=EL('div');
+ const host=EL('section',opts.compact?'av2 av2-compact':opts.editorial?'av2 av2-editorial':'av2'), header=EL('div','av2-head'), titleBlock=EL('div');
  const kicker=EL('div','av2-kicker','ШКОЛЬНЫЙ АТЛАС / ГЕОГРАФИЯ');
  titleBlock.append(kicker,EL('h2','',letterTitle(lesson)));header.append(titleBlock);
  const pair=EL('div','av2-pair'), view=EL('div','av2-map'), canvas=EL('canvas','av2-canvas'), zoomBox=EL('div','av2-zoom');
@@ -72,7 +72,7 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  const mini=EL('canvas','av2-mini');mini.width=300;mini.height=149;mini.setAttribute('aria-label','Обзор территории');
  mini.tabIndex=0;view.append(mini);
  const status=EL('div','av2-status','Загрузка картографической основы…');status.setAttribute('role','status');view.append(status);
- const aside=EL('details','av2-aside');aside.open=true;aside.append(EL('summary','','Слои атласа'));
+ const aside=EL('details','av2-aside');aside.open=true;aside.append(EL('summary','',opts.editorial?'Настройки карты':'Слои атласа'));
  const side=EL('div','av2-side');side.append(EL('p','av2-desc','Основа сохраняется при переключении темы. Увеличь карту, чтобы увидеть больше населённых пунктов.'));
  const flagDefs=[['regions','Субъекты и названия'],['cities','Города и посёлки'],['water','Реки, озёра и водохранилища'],['relief','Тонированный рельеф']];
  const flags={regions:true,cities:true,water:true,relief:true};
@@ -80,12 +80,13 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   const row=EL('label','av2-row'), cb=EL('input');cb.type='checkbox';cb.checked=true;cb.setAttribute('role','switch');
   row.append(EL('span','',t),cb);side.append(row);on(cb,'change',()=>{flags[k]=cb.checked;request();});
  }
- side.append(EL('div','av2-theme','ТЕМАТИЧЕСКИЙ СЛОЙ'));
+ if(!opts.editorial)side.append(EL('div','av2-theme','ТЕМАТИЧЕСКИЙ СЛОЙ'));
+ const bar=EL('div','av2-layer-bar'), badge=EL('div','av2-layer-label','Тематический слой');
  const controls=[], radioID='geoatlas'+Math.random().toString(36).slice(2);
  let active=opts.initialLayer===null||opts.initialLayer===-1?-1:clip(opts.initialLayer??0,-1,overlays.length-1);
  let selected=null,data=null,geometry=null,projection=null,w=1,h=1,current=null,raf=0,dead=false,firstResize=true,markerScreen=[],hits=[],resultList=[],resultIndex=0;
  function choose(i){active=i;if(selected?.type==='lesson')select(null);setNote();request();opts.onOverlayIndexChange?.(i);}
- const themes=EL('div','av2-themes');side.append(themes);
+ const themes=EL('div','av2-themes');themes.setAttribute('role','radiogroup');themes.setAttribute('aria-label','Тематический слой');if(opts.editorial)bar.append(badge,themes);else side.append(themes);
  function renderThemes(){
   controls.length=0;themes.replaceChildren();
   ['Только основа',...overlays.map(l=>l.title)].forEach((t,index)=>{
@@ -102,13 +103,13 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   const a=EL('a','',label);a.href=url;a.target='_blank';a.rel='noopener';footer.append(a);
  }
  footer.append(document.createTextNode(' · Учебная карта, не для навигации.'));
- pair.append(view,aside);host.append(header,pair,footer);root.replaceChildren(host);
+ if(opts.editorial){aside.open=matchMedia('(min-width: 1000px)').matches;bar.append(layerNote);pair.append(view,aside);host.append(bar,pair,footer);}else{pair.append(view,aside);host.append(header,pair,footer);}root.replaceChildren(host);
  function letterTitle(l){return l?.title||'Карта России';}
  function makeButton(text,cls,fn,label){const b=EL('button',cls,text);b.type='button';if(label)b.setAttribute('aria-label',label);on(b,'click',fn);return b;}
  function setNote(){
   const l=overlays[active];layerNote.textContent=l?.note||(l?.lines.length?'Связи показаны схематично. Они не обозначают точные трассы.':l?'Нажми на метку, чтобы прочитать описание.':'Тематические объекты скрыты.');
   legendaNote.textContent=l?'● '+l.title:'Картографическая основа';
-  legendaNote.style.color=l?thematic[active%thematic.length]:'';
+  legendaNote.style.color=l?thematic[active%thematic.length]:'';if(opts.editorial)badge.textContent='Тематический слой';
  }
  setNote();
  zoomBox.append(makeButton('+','',()=>zoom(1.35),'Приблизить'),makeButton('−','',()=>zoom(1/1.35),'Отдалить'),makeButton('↶','',()=>{current=initial();select(null);request();},'Сбросить вид'));view.append(zoomBox);
