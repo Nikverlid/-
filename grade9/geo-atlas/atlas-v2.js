@@ -38,12 +38,18 @@ const EL=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className
 const norm=s=>String(s||'').trim().normalize('NFKC').toLowerCase().replace(/ё/g,'е');
 const ink='#29463b',paper='#f7f2db',extra=['#264f3f','#30746a','#96614b','#2d6977'];
 const colors=['#dce4c5','#e7e5ca','#e5ddbd','#dbe7ca','#ece7ce','#d7e3c4'];
+const elevationColors=[
+ ['ниже 0','#6eb799'],['0–200','#a8cc8d'],['200–500','#d5d589'],['500–1000','#ead496'],
+ ['1000–2000','#e5b480'],['2000–3000','#cb8e72'],['3000–5000','#ae6e64'],['5000+','#eadbd2']
+];
+const elevationBounds=[-880,-1140,1950,2140];
+
 const thematic=['#1b7a82','#b45b3a','#7453a0','#3d8061','#9d762e'];
 const bounds=[-185,-50,1250,537];
 const clip=(n,a,b)=>Math.max(a,Math.min(b,n));
 let relief;
 function getRelief(onload){
- if(!relief){relief=new Image();relief.src=uri('relief.webp');}
+ if(!relief){relief=new Image();relief.src=uri('hypsometric-6m.webp');}
  if(!relief.complete)relief.addEventListener('load',onload,{once:true});
  return relief;
 }
@@ -78,11 +84,16 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  const status=EL('div','av2-status','Загрузка картографической основы…');status.setAttribute('role','status');view.append(status);
  const aside=EL('details','av2-aside');aside.open=true;aside.append(EL('summary','',opts.editorial?'Настройки карты':'Слои атласа'));
  const side=EL('div','av2-side');side.append(EL('p','av2-desc','Основа сохраняется при переключении темы. Увеличь карту, чтобы увидеть больше населённых пунктов.'));
- const flagDefs=[['regions','Субъекты и названия'],['cities','Города и посёлки'],['water','Реки, озёра и водохранилища'],['relief','Тонированный рельеф']];
+ const heightScale=EL('div','av2-heights');heightScale.setAttribute('role','group');heightScale.setAttribute('aria-label','Высоты суши, м');
+ heightScale.append(EL('b','','Высоты суши, м'));
+ const heightBands=EL('div','av2-height-bands');
+ for(const [text,color] of elevationColors){const band=EL('span','');const sw=EL('i','');sw.style.background=color;sw.setAttribute('aria-hidden','true');band.append(sw,EL('span','',text));heightBands.append(band);}
+ heightScale.append(heightBands);
+ const flagDefs=[['regions','Субъекты и названия'],['cities','Города и посёлки'],['water','Реки, озёра и водохранилища'],['relief','Цвет высот и рельеф']];
  const flags={regions:true,cities:!quiz&&!opts.guided,water:true,relief:true};
  for(const [k,t] of flagDefs){
-  const row=EL('label','av2-row'), cb=EL('input');cb.type='checkbox';cb.checked=true;cb.setAttribute('role','switch');
-  row.append(EL('span','',t),cb);side.append(row);on(cb,'change',()=>{flags[k]=cb.checked;request();});
+  const row=EL('label','av2-row'), cb=EL('input');cb.type='checkbox';cb.checked=flags[k];cb.setAttribute('role','switch');
+  row.append(EL('span','',t),cb);side.append(row);on(cb,'change',()=>{flags[k]=cb.checked;if(k==='relief')heightScale.hidden=!flags.relief;request();});
  }
  if(!opts.editorial)side.append(EL('div','av2-theme','ТЕМАТИЧЕСКИЙ СЛОЙ'));
  const bar=EL('div','av2-layer-bar'), badge=EL('div','av2-layer-label','Тематический слой');
@@ -102,12 +113,12 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
  const layerNote=EL('p','av2-layernote');side.append(layerNote);aside.append(side);
  if(opts.onClose){const x=makeButton('Закрыть карту','av2-close',opts.onClose);header.append(x);}
  const footer=EL('div','av2-footer');footer.append(document.createTextNode('Картографическая основа: '));
- for(const [label,url] of [['Natural Earth','https://www.naturalearthdata.com/'], ...(opts.geonames===false?[]:[['GeoNames','https://www.geonames.org/']])]){
+ for(const [label,url] of [['Natural Earth','https://www.naturalearthdata.com/'],['Высоты: GEBCO 2025','https://doi.org/10.5285/37c52e96-24ea-67ce-e063-7086abc05f29'], ...(opts.geonames===false?[]:[['GeoNames','https://www.geonames.org/']])]){
   if(footer.childElementCount)footer.append(document.createTextNode(' · '));
   const a=EL('a','',label);a.href=url;a.target='_blank';a.rel='noopener';footer.append(a);
  }
  footer.append(document.createTextNode(' · Учебная карта, не для навигации.'));
- if(opts.editorial){aside.open=matchMedia('(min-width: 1000px)').matches;bar.append(layerNote);pair.append(view,aside);host.append(bar,pair,footer);}else{pair.append(view,aside);host.append(header,pair,footer);}root.replaceChildren(host);
+ if(opts.editorial){aside.open=matchMedia('(min-width: 1000px)').matches;bar.append(layerNote);pair.append(view,aside);host.append(bar,pair,heightScale,footer);}else{pair.append(view,aside);host.append(header,pair,heightScale,footer);}root.replaceChildren(host);
  function letterTitle(l){return l?.title||'Карта России';}
  function makeButton(text,cls,fn,label){const b=EL('button',cls,text);b.type='button';if(label)b.setAttribute('aria-label',label);on(b,'click',fn);return b;}
  function setNote(){
@@ -239,17 +250,20 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   const sxy=(x,y)=>[(x-left)*scale,(y-top)*scale];
   const onscreen=(x,y,pad=0)=>x>=pad&&y>=pad&&x<=w-pad&&y<=h-pad;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const sea=ctx.createLinearGradient(0,0,w,h);sea.addColorStop(0,'#b8d5d6');sea.addColorStop(1,'#d7e7dc');
+  const sea=ctx.createLinearGradient(0,0,w,h);sea.addColorStop(0,'#b1d4e4');sea.addColorStop(1,'#d3eaf0');
   ctx.fillStyle=sea;ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(-left*scale,-top*scale);ctx.scale(scale,scale);
-  ctx.fillStyle='#e2e4c9';ctx.fill(geometry.land,'evenodd');
-  for(const a of geometry.regions)if(vis(a)){
-    ctx.fillStyle=a[1]==='RUS'?(flags.regions?colors[a[9]%colors.length]:'#e3e5c7'):'#ece8d1';ctx.fill(a[8],'evenodd');
+  const useHeight=flags.relief&&relief?.complete&&relief.naturalWidth;
+  ctx.fillStyle=flags.relief?'#b8ce91':'#e2e4c9';ctx.fill(geometry.land,'evenodd');
+  if(useHeight){
+    ctx.save();ctx.clip(geometry.land,'evenodd');ctx.drawImage(relief,...elevationBounds);ctx.restore();
+  }else if(!flags.relief){
+    for(const a of geometry.regions)if(vis(a)){
+      ctx.fillStyle=a[1]==='RUS'?(flags.regions?colors[a[9]%colors.length]:'#e3e5c7'):'#ece8d1';ctx.fill(a[8],'evenodd');
+    }
   }
-  if(flags.relief&&relief?.complete&&relief.naturalWidth){
-    ctx.save();ctx.globalAlpha=.78;ctx.globalCompositeOperation='multiply';ctx.drawImage(relief,-240,-125,1520,1120);ctx.restore();
-  }
+  ctx.strokeStyle='#638d865e';ctx.lineWidth=.68/scale;ctx.stroke(geometry.land);
   if(flags.regions){
-    ctx.strokeStyle='#7e9b86';ctx.lineWidth=(scale>3?.85:.58)/scale;
+    ctx.strokeStyle=useHeight?'#547565a1':'#7e9b86';ctx.lineWidth=(scale>3?.85:.58)/scale;
     for(const a of geometry.regions)if(vis(a)&&a[1]==='RUS')ctx.stroke(a[8]);
   }
   ctx.strokeStyle='#67857032';ctx.lineWidth=.55/scale;ctx.setLineDash([2.5/scale,4/scale]);ctx.stroke(geometry.grid);ctx.setLineDash([]);
@@ -318,7 +332,9 @@ window.geoAtlasV2=function(root,lesson,layers,opts={}){
   if(mc){
     const fitScale=.3,vw=300,vh=149;mc.setTransform(fitScale,0,0,fitScale,-70*fitScale,15*fitScale);
     mc.fillStyle='#c9e0df';mc.fillRect(70,-15,vw/fitScale,vh/fitScale);
-    mc.fillStyle='#a7c3a9';mc.fill(geometry.land,'evenodd');mc.strokeStyle='#a95736';mc.fillStyle='#e4a46248';mc.lineWidth=6;
+    mc.fillStyle='#a7c3a9';mc.fill(geometry.land,'evenodd');
+    if(useHeight){mc.save();mc.clip(geometry.land,'evenodd');mc.drawImage(relief,...elevationBounds);mc.restore();}
+    mc.strokeStyle='#a95736';mc.fillStyle='#e4a46248';mc.lineWidth=6;
     mc.fillRect(left,top,w/scale,h/scale);mc.strokeRect(left,top,w/scale,h/scale);
   }
   meter.textContent=scale>9?'Местный вид':scale>2.5?'Региональный вид':'Обзор России';
