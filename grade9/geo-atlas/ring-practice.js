@@ -72,7 +72,7 @@ G.geoRingPractice=function(root,l,{onComplete}){
   panel.append(plans,submit,feedback);
  }
  draw();
- map=G.geoAtlasV2(mapRoot,l,mapSkin(0),{compact:true,center:[40.42,56.52],zoom:13,onPoint({id}){pick(id);},guided:true});
+ map=G.geoAtlasV2(mapRoot,l,mapSkin(0),{compact:true,center:[40.42,56.52],zoom:22,onPoint({id}){pick(id);},guided:true});
  return ()=>{map?.();root.replaceChildren();};
 };
 })(globalThis);

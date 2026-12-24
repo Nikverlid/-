@@ -533,7 +533,7 @@ function openCourseAtlas(l,from,onReturn=null){
  atlasOpener=from;atlasAfter=onReturn;atlasNext=null;
  atlasDialog.innerHTML='<div class="course-atlas-shell"><div class="course-atlas-bar"><div class="course-atlas-caption">'+I('map')+'<div><h2 id="courseAtlasTitle">Единый атлас</h2></div></div>'+
   '<label class="course-atlas-menu"><span>Урок</span><select id="atlasLessonSelect">'+lessons.map(x=>'<option value="'+x.n+'" '+(x.n===l.n?'selected':'')+'>'+N(x.n)+' · '+esc(x.title)+'</option>').join('')+'</select></label>'+
-  btn('Закрыть','close','exitlab','id="atlasClose"')+'</div><div id="atlasPracticeSlot"></div><details class="gf-atlas"><summary>Как пользоваться атласом</summary><p>Выбери урок в верхнем меню и один тематический слой над картой. Нажми метку, чтобы прочитать описание, а для деталей приблизь карту. В «Настройках карты» можно включать и выключать рельеф, города и водоёмы независимо от темы. Линии со словом «схема» показывают связи, не точную трассу.</p></details><div class="course-atlas-body" id="courseAtlasMount"></div></div>';
+  btn('Закрыть','close','exitlab','id="atlasClose"')+'</div><div id="atlasPracticeSlot"></div><details class="gf-atlas"><summary>Как пользоваться атласом</summary><p>Весь мир открывается целиком: север сверху, юг снизу. Выбери урок и тематический слой, затем нажми «К теме», чтобы приблизить его объекты. Нажми метку, чтобы прочитать описание, а для деталей приблизь карту. В «Настройках карты» можно включать и выключать рельеф, города и водоёмы независимо от темы. Линии со словом «схема» показывают связи, не точную трассу.</p></details><div class="course-atlas-body" id="courseAtlasMount"></div></div>';
  const select=$('#atlasLessonSelect'),host=$('#courseAtlasMount'),slot=$('#atlasPracticeSlot');
  select.disabled=Boolean(onReturn);
  const show=(a)=>{
@@ -542,7 +542,7 @@ function openCourseAtlas(l,from,onReturn=null){
   slot.replaceChildren(atlasTaskTray(a,{expanded:keep??Boolean(onReturn||(!dedicatedMapLabs[a.n]&&atlases[a.type]&&!a.dossier)),forceCase:Boolean(onReturn&&a.n===l.n),onPractice:()=>{
    atlasNext=a;atlasDialog.close();
   }}));
-  atlasDisposer=mountCourseMap(host,a,{editorial:true,...(a.n===28?{fitActive:true}:{})})||(()=>{});
+  atlasDisposer=mountCourseMap(host,a,{editorial:true,worldAtStart:!onReturn,fitActive:true})||(()=>{});
  };
  select.onchange=()=>{const a=lessons[Number(select.value)-1];if(a)show(a);};
  $('#atlasClose').onclick=()=>atlasDialog.close();
